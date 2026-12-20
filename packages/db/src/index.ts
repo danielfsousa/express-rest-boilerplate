@@ -21,7 +21,7 @@ export {
   type StoreRepositoryOptions,
   type StoreTransactionRepositories,
   type TransactionRepositories,
-} from './repositories.ts';
+} from './repositories/index.ts';
 export * from './schema/index.ts';
 export * from './schema/zod.ts';
 export {

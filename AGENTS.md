@@ -20,8 +20,10 @@ Workspace instructions for AI agents and contributors working in `typescript-blu
   - `pnpm run lint` (`vp run task:lint` — cached `vp lint` with `typeAware` & `typeCheck`)
   - `pnpm run typecheck` (`vp run task:typecheck` — cached `vp check --no-fmt --no-lint`)
   - `pnpm run cache:clean` (`vp cache clean`)
-- **Build & Scripts:**
+- **Build, Codegen & Developer CLI:**
   - `pnpm run build` (`vp run --cache -r build` — cached topological workspace build)
+  - `pnpm run api:sync` (exports `apps/api/openapi.json` and runs root `orval.config.ts` to regenerate TanStack Query v5 hooks, TypeScript models, MSW v2 handlers, and `@starter/contracts/generated` Zod v4 schemas)
+  - `pnpm bp <routes|make:feature|doctor>` (Artisan-style developer CLI for inspecting routes, scaffolding vertical-slice features, and checking local toolchain health)
   - `pnpm exec vpx <file.ts>` (run TypeScript scripts directly; never add `tsx` or `ts-node`)
 - **Environment schema, codegen, and secret scanning (Varlock):**
   - `pnpm run env:codegen` (`varlock codegen` — regenerates `env.d.ts` from `.env.schema`)
