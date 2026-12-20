@@ -1,0 +1,139 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":semanticCommitTypeAll(chore)",
+    "group:monorepos"
+  ],
+  "schedule": ["before 6am on Monday"],
+  "timezone": "UTC",
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 4,
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on Monday"]
+  },
+  "enabledManagers": ["npm", "mise", "dockerfile", "docker-compose", "github-actions", "terraform"],
+  "packageRules": [
+    {
+      "description": "Group mise toolchain updates (Node, Bun, pnpm, k6, Terraform)",
+      "matchManagers": ["mise"],
+      "groupName": "mise toolchain",
+      "groupSlug": "mise-toolchain"
+    },
+    {
+      "description": "Group GitHub Actions updates (keep tag refs; immutable SHAs live in .github/workflows/actions.lock)",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "groupSlug": "github-actions",
+      "pinDigests": false
+    },
+    {
+      "description": "Group Docker and Compose base image updates",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "groupName": "Docker images",
+      "groupSlug": "docker-images"
+    },
+    {
+      "description": "Group Terraform provider and module updates",
+      "matchManagers": ["terraform"],
+      "groupName": "Terraform",
+      "groupSlug": "terraform"
+    },
+    {
+      "description": "Group TanStack ecosystem packages",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["/^@tanstack\\//"],
+      "groupName": "TanStack",
+      "groupSlug": "tanstack"
+    },
+    {
+      "description": "Group Hono, OpenAPI, Orval, and Zod packages",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["hono", "/^@hono\\//", "/^@scalar\\//", "orval", "zod"],
+      "groupName": "Hono & OpenAPI",
+      "groupSlug": "hono-openapi"
+    },
+    {
+      "description": "Group Drizzle, PostgreSQL, and pg-boss packages",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit", "pg", "@types/pg", "pg-boss"],
+      "groupName": "Drizzle & PostgreSQL",
+      "groupSlug": "drizzle-postgres"
+    },
+    {
+      "description": "Group Better Auth and Stripe packages",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["better-auth", "/^@better-auth\\//", "stripe", "emulate"],
+      "groupName": "Auth & Billing",
+      "groupSlug": "auth-billing"
+    },
+    {
+      "description": "Group React, Base UI, Tailwind, Storybook, and React Email packages",
+      "matchManagers": ["npm"],
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "/^@types\\/react/",
+        "/^@base-ui\\//",
+        "lucide-react",
+        "tailwindcss",
+        "/^@tailwindcss\\//",
+        "storybook",
+        "/^@storybook\\//",
+        "/^@react-email\\//"
+      ],
+      "groupName": "UI, Storybook & Email",
+      "groupSlug": "ui-storybook-email"
+    },
+    {
+      "description": "Group Vite+, testing, linting, and developer tooling packages",
+      "matchManagers": ["npm"],
+      "matchPackageNames": [
+        "vite",
+        "vite-plus",
+        "/^@vitejs\\//",
+        "/^@vitest\\//",
+        "/^@playwright\\//",
+        "msw",
+        "msw-storybook-addon",
+        "testcontainers",
+        "/^@testcontainers\\//",
+        "@anomaly/tear",
+        "everystate",
+        "lefthook",
+        "/^@ls-lint\\//",
+        "varlock",
+        "/^@varlock\\//",
+        "portless",
+        "cac",
+        "typescript",
+        "/^@cloudflare\\//"
+      ],
+      "groupName": "Vite+, Testing & Tooling",
+      "groupSlug": "vite-testing-tooling"
+    },
+    {
+      "description": "Group OpenTelemetry and Pino observability packages",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["/^@opentelemetry\\//", "pino", "pino-pretty"],
+      "groupName": "Observability (OTel & Pino)",
+      "groupSlug": "observability"
+    },
+    {
+      "description": "Group AWS SDK v3 packages",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["/^@aws-sdk\\//"],
+      "groupName": "AWS SDK",
+      "groupSlug": "aws-sdk"
+    },
+    {
+      "description": "Ignore @types/node, @types/bun, and @tsconfig/node* in npm (derived from mise.toml via pnpm bp sync:versions)",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@types/node", "@types/bun", "/^@tsconfig\\/node\\d+$/"],
+      "enabled": false
+    }
+  ]
+}
