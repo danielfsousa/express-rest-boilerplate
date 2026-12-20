@@ -2,8 +2,10 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import type { Database } from '@starter/db';
 import type { JobQueue } from '@starter/jobs';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
+import { defineHandler } from 'hono/handler';
 import type Stripe from 'stripe';
-import { resolveMerchantStore } from '#/middleware/store-context.ts';
+import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
+import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
 import type { AuthInstance } from '../auth/auth.service.ts';
 import { getStoreBillingRoute, upgradeStoreBillingRoute } from './billing.routes.ts';
 import {
@@ -34,68 +36,51 @@ export function createBillingRouter({
   multiTenancyEnabled,
   jobQueue,
   realtimeBroker,
-}: CreateBillingRouterOptions): OpenAPIHono {
-  const router = new OpenAPIHono();
+}: CreateBillingRouterOptions) {
+  const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
 
-  router.openapi(getStoreBillingRoute, async (c) => {
-    const { storeSlug } = c.req.valid('param');
-    const ctx = await resolveMerchantStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug,
-      multiTenancyEnabled,
+  const storeRoutes = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
+  storeRoutes.use('/api/v1/stores/:storeSlug/billing', requireStore);
+  storeRoutes.use('/api/v1/stores/:storeSlug/billing/*', requireStore);
+
+  const chainedStoreRoutes = storeRoutes
+    .openapi(getStoreBillingRoute, async (c) => {
+      const summary = await getStoreBillingSummary(db, c.get('store').id);
+      return c.json(summary, 200);
+    })
+    .openapi(upgradeStoreBillingRoute, async (c) => {
+      const store = c.get('store');
+      const result = await upgradeStoreSubscription({
+        db,
+        stripe,
+        storeId: store.id,
+        storeName: store.name,
+        proPriceId,
+        webOrigin,
+        storeSlug: store.slug,
+      });
+      return c.json(result, 200);
     });
-    if (!ctx.ok) {
-      return c.json({ error: ctx.error }, ctx.status);
-    }
 
-    const summary = await getStoreBillingSummary(db, ctx.store.id);
-    return c.json(summary, 200);
-  });
-
-  router.openapi(upgradeStoreBillingRoute, async (c) => {
-    const { storeSlug } = c.req.valid('param');
-    const ctx = await resolveMerchantStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug,
-      multiTenancyEnabled,
-    });
-    if (!ctx.ok) {
-      return c.json({ error: ctx.error }, ctx.status);
-    }
-
-    const result = await upgradeStoreSubscription({
-      db,
-      stripe,
-      storeId: ctx.store.id,
-      storeName: ctx.store.name,
-      proPriceId,
-      webOrigin,
-      storeSlug: ctx.store.slug,
-    });
-    return c.json(result, 200);
-  });
-
-  router.post('/api/v1/webhooks/stripe', async (c) => {
-    const rawBody = await c.req.text();
-    const signature = c.req.header('stripe-signature');
-    const result = await verifyAndProcessStripeWebhook({
-      stripe,
-      webhookSecret,
-      rawBody,
-      signature,
-      db,
-      jobQueue,
-      realtimeBroker,
-    });
-    if (!result.ok) {
-      return c.json({ error: result.error }, result.status);
-    }
-    return c.json({ received: true, eventType: result.eventType }, 200);
-  });
-
-  return router;
+  return new OpenAPIHono().route('/', chainedStoreRoutes).post(
+    '/api/v1/webhooks/stripe',
+    defineHandler(async (c) => {
+      const rawBody = await c.req.text();
+      const signature = c.req.header('stripe-signature');
+      const result = await verifyAndProcessStripeWebhook({
+        stripe,
+        webhookSecret,
+        rawBody,
+        signature,
+        db,
+        jobQueue,
+        realtimeBroker,
+      });
+      if (!result.ok) {
+        c.status(result.status);
+        return { error: result.error };
+      }
+      return { received: true, eventType: result.eventType };
+    }),
+  );
 }

@@ -1,6 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { Database } from '@starter/db';
-import { resolveAuthenticatedUser } from '#/middleware/store-context.ts';
+import { createRequireAuthMiddleware } from '#/middleware/store-context.ts';
+import type { AuthVariables } from '#/middleware/store-context.ts';
 import type { AuthInstance } from '../auth/auth.service.ts';
 import {
   createStoreRoute,
@@ -21,83 +22,67 @@ export interface CreateStoresRouterOptions {
   multiTenancyEnabled: boolean;
 }
 
-export function createStoresRouter({
-  db,
-  auth,
-  multiTenancyEnabled,
-}: CreateStoresRouterOptions): OpenAPIHono {
-  const router = new OpenAPIHono();
+export function createStoresRouter({ db, auth, multiTenancyEnabled }: CreateStoresRouterOptions) {
+  const requireAuth = createRequireAuthMiddleware(auth);
 
-  router.openapi(listStoresRoute, async (c) => {
-    const authResult = await resolveAuthenticatedUser(auth, c.req.raw.headers);
-    if (!authResult.ok) {
-      return c.json({ error: authResult.error }, authResult.status);
-    }
+  const authedRouter = new OpenAPIHono<{ Variables: AuthVariables }>();
+  authedRouter.use('/api/v1/stores', requireAuth);
+  authedRouter.patch('/api/v1/stores/:storeSlug', requireAuth);
 
-    const stores = await listStoresForUser({
-      db,
-      userId: authResult.user.id,
-      multiTenancyEnabled,
-    });
-    return c.json({ stores }, 200);
-  });
+  const authedRoutes = authedRouter
+    .openapi(listStoresRoute, async (c) => {
+      const stores = await listStoresForUser({
+        db,
+        userId: c.get('user').id,
+        multiTenancyEnabled,
+      });
+      return c.json({ stores }, 200);
+    })
+    .openapi(createStoreRoute, async (c) => {
+      const body = c.req.valid('json');
+      const result = await createStoreForUser({
+        db,
+        userId: c.get('user').id,
+        input: body,
+        multiTenancyEnabled,
+      });
 
-  router.openapi(createStoreRoute, async (c) => {
-    const authResult = await resolveAuthenticatedUser(auth, c.req.raw.headers);
-    if (!authResult.ok) {
-      return c.json({ error: authResult.error }, authResult.status);
-    }
+      if (!result.ok) {
+        return c.json({ error: result.error }, result.status);
+      }
 
-    const body = c.req.valid('json');
-    const result = await createStoreForUser({
-      db,
-      userId: authResult.user.id,
-      input: body,
-      multiTenancyEnabled,
-    });
+      return c.json(result.store, 201);
+    })
+    .openapi(updateStoreRoute, async (c) => {
+      const { storeSlug } = c.req.valid('param');
+      const body = c.req.valid('json');
+      const result = await updateStoreForUser({
+        db,
+        userId: c.get('user').id,
+        slug: storeSlug,
+        input: body,
+        multiTenancyEnabled,
+      });
 
-    if (!result.ok) {
-      return c.json({ error: result.error }, result.status);
-    }
+      if (!result.ok) {
+        return c.json({ error: result.error }, result.status);
+      }
 
-    return c.json(result.store, 201);
-  });
-
-  router.openapi(getStoreRoute, async (c) => {
-    const { storeSlug } = c.req.valid('param');
-    const store = await getStoreBySlug({
-      db,
-      slug: storeSlug,
-      multiTenancyEnabled,
-    });
-    if (!store) {
-      return c.json({ error: 'Store not found' }, 404);
-    }
-    return c.json(store, 200);
-  });
-
-  router.openapi(updateStoreRoute, async (c) => {
-    const authResult = await resolveAuthenticatedUser(auth, c.req.raw.headers);
-    if (!authResult.ok) {
-      return c.json({ error: authResult.error }, authResult.status);
-    }
-
-    const { storeSlug } = c.req.valid('param');
-    const body = c.req.valid('json');
-    const result = await updateStoreForUser({
-      db,
-      userId: authResult.user.id,
-      slug: storeSlug,
-      input: body,
-      multiTenancyEnabled,
+      return c.json(result.store, 200);
     });
 
-    if (!result.ok) {
-      return c.json({ error: result.error }, result.status);
-    }
-
-    return c.json(result.store, 200);
-  });
-
-  return router;
+  return new OpenAPIHono()
+    .openapi(getStoreRoute, async (c) => {
+      const { storeSlug } = c.req.valid('param');
+      const store = await getStoreBySlug({
+        db,
+        slug: storeSlug,
+        multiTenancyEnabled,
+      });
+      if (!store) {
+        return c.json({ error: 'Store not found' }, 404);
+      }
+      return c.json(store, 200);
+    })
+    .route('/', authedRoutes);
 }

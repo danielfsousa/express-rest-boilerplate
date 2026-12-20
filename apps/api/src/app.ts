@@ -7,6 +7,7 @@ import type { RealtimeBroker } from '@starter/runtime/realtime';
 import type { ObjectStorage } from '@starter/runtime/storage';
 import type { DbClient, RuntimeLogger, WebSocketAdapter } from '@starter/runtime/types';
 import { cors } from 'hono/cors';
+import { defineMiddleware } from 'hono/handler';
 import type Stripe from 'stripe';
 import { createAdminRouter } from './features/admin/admin.handlers.ts';
 import type { AuthInstance } from './features/auth/auth.service.ts';
@@ -42,6 +43,102 @@ export interface CreateAppOptions {
   trustedOrigins?: Array<string>;
 }
 
+export type AppType = ReturnType<typeof createAppRoutesType>;
+
+function createAppRoutesType(options: {
+  dbHealth: DbClient;
+  db: Database;
+  auth: AuthInstance;
+  stripe: Stripe;
+  storage?: ObjectStorage | undefined;
+  jobQueue?: JobQueue | undefined;
+  realtimeBroker?: RealtimeBroker | undefined;
+  multiTenancyEnabled: boolean;
+  billingEnabled: boolean;
+  i18nEnabled: boolean;
+  stripeWebhookSecret: string;
+  stripeProPriceId: string;
+  webOrigin: string;
+}) {
+  return new OpenAPIHono()
+    .route('/', createHealthRouter(options.dbHealth))
+    .route('/', createAdminRouter({ db: options.db, auth: options.auth }))
+    .route(
+      '/',
+      createStoresRouter({
+        db: options.db,
+        auth: options.auth,
+        multiTenancyEnabled: options.multiTenancyEnabled,
+      }),
+    )
+    .route(
+      '/',
+      createBooksRouter({
+        db: options.db,
+        auth: options.auth,
+        multiTenancyEnabled: options.multiTenancyEnabled,
+        billingEnabled: options.billingEnabled,
+        storage: options.storage,
+      }),
+    )
+    .route(
+      '/',
+      createOrdersRouter({
+        db: options.db,
+        auth: options.auth,
+        multiTenancyEnabled: options.multiTenancyEnabled,
+        i18nEnabled: options.i18nEnabled,
+        jobQueue: options.jobQueue,
+        realtimeBroker: options.realtimeBroker,
+      }),
+    )
+    .route(
+      '/',
+      createExportsRouter({
+        db: options.db,
+        auth: options.auth,
+        multiTenancyEnabled: options.multiTenancyEnabled,
+        storage: options.storage,
+        jobQueue: options.jobQueue,
+      }),
+    )
+    .route(
+      '/',
+      createBillingRouter({
+        db: options.db,
+        auth: options.auth,
+        stripe: options.stripe,
+        webhookSecret: options.stripeWebhookSecret,
+        proPriceId: options.stripeProPriceId,
+        webOrigin: options.webOrigin,
+        multiTenancyEnabled: options.multiTenancyEnabled,
+        jobQueue: options.jobQueue,
+        realtimeBroker: options.realtimeBroker,
+      }),
+    );
+}
+
+void createAppRoutesType;
+
+function createRequestLoggerMiddleware(logger: RuntimeLogger) {
+  return defineMiddleware(async (c, next) => {
+    const requestId = c.req.header('x-request-id') ?? crypto.randomUUID();
+    const start = Date.now();
+    await next();
+    c.header('x-request-id', requestId);
+    logger.info(
+      {
+        requestId,
+        method: c.req.method,
+        path: c.req.path,
+        status: c.res.status,
+        durationMs: Date.now() - start,
+      },
+      'HTTP request completed',
+    );
+  });
+}
+
 export function createApp({
   dbHealth,
   logger,
@@ -75,22 +172,7 @@ export function createApp({
     }),
   );
 
-  app.use('*', async (c, next) => {
-    const requestId = c.req.header('x-request-id') ?? crypto.randomUUID();
-    const start = Date.now();
-    await next();
-    c.header('x-request-id', requestId);
-    logger.info(
-      {
-        requestId,
-        method: c.req.method,
-        path: c.req.path,
-        status: c.res.status,
-        durationMs: Date.now() - start,
-      },
-      'HTTP request completed',
-    );
-  });
+  app.use('*', createRequestLoggerMiddleware(logger));
 
   app.route('/', createHealthRouter(dbHealth));
 

@@ -1,7 +1,11 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { Database } from '@starter/db';
 import type { ObjectStorage } from '@starter/runtime/storage';
-import { resolveMerchantStore, resolvePublicStore } from '#/middleware/store-context.ts';
+import {
+  createRequireMerchantStoreMiddleware,
+  resolvePublicStore,
+} from '#/middleware/store-context.ts';
+import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
 import type { AuthInstance } from '../auth/auth.service.ts';
 import {
   createBookRoute,
@@ -48,188 +52,145 @@ export function createBooksRouter({
   multiTenancyEnabled,
   billingEnabled = false,
   storage,
-}: CreateBooksRouterOptions): OpenAPIHono {
-  const router = new OpenAPIHono();
+}: CreateBooksRouterOptions) {
+  const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
 
-  router.openapi(listBooksRoute, async (c) => {
-    const { storeSlug } = c.req.valid('param');
-    const store = await resolvePublicStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug,
-      multiTenancyEnabled,
+  const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
+  merchantRouter.post('/api/v1/stores/:storeSlug/books', requireStore);
+  merchantRouter.patch('/api/v1/stores/:storeSlug/books/:bookId', requireStore);
+  merchantRouter.delete('/api/v1/stores/:storeSlug/books/:bookId', requireStore);
+  merchantRouter.post('/api/v1/stores/:storeSlug/books/:bookId/cover', requireStore);
+
+  const merchantRoutes = merchantRouter
+    .openapi(createBookRoute, async (c) => {
+      const body = c.req.valid('json');
+      const result = await createBookForStore({
+        db,
+        store: c.get('store'),
+        input: body,
+        billingEnabled,
+      });
+      if (!result.ok) {
+        return c.json({ error: result.error }, result.status);
+      }
+
+      return c.json(result.book, 201);
+    })
+    .openapi(updateBookRoute, async (c) => {
+      const { bookId } = c.req.valid('param');
+      const body = c.req.valid('json');
+      const result = await updateBookForStore({
+        db,
+        store: c.get('store'),
+        bookId,
+        input: body,
+        billingEnabled,
+      });
+      if (!result.ok) {
+        return c.json({ error: result.error }, result.status);
+      }
+
+      return c.json(result.book, 200);
+    })
+    .openapi(deleteBookRoute, async (c) => {
+      const { bookId } = c.req.valid('param');
+      const deleted = await deleteBookForStore({ db, store: c.get('store'), bookId, storage });
+      if (!deleted) {
+        return c.json({ error: 'Book not found' }, 404);
+      }
+
+      return c.json({ deleted: true }, 200);
+    })
+    .openapi(uploadBookCoverRoute, async (c) => {
+      const { bookId } = c.req.valid('param');
+      const formData = await c.req.formData();
+      const fileEntry = formData.get('file');
+      if (!isUploadedFile(fileEntry)) {
+        return c.json({ error: 'Missing file field in multipart form data' }, 400);
+      }
+
+      const result = await uploadBookCover({
+        db,
+        store: c.get('store'),
+        bookId,
+        file: fileEntry,
+        storage,
+      });
+      if (!result.ok) {
+        return c.json({ error: result.error }, result.status);
+      }
+
+      return c.json({ coverKey: result.coverKey, coverUrl: result.coverUrl }, 200);
     });
-    if (!store) {
-      return c.json({ error: 'Store not found' }, 404);
-    }
 
-    const query = c.req.valid('query');
-    const result = await listBooksForStore({ db, store, query });
-    return c.json(result, 200);
-  });
+  return new OpenAPIHono()
+    .openapi(listBooksRoute, async (c) => {
+      const { storeSlug } = c.req.valid('param');
+      const store = await resolvePublicStore({
+        db,
+        auth,
+        headers: c.req.raw.headers,
+        storeSlug,
+        multiTenancyEnabled,
+      });
+      if (!store) {
+        return c.json({ error: 'Store not found' }, 404);
+      }
 
-  router.openapi(createBookRoute, async (c) => {
-    const { storeSlug } = c.req.valid('param');
-    const ctx = await resolveMerchantStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug,
-      multiTenancyEnabled,
-    });
-    if (!ctx.ok) {
-      return c.json({ error: ctx.error }, ctx.status);
-    }
+      const query = c.req.valid('query');
+      const result = await listBooksForStore({ db, store, query });
+      return c.json(result, 200);
+    })
+    .openapi(getBookRoute, async (c) => {
+      const { storeSlug, bookId } = c.req.valid('param');
+      const store = await resolvePublicStore({
+        db,
+        auth,
+        headers: c.req.raw.headers,
+        storeSlug,
+        multiTenancyEnabled,
+      });
+      if (!store) {
+        return c.json({ error: 'Store not found' }, 404);
+      }
 
-    const body = c.req.valid('json');
-    const result = await createBookForStore({
-      db,
-      store: ctx.store,
-      input: body,
-      billingEnabled,
-    });
-    if (!result.ok) {
-      return c.json({ error: result.error }, result.status);
-    }
+      const book = await getBookForStore({ db, store, bookId });
+      if (!book) {
+        return c.json({ error: 'Book not found' }, 404);
+      }
 
-    return c.json(result.book, 201);
-  });
+      return c.json(book, 200);
+    })
+    .get('/api/v1/stores/:storeSlug/books/:bookId/cover', async (c) => {
+      const store = await resolvePublicStore({
+        db,
+        auth,
+        headers: c.req.raw.headers,
+        storeSlug: c.req.param('storeSlug'),
+        multiTenancyEnabled,
+      });
+      if (!store) {
+        return c.json({ error: 'Store not found' }, 404);
+      }
 
-  router.openapi(getBookRoute, async (c) => {
-    const { storeSlug, bookId } = c.req.valid('param');
-    const store = await resolvePublicStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug,
-      multiTenancyEnabled,
-    });
-    if (!store) {
-      return c.json({ error: 'Store not found' }, 404);
-    }
+      const cover = await getBookCover({
+        db,
+        store,
+        bookId: c.req.param('bookId'),
+        storage,
+      });
+      if (!cover) {
+        return c.json({ error: 'Cover not found' }, 404);
+      }
 
-    const book = await getBookForStore({ db, store, bookId });
-    if (!book) {
-      return c.json({ error: 'Book not found' }, 404);
-    }
-
-    return c.json(book, 200);
-  });
-
-  router.openapi(updateBookRoute, async (c) => {
-    const { storeSlug, bookId } = c.req.valid('param');
-    const ctx = await resolveMerchantStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug,
-      multiTenancyEnabled,
-    });
-    if (!ctx.ok) {
-      return c.json({ error: ctx.error }, ctx.status);
-    }
-
-    const body = c.req.valid('json');
-    const result = await updateBookForStore({
-      db,
-      store: ctx.store,
-      bookId,
-      input: body,
-      billingEnabled,
-    });
-    if (!result.ok) {
-      return c.json({ error: result.error }, result.status);
-    }
-
-    return c.json(result.book, 200);
-  });
-
-  router.openapi(deleteBookRoute, async (c) => {
-    const { storeSlug, bookId } = c.req.valid('param');
-    const ctx = await resolveMerchantStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug,
-      multiTenancyEnabled,
-    });
-    if (!ctx.ok) {
-      return c.json({ error: ctx.error }, ctx.status);
-    }
-
-    const deleted = await deleteBookForStore({ db, store: ctx.store, bookId, storage });
-    if (!deleted) {
-      return c.json({ error: 'Book not found' }, 404);
-    }
-
-    return c.json({ deleted: true }, 200);
-  });
-
-  router.openapi(uploadBookCoverRoute, async (c) => {
-    const { storeSlug, bookId } = c.req.valid('param');
-    const ctx = await resolveMerchantStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug,
-      multiTenancyEnabled,
-    });
-    if (!ctx.ok) {
-      return c.json({ error: ctx.error }, ctx.status);
-    }
-
-    const formData = await c.req.formData();
-    const fileEntry = formData.get('file');
-    if (!isUploadedFile(fileEntry)) {
-      return c.json({ error: 'Missing file field in multipart form data' }, 400);
-    }
-
-    const result = await uploadBookCover({
-      db,
-      store: ctx.store,
-      bookId,
-      file: fileEntry,
-      storage,
-    });
-    if (!result.ok) {
-      return c.json({ error: result.error }, result.status);
-    }
-
-    return c.json({ coverKey: result.coverKey, coverUrl: result.coverUrl }, 200);
-  });
-
-  router.get('/api/v1/stores/:storeSlug/books/:bookId/cover', async (c) => {
-    const store = await resolvePublicStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug: c.req.param('storeSlug'),
-      multiTenancyEnabled,
-    });
-    if (!store) {
-      return c.json({ error: 'Store not found' }, 404);
-    }
-
-    const cover = await getBookCover({
-      db,
-      store,
-      bookId: c.req.param('bookId'),
-      storage,
-    });
-    if (!cover) {
-      return c.json({ error: 'Cover not found' }, 404);
-    }
-
-    const body = new Uint8Array(cover.body);
-    return new Response(body, {
-      status: 200,
-      headers: {
-        'content-type': cover.contentType,
-        'cache-control': 'public, max-age=3600',
-      },
-    });
-  });
-
-  return router;
+      const body = new Uint8Array(cover.body);
+      return new Response(body, {
+        status: 200,
+        headers: {
+          'content-type': cover.contentType,
+          'cache-control': 'public, max-age=3600',
+        },
+      });
+    })
+    .route('/', merchantRoutes);
 }

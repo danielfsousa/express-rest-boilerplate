@@ -2,10 +2,19 @@ import { storeMetadataSchema } from '@starter/contracts';
 import type { StoreMetadata } from '@starter/contracts';
 import { createStoresRepository } from '@starter/db';
 import type { Database } from '@starter/db';
+import { defineMiddleware } from 'hono/handler';
 import { getSessionUser } from '../features/auth/auth.service.ts';
 import type { AuthInstance } from '../features/auth/auth.service.ts';
 
 export type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
+
+export interface AuthVariables {
+  user: SessionUser;
+}
+
+export interface MerchantStoreVariables extends AuthVariables {
+  store: ResolvedStoreContext;
+}
 
 export interface ResolvedStoreContext {
   id: string;
@@ -181,5 +190,59 @@ export async function resolvePublicStore({
     storeSlug,
     userId: user?.id ?? null,
     multiTenancyEnabled,
+  });
+}
+
+export function createRequireAuthMiddleware(auth: AuthInstance) {
+  return defineMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
+    const authResult = await resolveAuthenticatedUser(auth, c.req.raw.headers);
+    if (!authResult.ok) {
+      return c.json({ error: authResult.error }, authResult.status);
+    }
+    c.set('user', authResult.user);
+    await next();
+  });
+}
+
+export function createRequireAdminMiddleware(auth: AuthInstance) {
+  return defineMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
+    const adminResult = await resolvePlatformAdmin(auth, c.req.raw.headers);
+    if (!adminResult.ok) {
+      return c.json({ error: adminResult.error }, adminResult.status);
+    }
+    c.set('user', adminResult.user);
+    await next();
+  });
+}
+
+export interface CreateRequireMerchantStoreMiddlewareOptions {
+  db: Database;
+  auth: AuthInstance;
+  multiTenancyEnabled: boolean;
+}
+
+export function createRequireMerchantStoreMiddleware({
+  db,
+  auth,
+  multiTenancyEnabled,
+}: CreateRequireMerchantStoreMiddlewareOptions) {
+  return defineMiddleware<{ Variables: MerchantStoreVariables }>(async (c, next) => {
+    const storeSlug = c.req.param('storeSlug');
+    if (!storeSlug) {
+      return c.json({ error: 'Store not found' }, 404);
+    }
+    const ctx = await resolveMerchantStore({
+      db,
+      auth,
+      headers: c.req.raw.headers,
+      storeSlug,
+      multiTenancyEnabled,
+    });
+    if (!ctx.ok) {
+      return c.json({ error: ctx.error }, ctx.status);
+    }
+    c.set('user', ctx.user);
+    c.set('store', ctx.store);
+    await next();
   });
 }

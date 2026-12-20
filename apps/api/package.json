@@ -6,6 +6,9 @@
   "imports": {
     "#/*": "./src/*"
   },
+  "exports": {
+    "./app-type": "./src/app.ts"
+  },
   "scripts": {
     "dev": "node --watch src/index.ts",
     "start": "node src/index.ts"
@@ -13,7 +16,7 @@
   "dependencies": {
     "@better-auth/stripe": "catalog:",
     "@hono/zod-openapi": "catalog:",
-    "@scalar/hono-api-reference": "^0.12.23",
+    "@scalar/hono-api-reference": "^0.12.34",
     "@starter/contracts": "workspace:*",
     "@starter/db": "workspace:*",
     "@starter/email": "workspace:*",

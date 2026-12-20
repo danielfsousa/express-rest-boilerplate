@@ -9,9 +9,10 @@ catalog:
   '@base-ui/react': ^1.9.0
   '@better-auth/stripe': ^1.7.27
   '@cloudflare/workers-types': ^5.20261122.2
-  '@hono/node-server': ^2.1.11
+  '@hono/bun': ^1.0.2
+  '@hono/node-server': ^2.1.13
   '@hono/node-ws': ^1.3.2
-  '@hono/zod-openapi': ^1.6.3
+  '@hono/zod-openapi': ^1.6.4
   '@messagebird/sdk': ^0.146.0
   '@react-email/components': ^1.0.12
   '@storybook/addon-a11y': ^10.6.8
@@ -38,7 +39,7 @@ catalog:
   drizzle-kit: 1.0.0-rc.6
   drizzle-orm: 1.0.0-rc.6
   emulate: ^0.14.0
-  hono: ^4.13.20
+  hono: ^5.0.3
   lucide-react: ^1.77.0
   postgres: ^4.1.1
   react: ^19.3.1
@@ -60,8 +61,21 @@ allowBuilds:
   protobufjs: false
   ssh2: false
 minimumReleaseAgeExclude:
-  - hono@4.13.20
   - '@tanstack/query-core@5.108.3'
   - '@tanstack/react-query@5.108.3'
   - '@cloudflare/workers-types@5.20261122.2'
 autoInstallPeers: true
+enableGlobalVirtualStore: true
+permissions:
+  '@cloudflare/oxlint-config':
+    skills: true
+  '@tanstack/react-router':
+    skills: true
+  '@tanstack/react-start':
+    skills: true
+  '@ui-sdk/core':
+    skills: true
+  drizzle-kit:
+    skills: true
+  varlock:
+    skills: true

@@ -1,6 +1,6 @@
 /// <reference types="bun" />
 import type { Env, Hono, Schema } from 'hono';
-import { upgradeWebSocket, websocket } from 'hono/bun';
+import { upgradeWebSocket, websocket } from '@hono/bun';
 import { createDbClient, createLogger, onShutdown } from './shared.ts';
 import type {
   RuntimeAdapter,

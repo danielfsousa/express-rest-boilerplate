@@ -1,3 +1,4 @@
+import type { AppType } from '@starter/api/app-type';
 import {
   adminOverviewResponseSchema,
   adminStoreSummarySchema,
@@ -41,6 +42,7 @@ import type {
   UpgradeStoreResponse,
   UploadCoverResponse,
 } from '@starter/contracts';
+import { hc } from 'hono/client';
 import { getApiBaseUrl } from './env.ts';
 
 export class ApiError extends Error {
@@ -52,22 +54,14 @@ export class ApiError extends Error {
   }
 }
 
-async function requestJson<T>(
-  path: string,
-  init: RequestInit,
-  parse: (data: unknown) => T,
-): Promise<T> {
-  const headers = new Headers(init.headers);
-  if (!headers.has('content-type') && typeof init.body === 'string') {
-    headers.set('content-type', 'application/json');
-  }
-
-  const response = await fetch(`${getApiBaseUrl()}${path}`, {
-    ...init,
-    credentials: 'include',
-    headers,
+function getRpcClient() {
+  return hc<AppType>(getApiBaseUrl(), {
+    fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+      globalThis.fetch(input, { ...init, credentials: 'include' }),
   });
+}
 
+async function unwrapResponse<T>(response: Response, parse: (data: unknown) => T): Promise<T> {
   const payload: unknown = await response.json();
   if (!response.ok) {
     const parsedError = errorResponseSchema.safeParse(payload);
@@ -76,181 +70,171 @@ async function requestJson<T>(
       parsedError.success ? parsedError.data.error : 'Request failed',
     );
   }
-
   return parse(payload);
 }
 
 export const apiClient = {
-  listStores(): Promise<StoreListResponse> {
-    return requestJson('/api/v1/stores', { method: 'GET' }, (data) =>
-      storeListResponseSchema.parse(data),
-    );
+  async listStores(): Promise<StoreListResponse> {
+    const res = await getRpcClient().api.v1.stores.$get();
+    return unwrapResponse(res, (data) => storeListResponseSchema.parse(data));
   },
-  createStore(input: CreateStoreInput): Promise<Store> {
-    return requestJson('/api/v1/stores', { method: 'POST', body: JSON.stringify(input) }, (data) =>
-      storeSchema.parse(data),
-    );
+  async createStore(input: CreateStoreInput): Promise<Store> {
+    const res = await getRpcClient().api.v1.stores.$post({ json: input });
+    return unwrapResponse(res, (data) => storeSchema.parse(data));
   },
-  getStore(storeSlug: string): Promise<Store> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}`,
-      { method: 'GET' },
-      (data) => storeSchema.parse(data),
-    );
+  async getStore(storeSlug: string): Promise<Store> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].$get({
+      param: { storeSlug },
+    });
+    return unwrapResponse(res, (data) => storeSchema.parse(data));
   },
-  updateStore(storeSlug: string, input: UpdateStoreInput): Promise<Store> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}`,
-      { method: 'PATCH', body: JSON.stringify(input) },
-      (data) => storeSchema.parse(data),
-    );
+  async updateStore(storeSlug: string, input: UpdateStoreInput): Promise<Store> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].$patch({
+      param: { storeSlug },
+      json: input,
+    });
+    return unwrapResponse(res, (data) => storeSchema.parse(data));
   },
-  listBooks(storeSlug: string, query?: Partial<ListBooksQuery>): Promise<ListBooksResponse> {
-    const params = new URLSearchParams();
-    if (query?.q) {
-      params.set('q', query.q);
+  async listBooks(storeSlug: string, query?: Partial<ListBooksQuery>): Promise<ListBooksResponse> {
+    const rpcQuery: Parameters<
+      ReturnType<typeof getRpcClient>['api']['v1']['stores'][':storeSlug']['books']['$get']
+    >[0]['query'] = {};
+    if (query?.q !== undefined) {
+      rpcQuery.q = query.q;
     }
-    if (query?.published) {
-      params.set('published', query.published);
+    if (query?.published === 'true' || query?.published === 'false') {
+      rpcQuery.published = query.published;
     }
     if (query?.limit !== undefined) {
-      params.set('limit', String(query.limit));
+      rpcQuery.limit = String(query.limit);
     }
     if (query?.offset !== undefined) {
-      params.set('offset', String(query.offset));
+      rpcQuery.offset = String(query.offset);
     }
-    const qs = params.toString();
-    const suffix = qs.length > 0 ? `?${qs}` : '';
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/books${suffix}`,
-      { method: 'GET' },
-      (data) => listBooksResponseSchema.parse(data),
-    );
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].books.$get({
+      param: { storeSlug },
+      query: rpcQuery,
+    });
+    return unwrapResponse(res, (data) => listBooksResponseSchema.parse(data));
   },
-  getBook(storeSlug: string, bookId: string): Promise<Book> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/books/${encodeURIComponent(bookId)}`,
-      { method: 'GET' },
-      (data) => bookSchema.parse(data),
-    );
+  async getBook(storeSlug: string, bookId: string): Promise<Book> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].books[':bookId'].$get({
+      param: { storeSlug, bookId },
+    });
+    return unwrapResponse(res, (data) => bookSchema.parse(data));
   },
-  createBook(storeSlug: string, input: CreateBookInput): Promise<Book> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/books`,
-      { method: 'POST', body: JSON.stringify(input) },
-      (data) => bookSchema.parse(data),
-    );
+  async createBook(storeSlug: string, input: CreateBookInput): Promise<Book> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].books.$post({
+      param: { storeSlug },
+      json: input,
+    });
+    return unwrapResponse(res, (data) => bookSchema.parse(data));
   },
-  updateBook(storeSlug: string, bookId: string, input: UpdateBookInput): Promise<Book> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/books/${encodeURIComponent(bookId)}`,
-      { method: 'PATCH', body: JSON.stringify(input) },
-      (data) => bookSchema.parse(data),
-    );
+  async updateBook(storeSlug: string, bookId: string, input: UpdateBookInput): Promise<Book> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].books[':bookId'].$patch({
+      param: { storeSlug, bookId },
+      json: input,
+    });
+    return unwrapResponse(res, (data) => bookSchema.parse(data));
   },
-  deleteBook(storeSlug: string, bookId: string): Promise<{ deleted: true }> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/books/${encodeURIComponent(bookId)}`,
-      { method: 'DELETE' },
-      (data) => deleteBookResponseSchema.parse(data),
-    );
+  async deleteBook(storeSlug: string, bookId: string): Promise<{ deleted: true }> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].books[':bookId'].$delete({
+      param: { storeSlug, bookId },
+    });
+    return unwrapResponse(res, (data) => deleteBookResponseSchema.parse(data));
   },
-  uploadBookCover(storeSlug: string, bookId: string, file: File): Promise<UploadCoverResponse> {
+  async uploadBookCover(
+    storeSlug: string,
+    bookId: string,
+    file: File,
+  ): Promise<UploadCoverResponse> {
     const formData = new FormData();
     formData.set('file', file);
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/books/${encodeURIComponent(bookId)}/cover`,
-      { method: 'POST', body: formData },
-      (data) => uploadCoverResponseSchema.parse(data),
+    const res = await fetch(
+      `${getApiBaseUrl()}/api/v1/stores/${encodeURIComponent(storeSlug)}/books/${encodeURIComponent(bookId)}/cover`,
+      { method: 'POST', body: formData, credentials: 'include' },
     );
+    return unwrapResponse(res, (data) => uploadCoverResponseSchema.parse(data));
   },
-  createOrder(storeSlug: string, input: CreateOrderInput): Promise<Order> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/orders`,
-      { method: 'POST', body: JSON.stringify(input) },
-      (data) => orderSchema.parse(data),
-    );
+  async createOrder(storeSlug: string, input: CreateOrderInput): Promise<Order> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].orders.$post({
+      param: { storeSlug },
+      json: input,
+    });
+    return unwrapResponse(res, (data) => orderSchema.parse(data));
   },
-  listOrders(storeSlug: string): Promise<ListOrdersResponse> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/orders`,
-      { method: 'GET' },
-      (data) => listOrdersResponseSchema.parse(data),
-    );
+  async listOrders(storeSlug: string): Promise<ListOrdersResponse> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].orders.$get({
+      param: { storeSlug },
+    });
+    return unwrapResponse(res, (data) => listOrdersResponseSchema.parse(data));
   },
-  getOrder(storeSlug: string, orderId: string): Promise<Order> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/orders/${encodeURIComponent(orderId)}`,
-      { method: 'GET' },
-      (data) => orderSchema.parse(data),
-    );
+  async getOrder(storeSlug: string, orderId: string): Promise<Order> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].orders[':orderId'].$get({
+      param: { storeSlug, orderId },
+    });
+    return unwrapResponse(res, (data) => orderSchema.parse(data));
   },
-  updateOrderStatus(
+  async updateOrderStatus(
     storeSlug: string,
     orderId: string,
     input: UpdateOrderStatusInput,
   ): Promise<Order> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/orders/${encodeURIComponent(orderId)}/status`,
-      { method: 'PATCH', body: JSON.stringify(input) },
-      (data) => orderSchema.parse(data),
-    );
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].orders[':orderId'].status.$patch({
+      param: { storeSlug, orderId },
+      json: input,
+    });
+    return unwrapResponse(res, (data) => orderSchema.parse(data));
   },
-  getBilling(storeSlug: string): Promise<StoreBillingSummary> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/billing`,
-      { method: 'GET' },
-      (data) => storeBillingSummarySchema.parse(data),
-    );
+  async getBilling(storeSlug: string): Promise<StoreBillingSummary> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].billing.$get({
+      param: { storeSlug },
+    });
+    return unwrapResponse(res, (data) => storeBillingSummarySchema.parse(data));
   },
-  upgradeStore(storeSlug: string): Promise<UpgradeStoreResponse> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/billing/upgrade`,
-      { method: 'POST' },
-      (data) => upgradeStoreResponseSchema.parse(data),
-    );
+  async upgradeStore(storeSlug: string): Promise<UpgradeStoreResponse> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].billing.upgrade.$post({
+      param: { storeSlug },
+    });
+    return unwrapResponse(res, (data) => upgradeStoreResponseSchema.parse(data));
   },
-  listExports(storeSlug: string): Promise<ListStoreExportsResponse> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/exports`,
-      { method: 'GET' },
-      (data) => listStoreExportsResponseSchema.parse(data),
-    );
+  async listExports(storeSlug: string): Promise<ListStoreExportsResponse> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].exports.$get({
+      param: { storeSlug },
+    });
+    return unwrapResponse(res, (data) => listStoreExportsResponseSchema.parse(data));
   },
-  createBooksExport(storeSlug: string): Promise<StoreExport> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/exports/books`,
-      { method: 'POST' },
-      (data) => storeExportSchema.parse(data),
-    );
+  async createBooksExport(storeSlug: string): Promise<StoreExport> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].exports.books.$post({
+      param: { storeSlug },
+    });
+    return unwrapResponse(res, (data) => storeExportSchema.parse(data));
   },
-  getExport(storeSlug: string, exportId: string): Promise<StoreExport> {
-    return requestJson(
-      `/api/v1/stores/${encodeURIComponent(storeSlug)}/exports/${encodeURIComponent(exportId)}`,
-      { method: 'GET' },
-      (data) => storeExportSchema.parse(data),
-    );
+  async getExport(storeSlug: string, exportId: string): Promise<StoreExport> {
+    const res = await getRpcClient().api.v1.stores[':storeSlug'].exports[':exportId'].$get({
+      param: { storeSlug, exportId },
+    });
+    return unwrapResponse(res, (data) => storeExportSchema.parse(data));
   },
-  getAdminOverview(): Promise<AdminOverviewResponse> {
-    return requestJson('/api/v1/admin/overview', { method: 'GET' }, (data) =>
-      adminOverviewResponseSchema.parse(data),
-    );
+  async getAdminOverview(): Promise<AdminOverviewResponse> {
+    const res = await getRpcClient().api.v1.admin.overview.$get();
+    return unwrapResponse(res, (data) => adminOverviewResponseSchema.parse(data));
   },
-  updateAdminStorePlan(
+  async updateAdminStorePlan(
     storeSlug: string,
     input: AdminUpdateStorePlanInput,
   ): Promise<AdminStoreSummary> {
-    return requestJson(
-      `/api/v1/admin/stores/${encodeURIComponent(storeSlug)}/plan`,
-      { method: 'PATCH', body: JSON.stringify(input) },
-      (data) => adminStoreSummarySchema.parse(data),
-    );
+    const res = await getRpcClient().api.v1.admin.stores[':storeSlug'].plan.$patch({
+      param: { storeSlug },
+      json: input,
+    });
+    return unwrapResponse(res, (data) => adminStoreSummarySchema.parse(data));
   },
-  updateAdminUser(userId: string, input: AdminUpdateUserInput): Promise<AdminUserSummary> {
-    return requestJson(
-      `/api/v1/admin/users/${encodeURIComponent(userId)}`,
-      { method: 'PATCH', body: JSON.stringify(input) },
-      (data) => adminUserSummarySchema.parse(data),
-    );
+  async updateAdminUser(userId: string, input: AdminUpdateUserInput): Promise<AdminUserSummary> {
+    const res = await getRpcClient().api.v1.admin.users[':userId'].$patch({
+      param: { userId },
+      json: input,
+    });
+    return unwrapResponse(res, (data) => adminUserSummarySchema.parse(data));
   },
 };
