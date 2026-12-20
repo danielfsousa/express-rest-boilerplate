@@ -17,11 +17,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Vite+ and Node
-        uses: voidzero-dev/setup-vp@v1.21.2
-        with:
-          node-version: '26'
-          cache: true
+      - name: Setup toolchain from mise.toml
+        uses: ./.github/actions/setup-toolchain
 
       - name: Restore Vite Task cache
         id: vite-task-cache
@@ -54,6 +51,9 @@ jobs:
       - name: Filename convention check (ls-lint)
         run: pnpm run lint:ls
 
+      - name: Toolchain versions match mise.toml
+        run: pnpm run lint:versions
+
       - name: Format, type-aware lint, and typecheck
         run: |
           pnpm run check
@@ -77,11 +77,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Vite+ and Node
-        uses: voidzero-dev/setup-vp@v1.21.2
-        with:
-          node-version: '26'
-          cache: true
+      - name: Setup toolchain from mise.toml
+        uses: ./.github/actions/setup-toolchain
 
       - name: Run sharded unit, component, and Tear PBT tests (${{ matrix.shard }}/2)
         run: pnpm exec vp test run --exclude '**/*.integration.test.ts' --shard=${{ matrix.shard }}/2
@@ -96,11 +93,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Vite+ and Node
-        uses: voidzero-dev/setup-vp@v1.21.2
-        with:
-          node-version: '26'
-          cache: true
+      - name: Setup toolchain from mise.toml
+        uses: ./.github/actions/setup-toolchain
 
       - name: Run sharded Testcontainers integration tests (${{ matrix.shard }}/2)
         env:
@@ -135,11 +129,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Vite+ and Node
-        uses: voidzero-dev/setup-vp@v1.21.2
-        with:
-          node-version: '26'
-          cache: true
+      - name: Setup toolchain from mise.toml
+        uses: ./.github/actions/setup-toolchain
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4
@@ -164,11 +155,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Vite+ and Node
-        uses: voidzero-dev/setup-vp@v1.21.2
-        with:
-          node-version: '26'
-          cache: true
+      - name: Setup toolchain from mise.toml
+        uses: ./.github/actions/setup-toolchain
 
       - name: Compile i18n and email templates
         run: pnpm exec vp run --cache -t @starter/email#build && pnpm --filter @starter/i18n build

@@ -18,9 +18,9 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0"
+    "@types/node": "catalog:"
   },
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=26.15.1 <27"
   }
 }

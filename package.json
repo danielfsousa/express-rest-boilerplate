@@ -39,6 +39,7 @@
     "fmt:check": "vp fmt --check",
     "lint": "vp run task:lint",
     "lint:ls": "ls-lint",
+    "lint:versions": "vpx scripts/bp.ts sync:versions --check",
     "typecheck": "vp run task:typecheck",
     "cache:clean": "vp cache clean",
     "env:check": "varlock load",
@@ -64,7 +65,8 @@
     "@playwright/test": "^1.65.1",
     "@starter/email": "workspace:*",
     "@starter/runtime": "workspace:*",
-    "@types/node": "^22.10.0",
+    "@tsconfig/node26": "catalog:",
+    "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "cac": "catalog:",
     "emulate": "catalog:",
@@ -78,7 +80,7 @@
     "zod": "catalog:"
   },
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=26.15.1 <27"
   },
   "packageManager": "pnpm@12.30.1"
 }

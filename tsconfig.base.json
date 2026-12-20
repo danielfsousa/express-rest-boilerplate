@@ -1,6 +1,6 @@
 {
+  "extends": "@tsconfig/node26/tsconfig.json",
   "compilerOptions": {
-    "target": "ES2024",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,

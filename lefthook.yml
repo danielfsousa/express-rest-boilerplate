@@ -17,6 +17,9 @@ pre-commit:
     unit-tests:
       glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
       run: pnpm exec vp test related --run --passWithNoTests --exclude '**/*.integration.test.ts' {staged_files}
+    toolchain-versions:
+      glob: '{mise.toml,package.json,pnpm-workspace.yaml,tsconfig.base.json,Dockerfile,**/package.json,.github/**/*.yml,.github/**/*.yaml}'
+      run: pnpm run lint:versions
     env-scan:
       run: pnpm exec varlock scan --staged
 

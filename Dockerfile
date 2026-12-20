@@ -1,6 +1,11 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:26-slim AS base
+# Versions below are derived from mise.toml (source of truth) by `pnpm bp sync:versions`.
+ARG NODE_VERSION=26.15.1
+ARG NODE_MAJOR=26
+ARG BUN_VERSION=1.5.0
+
+FROM node:${NODE_VERSION}-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 WORKDIR /app
@@ -31,7 +36,7 @@ COPY packages packages
 RUN pnpm --filter @starter/i18n build
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm --filter @starter/worker --prod deploy --legacy /prod/worker
 
-FROM platformatic/node-caged:26-slim AS api
+FROM platformatic/node-caged:${NODE_MAJOR}-slim AS api
 WORKDIR /app/apps/api
 ENV APP_ENV=prod
 ENV NODE_ENV=production
@@ -46,7 +51,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:3001/health/live').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 CMD ["node", "src/index.ts"]
 
-FROM platformatic/node-caged:26-slim AS worker
+FROM platformatic/node-caged:${NODE_MAJOR}-slim AS worker
 WORKDIR /app/apps/worker
 ENV APP_ENV=prod
 ENV NODE_ENV=production

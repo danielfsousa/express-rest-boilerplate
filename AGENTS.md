@@ -13,6 +13,7 @@ Workspace instructions for AI agents and contributors working in `typescript-blu
 ## Toolchain and Commands
 
 - **Runtime and package manager:** Node.js 26 and pnpm 12 (pinned in `mise.toml`), unified under **Vite+** (`vite-plus` / `vp`, docs at `node_modules/vite-plus/docs/`).
+- **Version source of truth:** `mise.toml` pins Node.js, Bun, and pnpm. Never hardcode those versions elsewhere: `engines`, `packageManager`, the pnpm catalog (`@types/node`, `@types/bun`, `@tsconfig/node<major>`), `tsconfig.base.json`, and `Dockerfile` build args are derived by `pnpm bp sync:versions` (verified by `pnpm run lint:versions` in Lefthook and CI), and CI installs the toolchain through `.github/actions/setup-toolchain` (reads `mise.toml`).
 - **Format, lint, and typecheck (cached via Vite Task):**
   - `pnpm run check:fix` (`vp check --fix` — formats and checks)
   - `pnpm run check` (`vp run task:check` — cached `vp check`)

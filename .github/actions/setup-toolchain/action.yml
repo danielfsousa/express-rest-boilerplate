@@ -1,0 +1,25 @@
+name: Setup toolchain
+description: >-
+  Install Node.js, pnpm, and Bun from mise.toml (the single source of truth for runtime versions),
+  then Vite+ and the pnpm dependency cache. Never pin node-version or bun-version in workflows.
+
+inputs:
+  install-args:
+    description: mise tools to install (space separated). Defaults to the JavaScript runtimes.
+    required: false
+    default: node pnpm bun
+
+runs:
+  using: composite
+  steps:
+    - name: Install tools from mise.toml
+      uses: jdx/mise-action@v2
+      with:
+        install_args: ${{ inputs.install-args }}
+        cache: true
+
+    - name: Setup Vite+ and dependencies (uses the mise-managed Node.js)
+      uses: voidzero-dev/setup-vp@v1.21.2
+      with:
+        node-manager: 'false'
+        cache: true

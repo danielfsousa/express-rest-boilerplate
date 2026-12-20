@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cac } from 'cac';
 import { z } from 'zod';
+import { syncToolchainVersions } from './toolchain-versions.ts';
 
 const openApiOperationSchema = z.object({
   summary: z.string().optional(),
@@ -31,6 +32,11 @@ function main(): void {
       }
       scaffoldFeature(featureName);
     });
+
+  cli
+    .command('sync:versions', 'Sync Node/Bun/pnpm pins from mise.toml (source of truth)')
+    .option('--check', 'Fail if any file drifts from mise.toml instead of rewriting it')
+    .action(runSyncVersions);
 
   cli
     .command('doctor', 'Check local toolchain, Varlock schema, and filename lint')
@@ -152,6 +158,29 @@ export function create${pascalName}Router() {
   );
   process.stdout.write(
     `Next steps:\n  1. Register create${pascalName}Router() in apps/api/src/app.ts\n  2. Add routes to apps/api/scripts/export-openapi.ts\n  3. Run \`pnpm run api:sync\` to regenerate OpenAPI, Zod v4, MSW, and React Query hooks\n`,
+  );
+}
+
+function runSyncVersions(options: { check?: boolean }): void {
+  const check = options.check === true;
+  const findings = syncToolchainVersions({ rootDir: ROOT_DIR, write: !check });
+
+  for (const finding of findings) {
+    process.stderr.write(`[drift] ${finding.file}: ${finding.message}\n`);
+  }
+
+  if (findings.length > 0) {
+    process.stderr.write(
+      check
+        ? 'Run `pnpm bp sync:versions` to fix drift from mise.toml.\n'
+        : 'Fix the remaining pins by hand (they cannot be auto-derived).\n',
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  process.stdout.write(
+    check ? 'Toolchain versions match mise.toml.\n' : 'Synced toolchain versions from mise.toml.\n',
   );
 }
 
