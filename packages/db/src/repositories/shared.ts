@@ -5,21 +5,21 @@ export interface StoreRepositoryOptions {
   inStoreContext?: boolean | undefined;
 }
 
-export interface RunInStoreParams<T> {
-  db: DbExecutor;
-  storeId: string;
-  inStoreContext: boolean;
-  fn: (tx: DbExecutor) => Promise<T>;
-}
+export abstract class StoreScopedRepository {
+  protected readonly db: DbExecutor;
+  protected readonly storeId: string;
+  protected readonly inStoreContext: boolean;
 
-export async function runInStore<T>({
-  db,
-  storeId,
-  inStoreContext,
-  fn,
-}: RunInStoreParams<T>): Promise<T> {
-  if (inStoreContext) {
-    return await fn(db);
+  constructor(db: DbExecutor, storeId: string, options?: StoreRepositoryOptions) {
+    this.db = db;
+    this.storeId = storeId;
+    this.inStoreContext = options?.inStoreContext ?? false;
   }
-  return await withStoreContext(db, storeId, fn);
+
+  protected async run<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T> {
+    if (this.inStoreContext) {
+      return await fn(this.db);
+    }
+    return await withStoreContext(this.db, this.storeId, fn);
+  }
 }

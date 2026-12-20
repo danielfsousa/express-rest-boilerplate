@@ -1,44 +1,45 @@
 import { sql } from 'drizzle-orm';
 import type { DatabaseTransaction, DbExecutor } from '../client.ts';
 import { withStoreContext } from '../context.ts';
-import { createBooksRepository } from './books.ts';
-import { createExportsRepository } from './exports.ts';
-import { createOrdersRepository } from './orders.ts';
+import { BooksRepository } from './books.ts';
+import { ExportsRepository } from './exports.ts';
+import { OrdersRepository } from './orders.ts';
 import type { StoreRepositoryOptions } from './shared.ts';
-import { createStoresRepository } from './stores.ts';
-import { createSubscriptionsRepository } from './subscriptions.ts';
-import { createUsersRepository } from './users.ts';
+import { StoresRepository } from './stores.ts';
+import { SubscriptionsRepository } from './subscriptions.ts';
+import { UsersRepository } from './users.ts';
 
-export { createBooksRepository } from './books.ts';
-export { createExportsRepository } from './exports.ts';
-export { createOrdersRepository } from './orders.ts';
+export { BooksRepository, createBooksRepository } from './books.ts';
+export { ExportsRepository, createExportsRepository } from './exports.ts';
+export { OrdersRepository, createOrdersRepository } from './orders.ts';
+export { StoreScopedRepository } from './shared.ts';
 export type { StoreRepositoryOptions } from './shared.ts';
-export { createStoresRepository } from './stores.ts';
-export { createSubscriptionsRepository } from './subscriptions.ts';
-export { createUsersRepository } from './users.ts';
+export { StoresRepository, createStoresRepository } from './stores.ts';
+export { SubscriptionsRepository, createSubscriptionsRepository } from './subscriptions.ts';
+export { UsersRepository, createUsersRepository } from './users.ts';
 
 export interface StoreTransactionRepositories {
   tx: DatabaseTransaction;
-  stores: ReturnType<typeof createStoresRepository>;
-  subscriptions: ReturnType<typeof createSubscriptionsRepository>;
-  users: ReturnType<typeof createUsersRepository>;
-  books: ReturnType<typeof createBooksRepository>;
-  orders: ReturnType<typeof createOrdersRepository>;
-  exports: ReturnType<typeof createExportsRepository>;
+  stores: StoresRepository;
+  subscriptions: SubscriptionsRepository;
+  users: UsersRepository;
+  books: BooksRepository;
+  orders: OrdersRepository;
+  exports: ExportsRepository;
 }
 
 export interface TransactionRepositories {
   tx: DatabaseTransaction;
-  stores: ReturnType<typeof createStoresRepository>;
-  subscriptions: ReturnType<typeof createSubscriptionsRepository>;
-  users: ReturnType<typeof createUsersRepository>;
+  stores: StoresRepository;
+  subscriptions: SubscriptionsRepository;
+  users: UsersRepository;
   forStore: (
     storeId: string,
     options?: StoreRepositoryOptions,
   ) => {
-    books: ReturnType<typeof createBooksRepository>;
-    orders: ReturnType<typeof createOrdersRepository>;
-    exports: ReturnType<typeof createExportsRepository>;
+    books: BooksRepository;
+    orders: OrdersRepository;
+    exports: ExportsRepository;
   };
   withStore: <T>(
     storeId: string,
@@ -48,14 +49,14 @@ export interface TransactionRepositories {
 
 export function createRepositories(db: DbExecutor) {
   return {
-    stores: createStoresRepository(db),
-    subscriptions: createSubscriptionsRepository(db),
-    users: createUsersRepository(db),
+    stores: new StoresRepository(db),
+    subscriptions: new SubscriptionsRepository(db),
+    users: new UsersRepository(db),
     forStore(storeId: string, options?: StoreRepositoryOptions) {
       return {
-        books: createBooksRepository(db, storeId, options),
-        orders: createOrdersRepository(db, storeId, options),
-        exports: createExportsRepository(db, storeId, options),
+        books: new BooksRepository(db, storeId, options),
+        orders: new OrdersRepository(db, storeId, options),
+        exports: new ExportsRepository(db, storeId, options),
       };
     },
   };
@@ -93,11 +94,11 @@ function createStoreScopedRepos(
   const opts: StoreRepositoryOptions = { inStoreContext: true };
   return {
     tx,
-    stores: createStoresRepository(tx),
-    subscriptions: createSubscriptionsRepository(tx),
-    users: createUsersRepository(tx),
-    books: createBooksRepository(tx, storeId, opts),
-    orders: createOrdersRepository(tx, storeId, opts),
-    exports: createExportsRepository(tx, storeId, opts),
+    stores: new StoresRepository(tx),
+    subscriptions: new SubscriptionsRepository(tx),
+    users: new UsersRepository(tx),
+    books: new BooksRepository(tx, storeId, opts),
+    orders: new OrdersRepository(tx, storeId, opts),
+    exports: new ExportsRepository(tx, storeId, opts),
   };
 }
