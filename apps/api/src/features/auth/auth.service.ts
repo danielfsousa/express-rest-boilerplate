@@ -18,6 +18,13 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin as adminPlugin, organization as organizationPlugin } from 'better-auth/plugins';
 import type Stripe from 'stripe';
 
+export interface SocialOAuthConfig {
+  github?: { clientId: string; clientSecret: string } | undefined;
+  google?: { clientId: string; clientSecret: string } | undefined;
+}
+
+type BetterAuthSocialProviders = NonNullable<Parameters<typeof betterAuth>[0]['socialProviders']>;
+
 export interface CreateAuthOptions {
   db: Database;
   secret: string;
@@ -30,6 +37,7 @@ export interface CreateAuthOptions {
   stripeClient?: Stripe | undefined;
   stripeWebhookSecret?: string | undefined;
   proPriceId?: string | undefined;
+  socialProviders?: SocialOAuthConfig | undefined;
 }
 
 export function createAuth({
@@ -44,9 +52,23 @@ export function createAuth({
   stripeClient,
   stripeWebhookSecret,
   proPriceId = 'price_pro_monthly',
+  socialProviders,
 }: CreateAuthOptions) {
   const plugins = [
-    organizationPlugin(),
+    organizationPlugin({
+      async sendInvitationEmail(data) {
+        if (!mailer) {
+          return;
+        }
+        const inviteUrl = `${baseURL.replace(/\/+$/, '')}/api/auth/organization/accept-invitation?id=${encodeURIComponent(data.id)}`;
+        await mailer.send({
+          to: data.email,
+          subject: `You were invited to join ${data.organization.name}`,
+          html: `<p>${data.inviter.user.name} invited you to join <strong>${data.organization.name}</strong>.</p><p><a href="${inviteUrl}">Accept invitation</a></p>`,
+          text: `${data.inviter.user.name} invited you to join ${data.organization.name}. Accept invitation: ${inviteUrl}`,
+        });
+      },
+    }),
     ...(adminEnabled ? [adminPlugin()] : []),
     ...(billingEnabled && stripeClient && stripeWebhookSecret
       ? [
@@ -66,10 +88,19 @@ export function createAuth({
       : []),
   ];
 
+  const enabledSocialProviders: BetterAuthSocialProviders = {};
+  if (socialProviders?.github?.clientId && socialProviders.github.clientSecret) {
+    enabledSocialProviders.github = socialProviders.github;
+  }
+  if (socialProviders?.google?.clientId && socialProviders.google.clientSecret) {
+    enabledSocialProviders.google = socialProviders.google;
+  }
+
   return betterAuth({
     secret,
     baseURL,
     trustedOrigins,
+    socialProviders: enabledSocialProviders,
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: {
@@ -85,11 +116,11 @@ export function createAuth({
     }),
     emailAndPassword: {
       enabled: true,
-      async sendResetPassword({ user: targetUser, url }) {
+      async sendResetPassword({ user: targetUser, url }, request) {
         if (!mailer) {
           return;
         }
-        const locale = resolveLocale(undefined, i18nEnabled);
+        const locale = extractRequestLocale(request, i18nEnabled);
         await mailer.sendTemplate({
           to: targetUser.email,
           slug: EMAIL_TEMPLATES.PASSWORD_RESET,
@@ -98,6 +129,19 @@ export function createAuth({
             name: targetUser.name,
             reset_url: url,
           },
+        });
+      },
+    },
+    emailVerification: {
+      async sendVerificationEmail({ user: targetUser, url }) {
+        if (!mailer) {
+          return;
+        }
+        await mailer.send({
+          to: targetUser.email,
+          subject: 'Verify your email address',
+          html: `<p>Hi ${targetUser.name},</p><p>Verify your email address by visiting <a href="${url}">this link</a>.</p>`,
+          text: `Hi ${targetUser.name},\n\nVerify your email address: ${url}`,
         });
       },
     },
@@ -153,4 +197,9 @@ export async function getSessionUser(
     impersonatedBy:
       typeof sessionRecord.impersonatedBy === 'string' ? sessionRecord.impersonatedBy : null,
   };
+}
+
+function extractRequestLocale(request: Request | undefined, i18nEnabled: boolean) {
+  const raw = request?.headers.get('accept-language')?.split(',')[0]?.trim();
+  return resolveLocale(raw, i18nEnabled);
 }

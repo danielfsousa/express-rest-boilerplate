@@ -17,7 +17,7 @@ import {
 export interface CreateBillingRouterOptions {
   db: Database;
   auth: AuthInstance;
-  stripe: Stripe;
+  stripe?: Stripe | undefined;
   webhookSecret: string;
   proPriceId: string;
   webOrigin: string;

@@ -36,6 +36,7 @@ import {
   listStoresRoute,
   updateStoreRoute,
 } from '../src/features/stores/stores.routes.ts';
+import { OPENAPI_DOCUMENT_CONFIG } from '../src/openapi.ts';
 
 const currentDir = import.meta.dirname;
 const outputPath = resolve(currentDir, '../openapi.json');
@@ -72,13 +73,7 @@ for (const route of routes) {
   app.openAPIRegistry.registerPath(route);
 }
 
-const document = app.getOpenAPI31Document({
-  openapi: '3.1.0',
-  info: {
-    title: 'ts-blueprint API',
-    version: '2.0.0',
-  },
-});
+const document = app.getOpenAPI31Document(OPENAPI_DOCUMENT_CONFIG);
 
 writeFileSync(outputPath, `${JSON.stringify(document, null, 2)}\n`, 'utf8');
 process.stdout.write(`Wrote OpenAPI 3.1 spec to ${outputPath}\n`);

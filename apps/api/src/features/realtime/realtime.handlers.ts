@@ -4,6 +4,7 @@ import type { Database } from '@starter/db';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
 import type { WebSocketAdapter } from '@starter/runtime/types';
 import { resolveMerchantStore, resolvePublicStore } from '#/middleware/store-context.ts';
+import { getSessionUser } from '../auth/auth.service.ts';
 import type { AuthInstance } from '../auth/auth.service.ts';
 import { getOrderForStore } from '../orders/orders.service.ts';
 
@@ -84,6 +85,11 @@ export function registerRealtimeRoute({
 
     let channel: string;
     if (orderId) {
+      const sessionUser = await getSessionUser(auth, c.req.raw.headers);
+      if (!sessionUser) {
+        return c.json({ error: 'Authentication required for realtime order updates' }, 401);
+      }
+
       const store = await resolvePublicStore({
         db,
         storeSlug,
@@ -96,6 +102,19 @@ export function registerRealtimeRoute({
       if (!order) {
         return c.json({ error: 'Order not found' }, 404);
       }
+
+      const merchantCtx = await resolveMerchantStore({
+        db,
+        auth,
+        headers: c.req.raw.headers,
+        storeSlug,
+        multiTenancyEnabled,
+      });
+      const isOrderOwner = order.customerEmail.toLowerCase() === sessionUser.email.toLowerCase();
+      if (!merchantCtx.ok && !isOrderOwner) {
+        return c.json({ error: 'Forbidden' }, 403);
+      }
+
       channel = orderChannel(order.id);
     } else {
       const ctx = await resolveMerchantStore({

@@ -7,10 +7,17 @@ export {
 export {
   createBirdClient,
   createBirdMailer,
+  createConsoleMailer,
+  createMailer,
   createNoopMailer,
+  createResendMailer,
   type CreateBirdClientOptions,
   type CreateBirdMailerOptions,
+  type CreateConsoleMailerOptions,
+  type CreateMailerOptions,
+  type CreateResendMailerOptions,
   type EmailMessage,
+  type EmailProvider,
   type Mailer,
   type SendEmailResult,
 } from './mailer.ts';

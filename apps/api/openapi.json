@@ -1,9 +1,50 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ts-blueprint API",
-    "version": "2.0.0"
+    "title": "typescript-blueprint API",
+    "version": "2.0.0",
+    "description": "Full-stack TypeScript API built with **Hono**, **@hono/zod-openapi**, **Drizzle ORM** (PostgreSQL Row-Level Security), **Better Auth**, and **pg-boss**.\n\n### Authentication\nProtected endpoints use HTTP-only session cookies issued by Better Auth (`/api/auth/*`).\n\n### Multi-Tenancy\nTenant-scoped routes under `/api/v1/stores/:storeSlug/*` enforce PostgreSQL Row-Level Security via `withStoreContext`.\n\n### Local Emulation\nPayments default to an in-memory / `vercel-labs/emulate` fake payment gateway and transactional email supports Console, Resend, or Bird adapters with zero external accounts required."
   },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3001",
+      "description": "Local API server"
+    },
+    {
+      "url": "https://api.typescript-blueprint.localhost",
+      "description": "Portless local HTTPS"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Liveness and database readiness probes"
+    },
+    {
+      "name": "Stores",
+      "description": "Multi-tenant workspace & store management"
+    },
+    {
+      "name": "Books",
+      "description": "Tenant-scoped catalog CRUD and cover uploads"
+    },
+    {
+      "name": "Orders",
+      "description": "Customer checkout, order tracking, and fulfillment"
+    },
+    {
+      "name": "Exports",
+      "description": "Asynchronous CSV exports via pg-boss and S3"
+    },
+    {
+      "name": "Billing",
+      "description": "Fake / emulated payment checkout and plan management"
+    },
+    {
+      "name": "Admin",
+      "description": "Platform administration and user impersonation"
+    }
+  ],
   "components": {
     "schemas": {},
     "parameters": {}

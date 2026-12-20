@@ -8,6 +8,7 @@ import type { Database, DbExecutor } from '@starter/db';
 import type { JobQueue } from '@starter/jobs';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
 import Stripe from 'stripe';
+import { z } from 'zod';
 import { settlePaidOrder } from '../orders/orders.service.ts';
 
 export interface PaymentGateway {
@@ -155,30 +156,40 @@ export async function assertCanPublishBook(
 
 export async function upgradeStoreSubscription(params: {
   db: Database;
-  stripe: Stripe;
+  stripe?: Stripe | undefined;
   storeId: string;
   storeName: string;
   proPriceId: string;
   webOrigin: string;
   storeSlug: string;
 }): Promise<UpgradeStoreResponse> {
-  const customer = await params.stripe.customers.create({
-    name: params.storeName,
-    metadata: { storeId: params.storeId },
-  });
+  let customerId: string;
+  let subscriptionId: string;
 
-  const stripeSub = await params.stripe.subscriptions.create({
-    customer: customer.id,
-    items: [{ price: params.proPriceId }],
-  });
+  if (params.stripe) {
+    const customer = await params.stripe.customers.create({
+      name: params.storeName,
+      metadata: { storeId: params.storeId },
+    });
+
+    const stripeSub = await params.stripe.subscriptions.create({
+      customer: customer.id,
+      items: [{ price: params.proPriceId }],
+    });
+    customerId = customer.id;
+    subscriptionId = stripeSub.id;
+  } else {
+    customerId = `cus_fake_${crypto.randomUUID().slice(0, 12)}`;
+    subscriptionId = `sub_fake_${crypto.randomUUID().slice(0, 12)}`;
+  }
 
   const subsRepo = createSubscriptionsRepository(params.db);
   await subsRepo.upsertForStore({
     storeId: params.storeId,
     plan: 'pro',
     status: 'active',
-    stripeCustomerId: customer.id,
-    stripeSubscriptionId: stripeSub.id,
+    stripeCustomerId: customerId,
+    stripeSubscriptionId: subscriptionId,
   });
 
   return {
@@ -233,7 +244,7 @@ export type WebhookResult =
   | { ok: false; status: 400; error: string };
 
 export async function verifyAndProcessStripeWebhook(params: {
-  stripe: Stripe;
+  stripe?: Stripe | undefined;
   webhookSecret: string;
   rawBody: string;
   signature: string | undefined;
@@ -245,32 +256,72 @@ export async function verifyAndProcessStripeWebhook(params: {
     return { ok: false, status: 400, error: 'Missing stripe-signature header' };
   }
 
-  let event: Stripe.Event;
-  try {
-    event = params.stripe.webhooks.constructEvent(
-      params.rawBody,
-      params.signature,
-      params.webhookSecret,
-    );
-  } catch {
-    return { ok: false, status: 400, error: 'Invalid Stripe webhook signature' };
-  }
+  let eventType: string;
+  let storeId: string | undefined;
+  let orderId: string | undefined;
 
-  if (event.type === 'checkout.session.completed') {
-    const sessionObj = event.data.object;
-    const storeId = sessionObj.metadata?.['storeId'];
-    const orderId = sessionObj.metadata?.['orderId'];
-
-    if (storeId && orderId) {
-      await settlePaidOrder({
-        db: params.db,
-        storeId,
-        orderId,
-        jobQueue: params.jobQueue,
-        realtimeBroker: params.realtimeBroker,
-      });
+  if (params.stripe) {
+    let event: Stripe.Event;
+    try {
+      event = params.stripe.webhooks.constructEvent(
+        params.rawBody,
+        params.signature,
+        params.webhookSecret,
+      );
+    } catch {
+      return { ok: false, status: 400, error: 'Invalid Stripe webhook signature' };
     }
+    eventType = event.type;
+    if (event.type === 'checkout.session.completed') {
+      const sessionObj = event.data.object;
+      storeId = sessionObj.metadata?.['storeId'];
+      orderId = sessionObj.metadata?.['orderId'];
+    }
+  } else {
+    if (params.signature !== params.webhookSecret) {
+      return { ok: false, status: 400, error: 'Invalid fake payment webhook signature' };
+    }
+    const fakeWebhookSchema = z.object({
+      type: z.string().optional(),
+      data: z
+        .object({
+          object: z
+            .object({
+              metadata: z
+                .object({
+                  storeId: z.string().optional(),
+                  orderId: z.string().optional(),
+                })
+                .optional(),
+            })
+            .optional(),
+        })
+        .optional(),
+    });
+    let rawJson: unknown;
+    try {
+      rawJson = JSON.parse(params.rawBody);
+    } catch {
+      return { ok: false, status: 400, error: 'Invalid webhook JSON payload' };
+    }
+    const parsed = fakeWebhookSchema.safeParse(rawJson);
+    if (!parsed.success) {
+      return { ok: false, status: 400, error: 'Invalid webhook JSON payload' };
+    }
+    eventType = parsed.data.type ?? 'unknown';
+    storeId = parsed.data.data?.object?.metadata?.storeId;
+    orderId = parsed.data.data?.object?.metadata?.orderId;
   }
 
-  return { ok: true, eventType: event.type };
+  if (eventType === 'checkout.session.completed' && storeId && orderId) {
+    await settlePaidOrder({
+      db: params.db,
+      storeId,
+      orderId,
+      jobQueue: params.jobQueue,
+      realtimeBroker: params.realtimeBroker,
+    });
+  }
+
+  return { ok: true, eventType };
 }

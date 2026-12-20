@@ -1,7 +1,7 @@
 import 'varlock/auto-load';
 import { ENV } from 'varlock/env';
 import { createDb } from '@starter/db';
-import { createBirdMailer } from '@starter/email';
+import { createMailer } from '@starter/email';
 import { createPgBossJobQueue, registerDefaultJobHandlers } from '@starter/jobs';
 import { createLogger, onShutdown } from '@starter/runtime';
 import { createS3Storage } from '@starter/runtime/storage';
@@ -21,10 +21,11 @@ async function main(): Promise<void> {
     otelEnabled: ENV.OTEL_ENABLED,
   });
   const drizzleHandle = createDb(ENV.DATABASE_URL);
-  const mailer = createBirdMailer({
-    apiBaseUrl: ENV.BIRD_API_BASE_URL,
-    apiKey: ENV.BIRD_API_KEY,
+  const mailer = createMailer({
+    provider: ENV.EMAIL_PROVIDER,
     fromEmail: ENV.BIRD_FROM_EMAIL,
+    apiKey: ENV.EMAIL_PROVIDER === 'resend' ? ENV.RESEND_API_KEY : ENV.BIRD_API_KEY,
+    apiBaseUrl: ENV.BIRD_API_BASE_URL,
   });
   const storage = createS3Storage({
     endpoint: ENV.S3_ENDPOINT,

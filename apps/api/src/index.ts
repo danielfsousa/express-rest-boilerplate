@@ -1,7 +1,7 @@
 import 'varlock/auto-load';
 import { ENV } from 'varlock/env';
 import { createDb, ensureDefaultStore } from '@starter/db';
-import { createBirdMailer } from '@starter/email';
+import { createMailer } from '@starter/email';
 import {
   createInlineJobQueue,
   createPgBossJobQueue,
@@ -38,20 +38,22 @@ async function main(): Promise<void> {
     await ensureDefaultStore(drizzleHandle.db);
   }
 
-  const mailer = createBirdMailer({
-    apiBaseUrl: ENV.BIRD_API_BASE_URL,
-    apiKey: ENV.BIRD_API_KEY,
+  const mailer = createMailer({
+    provider: ENV.EMAIL_PROVIDER,
     fromEmail: ENV.BIRD_FROM_EMAIL,
+    apiKey: ENV.EMAIL_PROVIDER === 'resend' ? ENV.RESEND_API_KEY : ENV.BIRD_API_KEY,
+    apiBaseUrl: ENV.BIRD_API_BASE_URL,
   });
 
-  const stripeClient = ENV.FEATURE_BILLING_ENABLED
-    ? createStripeClient({
-        secretKey: ENV.STRIPE_SECRET_KEY,
-        host: ENV.STRIPE_API_HOST,
-        port: ENV.STRIPE_API_PORT,
-        protocol: ENV.STRIPE_API_PROTOCOL,
-      })
-    : undefined;
+  const stripeClient =
+    ENV.FEATURE_BILLING_ENABLED && ENV.PAYMENT_MODE === 'emulate'
+      ? createStripeClient({
+          secretKey: ENV.STRIPE_SECRET_KEY,
+          host: ENV.STRIPE_API_HOST,
+          port: ENV.STRIPE_API_PORT,
+          protocol: ENV.STRIPE_API_PROTOCOL,
+        })
+      : undefined;
 
   const trustedOrigins = [ENV.WEB_ORIGIN, ENV.BETTER_AUTH_URL];
   const auth = createAuth({
@@ -66,6 +68,16 @@ async function main(): Promise<void> {
     stripeClient,
     stripeWebhookSecret: ENV.STRIPE_WEBHOOK_SECRET,
     proPriceId: ENV.STRIPE_PRO_PRICE_ID,
+    socialProviders: {
+      github:
+        ENV.GITHUB_CLIENT_ID && ENV.GITHUB_CLIENT_SECRET
+          ? { clientId: ENV.GITHUB_CLIENT_ID, clientSecret: ENV.GITHUB_CLIENT_SECRET }
+          : undefined,
+      google:
+        ENV.GOOGLE_CLIENT_ID && ENV.GOOGLE_CLIENT_SECRET
+          ? { clientId: ENV.GOOGLE_CLIENT_ID, clientSecret: ENV.GOOGLE_CLIENT_SECRET }
+          : undefined,
+    },
   });
 
   const storage = createS3Storage({
@@ -127,6 +139,9 @@ async function main(): Promise<void> {
     stripeProPriceId: ENV.STRIPE_PRO_PRICE_ID,
     webOrigin: ENV.WEB_ORIGIN,
     trustedOrigins,
+    rateLimitEnabled: ENV.APP_ENV === 'prod',
+    turnstileSecretKey: ENV.TURNSTILE_SECRET_KEY,
+    apiDocsEnabled: ENV.OPENAPI_DOCS_ENABLED,
   });
 
   const server = await createServer({

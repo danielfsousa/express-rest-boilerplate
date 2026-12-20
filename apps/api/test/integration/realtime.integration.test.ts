@@ -182,9 +182,14 @@ describe('Hono WebSockets and Postgres LISTEN/NOTIFY realtime integration (apps/
     });
     const orderB = orderSchema.parse(await orderBRes.json());
 
+    // Unauthenticated WebSocket request returns 401.
+    const unauthRes = await fetch(`${server.url}/api/v1/stores/rt-store-a/ws?orderId=${orderB.id}`);
+    expect(unauthRes.status).toBe(401);
+
     // Cross-tenant order channel request on Store A for Store B's orderId returns 404.
     const crossTenantRes = await fetch(
       `${server.url}/api/v1/stores/rt-store-a/ws?orderId=${orderB.id}`,
+      { headers: { cookie: cookieA } },
     );
     expect(crossTenantRes.status).toBe(404);
 
@@ -207,9 +212,10 @@ describe('Hono WebSockets and Postgres LISTEN/NOTIFY realtime integration (apps/
     expect(createdEvent.orderId).toBe(orderA.id);
     expect(createdEvent.storeId).toBe(orderA.storeId);
 
-    // Customer subscribes to order:<orderA.id> and receives order.status_changed when merchant fulfills.
+    // Authenticated customer/merchant subscribes to order:<orderA.id> and receives order.status_changed when merchant fulfills.
     const customerWs = await connectWebSocket(
       `${wsBase}/api/v1/stores/rt-store-a/ws?orderId=${orderA.id}`,
+      cookieA,
     );
     openSockets.push(customerWs);
     const customerEventPromise = nextRealtimeEvent(customerWs);

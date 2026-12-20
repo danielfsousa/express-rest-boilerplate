@@ -117,6 +117,20 @@ export type CoercedEnvSchema = {
   S3_BUCKET: string;
   
   /**
+   * **EMAIL_PROVIDER**  
+   * Transactional email provider (console for zero-config local dev, resend, bird, or noop)  
+   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M7.885%2010.23L12%203.463l4.116%206.769zm9.606%2011q-1.558%200-2.64-1.081t-1.082-2.64t1.082-2.649t2.64-1.09t2.649%201.09t1.09%202.649t-1.09%202.64t-2.649%201.082m-13.722-.5v-6.462h6.462v6.462z%22%2F%3E%3C%2Fsvg%3E)   
+   */
+  EMAIL_PROVIDER: "console" | "resend" | "bird" | "noop";
+  
+  /**
+   * **RESEND_API_KEY** 🔐 _sensitive_  
+   * Optional Resend API key when EMAIL_PROVIDER=resend  
+   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M29%2022h-5a2.003%202.003%200%200%201-2-2v-6a2%202%200%200%201%202-2h5v2h-5v6h5ZM18%2012h-4V8h-2v14h6a2.003%202.003%200%200%200%202-2v-6a2%202%200%200%200-2-2m-4%208v-6h4v6Zm-6-8H3v2h5v2H4a2%202%200%200%200-2%202v2a2%202%200%200%200%202%202h6v-8a2%202%200%200%200-2-2m0%208H4v-2h4Z%22%2F%3E%3C%2Fsvg%3E)   
+   */
+  RESEND_API_KEY?: string;
+  
+  /**
    * **BIRD_API_BASE_URL**  
    * Optional Bird.com API base URL override (points to local emulator in local; omitted in prod so @messagebird/sdk infers region from BIRD_API_KEY)  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M24%2021V9h-2v14h8v-2zm-4-6v-4c0-1.103-.897-2-2-2h-6v14h2v-6h1.48l2.335%206h2.145l-2.333-6H18c1.103%200%202-.897%202-2m-6-4h4v4h-4zM8%2023H4c-1.103%200-2-.897-2-2V9h2v12h4V9h2v12c0%201.103-.897%202-2%202%22%2F%3E%3C%2Fsvg%3E)   
@@ -188,11 +202,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_c77f4654 = CoercedEnvSchema;
+type _CoercedEnvSchema_b78c46cb = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_c77f4654> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_c77f4654, 'APP_ENV' | 'NODE_ENV' | 'LOG_LEVEL' | 'LOG_FORMAT' | 'OTEL_ENABLED' | 'OTEL_SERVICE_NAME' | 'OTEL_EXPORTER_OTLP_ENDPOINT' | 'S3_ENDPOINT' | 'S3_REGION' | 'S3_BUCKET' | 'BIRD_API_BASE_URL' | 'BIRD_FROM_EMAIL' | 'BIRD_EMULATOR_PORT' | 'STRIPE_API_PORT' | 'FEATURE_MULTI_TENANCY_ENABLED' | 'FEATURE_BILLING_ENABLED' | 'FEATURE_JOBS_ENABLED' | 'FEATURE_REALTIME_ENABLED' | 'FEATURE_I18N_ENABLED'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_b78c46cb> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_b78c46cb, 'APP_ENV' | 'NODE_ENV' | 'LOG_LEVEL' | 'LOG_FORMAT' | 'OTEL_ENABLED' | 'OTEL_SERVICE_NAME' | 'OTEL_EXPORTER_OTLP_ENDPOINT' | 'S3_ENDPOINT' | 'S3_REGION' | 'S3_BUCKET' | 'EMAIL_PROVIDER' | 'BIRD_API_BASE_URL' | 'BIRD_FROM_EMAIL' | 'BIRD_EMULATOR_PORT' | 'STRIPE_API_PORT' | 'FEATURE_MULTI_TENANCY_ENABLED' | 'FEATURE_BILLING_ENABLED' | 'FEATURE_JOBS_ENABLED' | 'FEATURE_REALTIME_ENABLED' | 'FEATURE_I18N_ENABLED'>> {}
 }
 
 
@@ -202,17 +216,17 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_c77f4654 = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_b78c46cb = EnvSchemaAsStrings;
 declare global {
 
   // add types for global import.meta.env
-  interface ImportMetaEnv extends _EnvSchemaAsStrings_c77f4654 {}
+  interface ImportMetaEnv extends _EnvSchemaAsStrings_b78c46cb {}
   interface ImportMeta {
     readonly env: ImportMetaEnv;
   }
 
   // add types for global process.env
   namespace NodeJS {
-    interface ProcessEnv extends _EnvSchemaAsStrings_c77f4654 {}
+    interface ProcessEnv extends _EnvSchemaAsStrings_b78c46cb {}
   }
 }
