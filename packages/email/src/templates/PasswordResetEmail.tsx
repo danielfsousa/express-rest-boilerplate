@@ -6,6 +6,18 @@ import { defineTemplate } from '../define-template.ts';
 import { EmailLayout } from '../layouts/EmailLayout.tsx';
 import { EMAIL_TEMPLATES } from '../template-catalog.ts';
 
+export const passwordResetEmailTemplate = defineTemplate<PasswordResetEmailProps>({
+  slug: EMAIL_TEMPLATES.PASSWORD_RESET,
+  name: 'Bookstore Password Reset',
+  description: 'Sent when a user requests a password reset link.',
+  component: PasswordResetEmail,
+  compileLanguage: (locale) => ({
+    subject: m.email_reset_subject({}, { locale }),
+    previewText: m.email_reset_body({ name: '{{ name }}' }, { locale }),
+    props: { name: '{{ name }}', resetUrl: '{{ reset_url }}', locale },
+  }),
+});
+
 export interface PasswordResetEmailProps {
   name: string;
   resetUrl: string;
@@ -38,15 +50,3 @@ export function PasswordResetEmail({
     </EmailLayout>
   );
 }
-
-export const passwordResetEmailTemplate = defineTemplate<PasswordResetEmailProps>({
-  slug: EMAIL_TEMPLATES.PASSWORD_RESET,
-  name: 'Bookstore Password Reset',
-  description: 'Sent when a user requests a password reset link.',
-  component: PasswordResetEmail,
-  compileLanguage: (locale) => ({
-    subject: m.email_reset_subject({}, { locale }),
-    previewText: m.email_reset_body({ name: '{{ name }}' }, { locale }),
-    props: { name: '{{ name }}', resetUrl: '{{ reset_url }}', locale },
-  }),
-});

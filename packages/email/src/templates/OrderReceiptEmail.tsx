@@ -6,6 +6,29 @@ import { defineTemplate } from '../define-template.ts';
 import { EmailLayout } from '../layouts/EmailLayout.tsx';
 import { EMAIL_TEMPLATES } from '../template-catalog.ts';
 
+export const orderReceiptEmailTemplate = defineTemplate<OrderReceiptEmailProps>({
+  slug: EMAIL_TEMPLATES.ORDER_RECEIPT,
+  name: 'Bookstore Order Receipt',
+  description: 'Sent when a customer order is paid.',
+  component: OrderReceiptEmail,
+  compileLanguage: (locale) => ({
+    subject: m.email_receipt_subject({ storeName: '{{ store_name }}' }, { locale }),
+    previewText: m.email_receipt_body(
+      { orderId: '{{ order_id }}', totalFormatted: '{{ total_formatted }}' },
+      { locale },
+    ),
+    props: {
+      storeName: '{{ store_name }}',
+      orderId: '{{ order_id }}',
+      customerName: '{{ customer_name }}',
+      totalFormatted: '{{ total_formatted }}',
+      items: [],
+      locale,
+      liquidItemsLoop: true,
+    },
+  }),
+});
+
 export interface OrderReceiptItem {
   title: string;
   quantity: number;
@@ -86,26 +109,3 @@ export function OrderReceiptEmail({
     </EmailLayout>
   );
 }
-
-export const orderReceiptEmailTemplate = defineTemplate<OrderReceiptEmailProps>({
-  slug: EMAIL_TEMPLATES.ORDER_RECEIPT,
-  name: 'Bookstore Order Receipt',
-  description: 'Sent when a customer order is paid.',
-  component: OrderReceiptEmail,
-  compileLanguage: (locale) => ({
-    subject: m.email_receipt_subject({ storeName: '{{ store_name }}' }, { locale }),
-    previewText: m.email_receipt_body(
-      { orderId: '{{ order_id }}', totalFormatted: '{{ total_formatted }}' },
-      { locale },
-    ),
-    props: {
-      storeName: '{{ store_name }}',
-      orderId: '{{ order_id }}',
-      customerName: '{{ customer_name }}',
-      totalFormatted: '{{ total_formatted }}',
-      items: [],
-      locale,
-      liquidItemsLoop: true,
-    },
-  }),
-});

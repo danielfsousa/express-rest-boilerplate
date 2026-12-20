@@ -6,6 +6,18 @@ import { defineTemplate } from '../define-template.ts';
 import { EmailLayout } from '../layouts/EmailLayout.tsx';
 import { EMAIL_TEMPLATES } from '../template-catalog.ts';
 
+export const welcomeEmailTemplate = defineTemplate<WelcomeEmailProps>({
+  slug: EMAIL_TEMPLATES.WELCOME,
+  name: 'Bookstore Welcome Email',
+  description: 'Sent when a new merchant signs up.',
+  component: WelcomeEmail,
+  compileLanguage: (locale) => ({
+    subject: m.email_welcome_subject({}, { locale }),
+    previewText: m.email_welcome_body({}, { locale }),
+    props: { name: '{{ name }}', locale },
+  }),
+});
+
 export interface WelcomeEmailProps {
   name: string;
   locale: Locale;
@@ -23,15 +35,3 @@ export function WelcomeEmail({ name, locale }: WelcomeEmailProps): ReactElement 
     </EmailLayout>
   );
 }
-
-export const welcomeEmailTemplate = defineTemplate<WelcomeEmailProps>({
-  slug: EMAIL_TEMPLATES.WELCOME,
-  name: 'Bookstore Welcome Email',
-  description: 'Sent when a new merchant signs up.',
-  component: WelcomeEmail,
-  compileLanguage: (locale) => ({
-    subject: m.email_welcome_subject({}, { locale }),
-    previewText: m.email_welcome_body({}, { locale }),
-    props: { name: '{{ name }}', locale },
-  }),
-});

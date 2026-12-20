@@ -6,6 +6,33 @@ import { defineTemplate } from '../define-template.ts';
 import { EmailLayout } from '../layouts/EmailLayout.tsx';
 import { EMAIL_TEMPLATES } from '../template-catalog.ts';
 
+export const lowStockAlertEmailTemplate = defineTemplate<LowStockAlertEmailProps>({
+  slug: EMAIL_TEMPLATES.LOW_STOCK_ALERT,
+  name: 'Bookstore Low Stock Alert',
+  description: 'Sent to store owners when a book falls below the low stock threshold.',
+  component: LowStockAlertEmail,
+  compileLanguage: (locale) => ({
+    subject: m.email_low_stock_subject({ bookTitle: '{{ book_title }}' }, { locale }),
+    previewText: m.email_low_stock_body(
+      {
+        bookTitle: '{{ book_title }}',
+        sku: '{{ sku }}',
+        stock: '{{ stock }}',
+        threshold: '{{ threshold }}',
+      },
+      { locale },
+    ),
+    props: {
+      storeName: '{{ store_name }}',
+      bookTitle: '{{ book_title }}',
+      sku: '{{ sku }}',
+      stock: '{{ stock }}',
+      threshold: '{{ threshold }}',
+      locale,
+    },
+  }),
+});
+
 export interface LowStockAlertEmailProps {
   storeName: string;
   bookTitle: string;
@@ -68,30 +95,3 @@ export function LowStockAlertEmail({
     </EmailLayout>
   );
 }
-
-export const lowStockAlertEmailTemplate = defineTemplate<LowStockAlertEmailProps>({
-  slug: EMAIL_TEMPLATES.LOW_STOCK_ALERT,
-  name: 'Bookstore Low Stock Alert',
-  description: 'Sent to store owners when a book falls below the low stock threshold.',
-  component: LowStockAlertEmail,
-  compileLanguage: (locale) => ({
-    subject: m.email_low_stock_subject({ bookTitle: '{{ book_title }}' }, { locale }),
-    previewText: m.email_low_stock_body(
-      {
-        bookTitle: '{{ book_title }}',
-        sku: '{{ sku }}',
-        stock: '{{ stock }}',
-        threshold: '{{ threshold }}',
-      },
-      { locale },
-    ),
-    props: {
-      storeName: '{{ store_name }}',
-      bookTitle: '{{ book_title }}',
-      sku: '{{ sku }}',
-      stock: '{{ stock }}',
-      threshold: '{{ threshold }}',
-      locale,
-    },
-  }),
-});
