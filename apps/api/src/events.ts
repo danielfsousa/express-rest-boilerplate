@@ -1,28 +1,9 @@
-export interface DomainEventMap {
-  'order.placed': {
-    storeId: string;
-    orderId: string;
-    totalCents: number;
-    currency: string;
-  };
-  'order.status_changed': {
-    storeId: string;
-    orderId: string;
-    previousStatus: string;
-    nextStatus: string;
-  };
-  'book.low_stock': {
-    storeId: string;
-    bookId: string;
-    sku: string;
-    stock: number;
-  };
-  'store.plan_changed': {
-    storeId: string;
-    plan: 'free' | 'pro';
-    status: string;
-  };
-}
+import type { BookEventMap } from './features/books/events.ts';
+import type { OrderEventMap } from './features/orders/events.ts';
+import type { StoreEventMap } from './features/stores/events.ts';
+
+/** Application-wide map assembled from feature-owned event maps. */
+export interface DomainEventMap extends BookEventMap, OrderEventMap, StoreEventMap {}
 
 export type DomainEventName = keyof DomainEventMap;
 export type DomainEventListener<K extends DomainEventName> = (
