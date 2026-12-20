@@ -3,6 +3,7 @@ import { extractSessionCookie, startTestPostgres } from '@starter/db/test-harnes
 import type { TestPostgresHarness } from '@starter/db/test-harness';
 import { createLogger } from '@starter/runtime';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
+import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
 import { settlePaidOrder } from '../../src/features/orders/orders.service.ts';
@@ -31,6 +32,7 @@ describe('Orders, atomic stock, and RLS integration (apps/api)', () => {
       logger,
       db: pg.drizzleHandle.db,
       auth,
+      storage: createMemoryStorage(),
     });
 
     const signUpA = await app.fetch(

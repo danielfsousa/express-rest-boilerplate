@@ -1,5 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { DomainContainer } from '#/container.ts';
+import type { AppContainer } from '#/container.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
 import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
 import { createBooksExportRoute, getExportRoute, listExportsRoute } from './exports.routes.ts';
@@ -9,7 +9,7 @@ import {
   listExportsForStore,
 } from './exports.service.ts';
 
-export function createExportsRouter({ db, auth, storage, jobQueue }: DomainContainer) {
+export function createExportsRouter({ db, auth, storage, jobQueue }: AppContainer) {
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
   const router = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
   router.use('*', requireStore);
@@ -43,7 +43,7 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: DomainConta
         store,
         exportId: c.req.param('exportId'),
       });
-      if (!exp || !exp.fileKey || !storage) {
+      if (!exp || !exp.fileKey) {
         return c.json({ error: 'Export file not found' }, 404);
       }
 

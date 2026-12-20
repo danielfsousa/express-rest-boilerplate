@@ -4,6 +4,7 @@ import { createBirdEmulator, EMAIL_TEMPLATES, syncBirdTemplates } from '@starter
 import { compileBirdEmailTemplates } from '@starter/email/templates';
 import { createLogger } from '@starter/runtime';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
+import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
 
@@ -38,6 +39,7 @@ describe('better-auth + Bird.com email integration (apps/api)', () => {
       logger,
       db: pg.drizzleHandle.db,
       auth,
+      storage: createMemoryStorage(),
     });
 
     const signUpRes = await app.request('/api/auth/sign-up/email', {

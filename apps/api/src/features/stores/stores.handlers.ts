@@ -1,5 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { DomainContainer } from '#/container.ts';
+import type { AppContainer } from '#/container.ts';
 import { createRequireAuthMiddleware } from '#/middleware/store-context.ts';
 import type { AuthVariables } from '#/middleware/store-context.ts';
 import {
@@ -15,7 +15,7 @@ import {
   updateStoreForUser,
 } from './stores.service.ts';
 
-export function createStoresRouter({ db, auth }: DomainContainer) {
+export function createStoresRouter({ db, auth }: AppContainer) {
   const requireAuth = createRequireAuthMiddleware(auth);
 
   const authedRouter = new OpenAPIHono<{ Variables: AuthVariables }>();

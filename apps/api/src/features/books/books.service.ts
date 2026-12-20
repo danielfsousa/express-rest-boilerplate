@@ -66,7 +66,7 @@ export interface DeleteBookParams {
   db: Database;
   store: ResolvedStoreContext;
   bookId: string;
-  storage?: ObjectStorage | undefined;
+  storage: ObjectStorage;
 }
 
 export type UploadCoverResult =
@@ -78,14 +78,14 @@ export interface UploadBookCoverParams {
   store: ResolvedStoreContext;
   bookId: string;
   file: File;
-  storage?: ObjectStorage | undefined;
+  storage: ObjectStorage;
 }
 
 export interface GetBookCoverParams {
   db: Database;
   store: ResolvedStoreContext;
   bookId: string;
-  storage?: ObjectStorage | undefined;
+  storage: ObjectStorage;
 }
 
 export async function listBooksForStore({
@@ -230,7 +230,7 @@ export async function deleteBookForStore({
   if (!deleted) {
     return false;
   }
-  if (deleted.coverKey && storage) {
+  if (deleted.coverKey) {
     await storage.deleteObject(deleted.coverKey);
   }
   return true;
@@ -243,10 +243,6 @@ export async function uploadBookCover({
   file,
   storage,
 }: UploadBookCoverParams): Promise<UploadCoverResult> {
-  if (!storage) {
-    return { ok: false, status: 503, error: 'Object storage is not configured' };
-  }
-
   const ext = ALLOWED_COVER_TYPES.get(file.type);
   if (!ext) {
     return { ok: false, status: 400, error: 'Cover must be image/jpeg, image/png, or image/webp' };
@@ -282,9 +278,6 @@ export async function getBookCover({
   bookId,
   storage,
 }: GetBookCoverParams): Promise<{ body: Uint8Array; contentType: string } | null> {
-  if (!storage) {
-    return null;
-  }
   const book = await getBookForStore({ db, store, bookId });
   if (!book?.coverKey) {
     return null;

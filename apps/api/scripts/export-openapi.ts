@@ -4,6 +4,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { createDb } from '@starter/db';
 import { createMailer } from '@starter/email';
 import { createLogger } from '@starter/runtime';
+import { createMemoryStorage } from '@starter/runtime/storage';
 import { createContainer } from '../src/container.ts';
 import { createAuth } from '../src/features/auth/auth.service.ts';
 import { OPENAPI_DOCUMENT_CONFIG } from '../src/openapi.ts';
@@ -27,6 +28,7 @@ const container = createContainer({
   logger: createLogger({ level: 'silent', format: 'json', otelEnabled: false }),
   db: dbHandle.db,
   auth,
+  storage: createMemoryStorage(),
 });
 
 registerRoutes(app, container);

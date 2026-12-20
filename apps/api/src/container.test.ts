@@ -1,5 +1,6 @@
 import { createLogger } from '@starter/runtime';
 import { describe, expect, it } from 'vite-plus/test';
+import { createTestCoreDeps } from '../test/helpers/test-deps.ts';
 import { createAppFromContainer } from './app.ts';
 import { createContainer } from './container.ts';
 import {
@@ -35,9 +36,13 @@ describe('HttpError and app.onError', () => {
   });
 
   it('serializes thrown HttpError with status and optional code via ServiceProvider', async () => {
+    const core = createTestCoreDeps();
     const container = createContainer({
       dbHealth: noopDbHealth,
       logger: silentLogger,
+      db: core.db,
+      auth: core.auth,
+      storage: core.storage,
     });
     const app = createAppFromContainer(container, [
       {
@@ -62,6 +67,7 @@ describe('HttpError and app.onError', () => {
     expect(res500.status).toBe(500);
     const body500 = await res500.json();
     expect(body500).toMatchObject({ error: 'Internal server error' });
+    await core.close();
   });
 });
 

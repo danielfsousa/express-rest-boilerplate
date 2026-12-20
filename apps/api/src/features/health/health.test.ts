@@ -1,7 +1,8 @@
 import type { DbClient, RuntimeLogger } from '@starter/runtime/types';
-import { describe, expect, test, vi } from 'vite-plus/test';
+import { afterAll, describe, expect, test, vi } from 'vite-plus/test';
 import { z } from 'zod';
 import { createApp } from '#/app.ts';
+import { createTestCoreDeps } from '../../../test/helpers/test-deps.ts';
 
 const openApiDocSchema = z.object({
   openapi: z.string(),
@@ -22,12 +23,28 @@ function createSilentLogger(): RuntimeLogger {
 }
 
 describe('GET /health/live, /health/ready, /openapi.json, /docs', () => {
+  const core = createTestCoreDeps();
+
+  afterAll(async () => {
+    await core.close();
+  });
+
+  function createHealthApp(dbHealth: DbClient) {
+    return createApp({
+      dbHealth,
+      logger: createSilentLogger(),
+      db: core.db,
+      auth: core.auth,
+      storage: core.storage,
+    });
+  }
+
   test('GET /health/live returns 200 ok', async () => {
     const dbHealth: DbClient = {
       ping: vi.fn().mockResolvedValue(true),
       close: vi.fn().mockResolvedValue(undefined),
     };
-    const app = createApp({ dbHealth, logger: createSilentLogger() });
+    const app = createHealthApp(dbHealth);
 
     const response = await app.fetch(new Request('http://localhost/health/live'));
     expect(response.status).toBe(200);
@@ -40,7 +57,7 @@ describe('GET /health/live, /health/ready, /openapi.json, /docs', () => {
       ping,
       close: vi.fn().mockResolvedValue(undefined),
     };
-    const app = createApp({ dbHealth, logger: createSilentLogger() });
+    const app = createHealthApp(dbHealth);
 
     const response = await app.fetch(new Request('http://localhost/health/ready'));
     expect(response.status).toBe(200);
@@ -55,7 +72,7 @@ describe('GET /health/live, /health/ready, /openapi.json, /docs', () => {
       ping: vi.fn().mockResolvedValue(false),
       close: vi.fn().mockResolvedValue(undefined),
     };
-    const app = createApp({ dbHealth, logger: createSilentLogger() });
+    const app = createHealthApp(dbHealth);
 
     const response = await app.fetch(new Request('http://localhost/health/ready'));
     expect(response.status).toBe(503);
@@ -70,7 +87,7 @@ describe('GET /health/live, /health/ready, /openapi.json, /docs', () => {
       ping: vi.fn().mockResolvedValue(true),
       close: vi.fn().mockResolvedValue(undefined),
     };
-    const app = createApp({ dbHealth, logger: createSilentLogger() });
+    const app = createHealthApp(dbHealth);
 
     const response = await app.fetch(new Request('http://localhost/openapi.json'));
     expect(response.status).toBe(200);
@@ -85,7 +102,7 @@ describe('GET /health/live, /health/ready, /openapi.json, /docs', () => {
       ping: vi.fn().mockResolvedValue(true),
       close: vi.fn().mockResolvedValue(undefined),
     };
-    const app = createApp({ dbHealth, logger: createSilentLogger() });
+    const app = createHealthApp(dbHealth);
 
     const response = await app.fetch(new Request('http://localhost/docs'));
     expect(response.status).toBe(200);

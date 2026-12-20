@@ -32,15 +32,15 @@ export interface AppConfig {
 /**
  * Goravel-inspired lightweight application container.
  *
- * Keeps service wiring explicit, immutable, and isolate-safe (no process-global
- * singletons that leak across parallel tests or Cloudflare Workers isolates).
+ * Keeps core dependencies (db, auth, storage) required so the app cannot boot
+ * in a partially wired state, while staying isolate-safe (no process globals).
  */
 export interface AppContainer {
   readonly dbHealth: DbClient;
   readonly logger: RuntimeLogger;
-  readonly db?: Database | undefined;
-  readonly auth?: AuthInstance | undefined;
-  readonly storage?: ObjectStorage | undefined;
+  readonly db: Database;
+  readonly auth: AuthInstance;
+  readonly storage: ObjectStorage;
   readonly jobQueue?: JobQueue | undefined;
   readonly realtimeBroker: RealtimeBroker;
   readonly stripeClient?: Stripe | undefined;
@@ -52,15 +52,6 @@ export interface AppContainer {
   readonly onWebSocketAdapter?: ((adapter: WebSocketAdapter) => void) | undefined;
 }
 
-export interface DomainContainer extends AppContainer {
-  readonly db: Database;
-  readonly auth: AuthInstance;
-}
-
-export function hasDomainServices(container: AppContainer): container is DomainContainer {
-  return container.db !== undefined && container.auth !== undefined;
-}
-
 export interface ServiceProvider {
   readonly name: string;
   register(app: OpenAPIHono, container: AppContainer): void;
@@ -69,9 +60,9 @@ export interface ServiceProvider {
 export interface CreateContainerOptions {
   dbHealth: DbClient;
   logger: RuntimeLogger;
-  db?: Database;
-  auth?: AuthInstance;
-  storage?: ObjectStorage;
+  db: Database;
+  auth: AuthInstance;
+  storage: ObjectStorage;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
   onWebSocketAdapter?: ((adapter: WebSocketAdapter) => void) | undefined;

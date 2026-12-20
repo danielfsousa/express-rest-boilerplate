@@ -10,6 +10,7 @@ import { createLogger } from '@starter/runtime';
 import { createEmulator } from 'emulate';
 import Stripe from 'stripe';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
+import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
 import { createStripeClient } from '../../src/features/billing/billing.service.ts';
@@ -58,6 +59,7 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
       logger,
       db: pg.drizzleHandle.db,
       auth,
+      storage: createMemoryStorage(),
       stripeClient,
       stripeWebhookSecret: webhookSecret,
       stripeProPriceId: 'price_pro_monthly',

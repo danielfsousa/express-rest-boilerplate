@@ -1,5 +1,4 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
-import { hasDomainServices } from './container.ts';
 import type { AppContainer } from './container.ts';
 import { createAdminRouter } from './features/admin/admin.handlers.ts';
 import {
@@ -21,14 +20,7 @@ export function registerRoutes(app: OpenAPIHono, container: AppContainer): void 
   app.route('/health', createHealthRouter(container.dbHealth));
 
   // Authentication (Better Auth)
-  if (container.auth) {
-    const { auth } = container;
-    app.on(['POST', 'GET'], '/api/auth/*', (c) => auth.handler(c.req.raw));
-  }
-
-  if (!hasDomainServices(container)) {
-    return;
-  }
+  app.on(['POST', 'GET'], '/api/auth/*', (c) => container.auth.handler(c.req.raw));
 
   // Platform admin
   app.route('/api/v1/admin', createAdminRouter(container));

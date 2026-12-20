@@ -10,6 +10,7 @@ import type { TestPostgresHarness } from '@starter/db/test-harness';
 import { createLogger } from '@starter/runtime';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { z } from 'zod';
+import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
 
@@ -44,6 +45,7 @@ describe('SaaS Platform Admin API & better-auth impersonation (apps/api)', () =>
       logger,
       db: pg.drizzleHandle.db,
       auth,
+      storage: createMemoryStorage(),
     });
 
     // 1. Sign up a regular merchant and create a store + published book

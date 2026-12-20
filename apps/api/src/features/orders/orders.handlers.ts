@@ -1,5 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { DomainContainer } from '#/container.ts';
+import type { AppContainer } from '#/container.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
@@ -26,7 +26,7 @@ export function createOrdersRouter({
   jobQueue,
   realtimeBroker,
   events,
-}: DomainContainer) {
+}: AppContainer) {
   const billing = { paymentGateway, webOrigin: config.webOrigin };
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 

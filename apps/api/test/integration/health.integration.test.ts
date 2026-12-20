@@ -3,8 +3,10 @@ import type { DbClient } from '@starter/runtime/types';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createApp } from '../../src/app.ts';
+import { createTestCoreDeps } from '../helpers/test-deps.ts';
 
 describe('API health integration (@testcontainers/postgresql)', () => {
+  const core = createTestCoreDeps();
   let container: Awaited<ReturnType<PostgreSqlContainer['start']>>;
   let connectionUri: string;
   let activeDb: DbClient | undefined;
@@ -20,13 +22,20 @@ describe('API health integration (@testcontainers/postgresql)', () => {
   });
 
   afterAll(async () => {
+    await core.close();
     await container?.stop();
   }, 30_000);
 
   test('returns 200 on /health/ready against live Postgres', async () => {
     activeDb = createDbClient({ url: connectionUri });
     const logger = createLogger({ level: 'silent' });
-    const app = createApp({ dbHealth: activeDb, logger });
+    const app = createApp({
+      dbHealth: activeDb,
+      logger,
+      db: core.db,
+      auth: core.auth,
+      storage: core.storage,
+    });
 
     const readyRes = await app.fetch(new Request('http://localhost/health/ready'));
     expect(readyRes.status).toBe(200);
@@ -39,7 +48,13 @@ describe('API health integration (@testcontainers/postgresql)', () => {
   test('returns 503 on /health/ready after database pool is closed', async () => {
     const db = createDbClient({ url: connectionUri });
     const logger = createLogger({ level: 'silent' });
-    const app = createApp({ dbHealth: db, logger });
+    const app = createApp({
+      dbHealth: db,
+      logger,
+      db: core.db,
+      auth: core.auth,
+      storage: core.storage,
+    });
 
     await db.close();
 

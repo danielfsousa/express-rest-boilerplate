@@ -1,6 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { defineHandler } from 'hono/handler';
-import type { DomainContainer } from '#/container.ts';
+import type { AppContainer } from '#/container.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
 import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
 import { getStoreBillingRoute, upgradeStoreBillingRoute } from './billing.routes.ts';
@@ -10,7 +10,7 @@ import {
   verifyAndProcessStripeWebhook,
 } from './billing.service.ts';
 
-export function createBillingRouter({ db, auth, stripeClient, config, events }: DomainContainer) {
+export function createBillingRouter({ db, auth, stripeClient, config, events }: AppContainer) {
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 
   const storeRoutes = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
@@ -44,7 +44,7 @@ export function createBillingWebhookRouter({
   jobQueue,
   realtimeBroker,
   events,
-}: DomainContainer) {
+}: AppContainer) {
   return new OpenAPIHono().post(
     '/stripe',
     defineHandler(async (c) => {

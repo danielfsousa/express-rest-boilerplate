@@ -1,5 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { DomainContainer } from '#/container.ts';
+import type { AppContainer } from '#/container.ts';
 import { createRequireAdminMiddleware } from '#/middleware/store-context.ts';
 import type { AuthVariables } from '#/middleware/store-context.ts';
 import {
@@ -9,7 +9,7 @@ import {
 } from './admin.routes.ts';
 import { getAdminOverview, updateAdminStorePlan, updateAdminUser } from './admin.service.ts';
 
-export function createAdminRouter({ db, auth }: DomainContainer) {
+export function createAdminRouter({ db, auth }: AppContainer) {
   const requireAdmin = createRequireAdminMiddleware(auth);
   const router = new OpenAPIHono<{ Variables: AuthVariables }>();
   router.use('*', requireAdmin);

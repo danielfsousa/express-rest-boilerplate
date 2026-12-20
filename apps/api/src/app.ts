@@ -9,7 +9,7 @@ import { defineMiddleware } from 'hono/handler';
 import { secureHeaders } from 'hono/secure-headers';
 import { createRateLimitMiddleware } from '#/middleware/rate-limit.ts';
 import { createTurnstileMiddleware } from '#/middleware/turnstile.ts';
-import { createContainer, hasDomainServices } from './container.ts';
+import { createContainer } from './container.ts';
 import type { AppContainer, CreateContainerOptions, ServiceProvider } from './container.ts';
 import { isHttpError } from './errors.ts';
 import { registerDomainEventListeners } from './events.listeners.ts';
@@ -58,9 +58,6 @@ const routesProvider: ServiceProvider = {
 const realtimeProvider: ServiceProvider = {
   name: 'realtime',
   register(app, container) {
-    if (!hasDomainServices(container)) {
-      return;
-    }
     const webSocketAdapter = createWebSocketAdapter(app);
     container.onWebSocketAdapter?.(webSocketAdapter);
     registerRealtimeRoute({

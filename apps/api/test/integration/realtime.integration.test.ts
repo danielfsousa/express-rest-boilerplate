@@ -11,6 +11,7 @@ import type { RealtimeBroker } from '@starter/runtime/realtime';
 import type { WebSocketAdapter } from '@starter/runtime/types';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import WsClient from 'ws';
+import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
 import { settlePaidOrder } from '../../src/features/orders/orders.service.ts';
@@ -81,6 +82,7 @@ describe('Hono WebSockets and Postgres LISTEN/NOTIFY realtime integration (apps/
       logger,
       db: pg.drizzleHandle.db,
       auth,
+      storage: createMemoryStorage(),
       realtimeBroker: broker,
       onWebSocketAdapter: (adapter) => {
         webSocketAdapter = adapter;
