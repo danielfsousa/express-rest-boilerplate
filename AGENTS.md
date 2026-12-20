@@ -24,7 +24,7 @@ Workspace instructions for AI agents and contributors working in `typescript-blu
 - **Build, Codegen & Developer CLI:**
   - `pnpm run build` (`vp run --cache -r build` — cached topological workspace build)
   - `pnpm run api:sync` (exports `packages/contracts/openapi.json` from the Hono routes and runs root `orval.config.ts` to regenerate `@starter/apikit` (TanStack Query v5 hooks, TypeScript models, MSW v2 handlers) and `@starter/contracts/generated` (Zod v4 schemas))
-  - `pnpm bp <routes|make:feature|doctor>` (Artisan-style developer CLI for inspecting routes, scaffolding vertical-slice features, and checking local toolchain health)
+  - `pnpm bp <routes|doctor|make:feature|sync:versions|setup|env:exec|emulators|create>` (unified `@starter/cli` in `packages/cli`, with `--json` output for agents; see `.agents/skills/bp-cli/SKILL.md`)
   - `pnpm exec vpx <file.ts>` (run TypeScript scripts directly; never add `tsx` or `ts-node`)
 - **Environment schema, codegen, and secret scanning (Varlock):**
   - `pnpm run env:codegen` (`varlock codegen` — regenerates `env.d.ts` from `.env.schema`)

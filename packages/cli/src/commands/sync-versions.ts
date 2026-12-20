@@ -1,14 +1,6 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-/**
- * `mise.toml` is the single source of truth for the Node.js, Bun, and pnpm versions.
- * Everything else (`engines`, `packageManager`, `@types/*`, `@tsconfig/node*`, Dockerfile
- * build args) is derived from it by `pnpm bp sync:versions` and verified by
- * `pnpm bp sync:versions --check` in Lefthook and CI. CI installs the toolchain
- * straight from `mise.toml` through `.github/actions/setup-toolchain`.
- */
-
 export interface ToolchainVersions {
   node: string;
   nodeMajor: string;
@@ -26,11 +18,49 @@ export interface ToolchainFinding {
   message: string;
 }
 
+export interface RunSyncVersionsParams {
+  rootDir: string;
+  check: boolean;
+  json: boolean;
+}
+
 interface FileRule {
   file: string;
   description: string;
   pattern: RegExp;
   replacement: (versions: ToolchainVersions) => string;
+}
+
+export function runSyncVersionsCommand({ rootDir, check, json }: RunSyncVersionsParams): void {
+  const findings = syncToolchainVersions({ rootDir, write: !check });
+
+  if (json) {
+    process.stdout.write(
+      `${JSON.stringify({ ok: findings.length === 0, check, findings }, null, 2)}\n`,
+    );
+    if (findings.length > 0) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  for (const finding of findings) {
+    process.stderr.write(`[drift] ${finding.file}: ${finding.message}\n`);
+  }
+
+  if (findings.length > 0) {
+    process.stderr.write(
+      check
+        ? 'Run `pnpm bp sync:versions` to fix drift from mise.toml.\n'
+        : 'Fix the remaining pins by hand (they cannot be auto-derived).\n',
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  process.stdout.write(
+    check ? 'Toolchain versions match mise.toml.\n' : 'Synced toolchain versions from mise.toml.\n',
+  );
 }
 
 export function syncToolchainVersions({
@@ -151,10 +181,6 @@ function buildFileRules(): Array<FileRule> {
   ];
 }
 
-/**
- * Flags version pins that bypass `mise.toml`: literal `node-version` / `bun-version` in
- * workflows and `@types/node`, `@types/bun`, or `@tsconfig/node*` outside the pnpm catalog.
- */
 function findHardcodedToolchainPins(rootDir: string): Array<ToolchainFinding> {
   const findings: Array<ToolchainFinding> = [];
 

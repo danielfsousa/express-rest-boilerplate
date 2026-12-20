@@ -1,9 +1,11 @@
 {
-  "name": "create-typescript-blueprint",
+  "name": "@starter/cli",
   "version": "2.0.0",
-  "description": "Scaffold a new full-stack TypeScript monorepo from typescript-blueprint",
+  "private": true,
+  "description": "Unified developer and agent CLI (bp) and project scaffolder for typescript-blueprint",
   "license": "MIT",
   "bin": {
+    "bp": "./src/bp.ts",
     "create-typescript-blueprint": "./src/index.ts"
   },
   "type": "module",
@@ -11,10 +13,18 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./bp": {
+      "types": "./src/bp.ts",
+      "default": "./src/bp.ts"
     }
   },
   "dependencies": {
+    "@starter/email": "workspace:*",
+    "@starter/runtime": "workspace:*",
     "cac": "catalog:",
+    "emulate": "catalog:",
+    "varlock": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 interface SetupStep {
   label: string;
@@ -8,7 +9,11 @@ interface SetupStep {
   optional?: boolean;
 }
 
-function main(): void {
+export interface RunSetupParams {
+  rootDir: string;
+}
+
+export function runSetupCommand({ rootDir }: RunSetupParams): void {
   writeLine('Setting up typescript-blueprint...');
 
   const nodeMajor = Number(process.versions.node.split('.')[0]);
@@ -16,33 +21,33 @@ function main(): void {
     writeWarn(`⚠ Node.js >= 26 is recommended (detected ${process.versions.node}).`);
   }
 
-  runCommand({
+  runStep(rootDir, {
     label: 'Installing workspace dependencies',
     command: 'pnpm',
     args: ['install'],
   });
 
-  runCommand({
+  runStep(rootDir, {
     label: 'Validating environment schemas and generating types',
     command: 'pnpm',
     args: ['run', 'env:codegen'],
   });
 
   if (checkDockerAvailable()) {
-    const started = runCommand({
+    const started = runStep(rootDir, {
       label: 'Starting local PostgreSQL and S3 containers',
       command: 'pnpm',
       args: ['run', 'infra:up'],
       optional: true,
     });
-    if (started && existsSync('packages/db/package.json')) {
-      runCommand({
+    if (started && existsSync(join(rootDir, 'packages/db/package.json'))) {
+      runStep(rootDir, {
         label: 'Running database migrations',
         command: 'pnpm',
         args: ['run', 'with:local-services', '--', 'pnpm', '--filter', '@starter/db', 'db:migrate'],
         optional: true,
       });
-      runCommand({
+      runStep(rootDir, {
         label: 'Seeding development data',
         command: 'pnpm',
         args: ['run', 'with:local-services', '--', 'pnpm', '--filter', '@starter/db', 'db:seed'],
@@ -61,10 +66,10 @@ function main(): void {
   writeLine('   pnpm run storybook  # Open the @starter/ui component catalog');
 }
 
-function runCommand(step: SetupStep): boolean {
+function runStep(cwd: string, step: SetupStep): boolean {
   writeLine(`\n▸ ${step.label}...`);
   try {
-    execFileSync(step.command, step.args, { stdio: 'inherit' });
+    execFileSync(step.command, step.args, { cwd, stdio: 'inherit' });
     return true;
   } catch {
     if (step.optional) {
@@ -91,5 +96,3 @@ function writeLine(message: string): void {
 function writeWarn(message: string): void {
   process.stderr.write(`${message}\n`);
 }
-
-main();
