@@ -1,7 +1,18 @@
-import { Banner, Button, Card, Heading, HStack, Spinner, Text, VStack } from '@starter/ui';
+import {
+  Banner,
+  Button,
+  Card,
+  EmptyState,
+  Heading,
+  HStack,
+  Spinner,
+  Text,
+  VStack,
+} from '@starter/ui';
 import type { AdminStoreSummary, AdminUserSummary } from '@starter/contracts';
 import { useState } from 'react';
 import { formatCurrency } from '#/lib/format.ts';
+import { captureWebException, getErrorMessage } from '#/lib/sentry.ts';
 import {
   useAdminOverview,
   useImpersonateUser,
@@ -14,11 +25,12 @@ export interface AdminDashboardProps {
 }
 
 export function AdminDashboard({ onImpersonated }: AdminDashboardProps) {
-  const { data: overview, isLoading, error } = useAdminOverview();
+  const { data: overview, isLoading, error, refetch } = useAdminOverview();
   const updateStorePlan = useUpdateAdminStorePlan();
   const updateUser = useUpdateAdminUser();
   const impersonateUser = useImpersonateUser();
   const [impersonatedBanner, setImpersonatedBanner] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   if (isLoading) {
     return <Spinner />;
@@ -30,41 +42,74 @@ export function AdminDashboard({ onImpersonated }: AdminDashboardProps) {
         status="error"
         title="Unable to load SaaS admin overview"
         description={error?.message ?? 'Ensure your account has the platform admin role.'}
-      />
+      >
+        <Button
+          label="Retry"
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            void refetch();
+          }}
+        />
+      </Banner>
     );
   }
 
   async function handleTogglePlan(store: AdminStoreSummary) {
+    setActionError(null);
     const nextPlan = store.plan === 'pro' ? 'free' : 'pro';
-    await updateStorePlan.mutateAsync({
-      storeSlug: store.slug,
-      input: { plan: nextPlan, status: 'active' },
-    });
+    try {
+      await updateStorePlan.mutateAsync({
+        storeSlug: store.slug,
+        input: { plan: nextPlan, status: 'active' },
+      });
+    } catch (mutationError: unknown) {
+      captureWebException(mutationError, { source: 'AdminDashboard', action: 'togglePlan' });
+      setActionError(getErrorMessage(mutationError, 'Could not update store plan.'));
+    }
   }
 
   async function handleToggleBan(targetUser: AdminUserSummary) {
+    setActionError(null);
     const nextBanned = !targetUser.banned;
-    await updateUser.mutateAsync({
-      userId: targetUser.id,
-      input: {
-        banned: nextBanned,
-        banReason: nextBanned ? 'Suspended by platform administrator' : null,
-      },
-    });
+    try {
+      await updateUser.mutateAsync({
+        userId: targetUser.id,
+        input: {
+          banned: nextBanned,
+          banReason: nextBanned ? 'Suspended by platform administrator' : null,
+        },
+      });
+    } catch (mutationError: unknown) {
+      captureWebException(mutationError, { source: 'AdminDashboard', action: 'toggleBan' });
+      setActionError(getErrorMessage(mutationError, 'Could not update user status.'));
+    }
   }
 
   async function handleToggleRole(targetUser: AdminUserSummary) {
+    setActionError(null);
     const nextRole = targetUser.role === 'admin' ? 'user' : 'admin';
-    await updateUser.mutateAsync({
-      userId: targetUser.id,
-      input: { role: nextRole },
-    });
+    try {
+      await updateUser.mutateAsync({
+        userId: targetUser.id,
+        input: { role: nextRole },
+      });
+    } catch (mutationError: unknown) {
+      captureWebException(mutationError, { source: 'AdminDashboard', action: 'toggleRole' });
+      setActionError(getErrorMessage(mutationError, 'Could not update user role.'));
+    }
   }
 
   async function handleImpersonate(targetUser: AdminUserSummary) {
-    await impersonateUser.mutateAsync(targetUser.id);
-    setImpersonatedBanner(`Now impersonating ${targetUser.email}`);
-    onImpersonated?.(targetUser.id);
+    setActionError(null);
+    try {
+      await impersonateUser.mutateAsync(targetUser.id);
+      setImpersonatedBanner(`Now impersonating ${targetUser.email}`);
+      onImpersonated?.(targetUser.id);
+    } catch (mutationError: unknown) {
+      captureWebException(mutationError, { source: 'AdminDashboard', action: 'impersonate' });
+      setActionError(getErrorMessage(mutationError, 'Could not start impersonation session.'));
+    }
   }
 
   return (
@@ -96,6 +141,10 @@ export function AdminDashboard({ onImpersonated }: AdminDashboardProps) {
         </Card>
       </HStack>
 
+      {actionError ? (
+        <Banner status="error" title="Admin action failed" description={actionError} />
+      ) : null}
+
       {impersonatedBanner ? (
         <Banner status="info" title="Impersonation active" description={impersonatedBanner} />
       ) : null}
@@ -103,6 +152,13 @@ export function AdminDashboard({ onImpersonated }: AdminDashboardProps) {
       <Card>
         <VStack gap={4}>
           <Heading level={3}>Tenant stores and billing</Heading>
+          {overview.stores.length === 0 ? (
+            <EmptyState
+              title="No tenant stores yet"
+              description="Stores created by merchants will appear here with billing and order metrics."
+              isCompact
+            />
+          ) : null}
           {overview.stores.map((store) => (
             <HStack key={store.id} justify="between" align="center" gap={4}>
               <VStack gap={1}>
@@ -135,6 +191,13 @@ export function AdminDashboard({ onImpersonated }: AdminDashboardProps) {
       <Card>
         <VStack gap={4}>
           <Heading level={3}>Users and impersonation</Heading>
+          {overview.users.length === 0 ? (
+            <EmptyState
+              title="No users registered yet"
+              description="Registered accounts will appear here for role management and support impersonation."
+              isCompact
+            />
+          ) : null}
           {overview.users.map((targetUser) => (
             <HStack key={targetUser.id} justify="between" align="center" gap={4}>
               <VStack gap={1}>

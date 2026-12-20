@@ -46,9 +46,7 @@ describe('ExportsPanel component', () => {
 
     await renderWithAppProviders(<ExportsPanel storeSlug="acme" />);
 
-    expect(
-      await screen.findByText('No exports yet. Click Export books CSV to generate one.'),
-    ).toBeTruthy();
+    expect(await screen.findByText('No exports yet')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Export books CSV' }));
     expect(await screen.findByText('completed')).toBeTruthy();

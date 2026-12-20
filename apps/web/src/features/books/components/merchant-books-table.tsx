@@ -12,22 +12,41 @@ import { useBooks, useDeleteBook, useUpdateBook } from '../hooks/use-books.ts';
 import { CoverUpload } from './cover-upload.tsx';
 
 export function MerchantBooksTable({ storeSlug }: { storeSlug: string }) {
-  const { data, isLoading, error } = useBooks(storeSlug, { limit: 100 });
+  const { data, isLoading, error, refetch } = useBooks(storeSlug, { limit: 100 });
   const updateBook = useUpdateBook(storeSlug);
   const deleteBook = useDeleteBook(storeSlug);
+  const mutationError = updateBook.error ?? deleteBook.error;
 
   if (isLoading) {
     return <Spinner />;
   }
 
   if (error) {
-    return <Banner status="error" title="Could not load catalog" description={error.message} />;
+    return (
+      <Banner status="error" title="Could not load catalog" description={error.message}>
+        <Button
+          label="Retry"
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            void refetch();
+          }}
+        />
+      </Banner>
+    );
   }
 
   return (
     <SectionCard title={`Catalog (${String(data?.total ?? 0)})`}>
+      {mutationError ? (
+        <Banner status="error" title="Catalog update failed" description={mutationError.message} />
+      ) : null}
       {data?.books.length === 0 ? (
-        <EmptyNotice title="No books in this store yet." isCompact />
+        <EmptyNotice
+          title="No books in this store yet."
+          description="Use the Add book form to publish your first title to the storefront."
+          isCompact
+        />
       ) : null}
       {data?.books.map((book) => (
         <DataRow

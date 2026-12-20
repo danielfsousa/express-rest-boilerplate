@@ -1,9 +1,19 @@
-import { Banner, Button, Card, Heading, HStack, Spinner, Text, VStack } from '@starter/ui';
+import {
+  Banner,
+  Button,
+  Card,
+  EmptyState,
+  Heading,
+  HStack,
+  Spinner,
+  Text,
+  VStack,
+} from '@starter/ui';
 import { getApiBaseUrl } from '#/lib/env.ts';
 import { useCreateBooksExport, useStoreExports } from '../hooks/use-exports.ts';
 
 export function ExportsPanel({ storeSlug }: { storeSlug: string }) {
-  const { data, isLoading, error } = useStoreExports(storeSlug);
+  const { data, isLoading, error, refetch } = useStoreExports(storeSlug);
   const createExport = useCreateBooksExport(storeSlug);
 
   return (
@@ -31,13 +41,35 @@ export function ExportsPanel({ storeSlug }: { storeSlug: string }) {
 
       {isLoading ? <Spinner /> : null}
       {error ? (
-        <Banner status="error" title="Unable to load exports" description={error.message} />
+        <Banner status="error" title="Unable to load exports" description={error.message}>
+          <Button
+            label="Retry"
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              void refetch();
+            }}
+          />
+        </Banner>
       ) : null}
 
       {data && data.items.length === 0 ? (
-        <Card>
-          <Text>No exports yet. Click Export books CSV to generate one.</Text>
-        </Card>
+        <EmptyState
+          title="No exports yet"
+          description="Generate a CSV snapshot of your store catalog for spreadsheets or backups."
+          isCompact
+          actions={
+            <Button
+              label="Generate first CSV"
+              variant="secondary"
+              size="sm"
+              isLoading={createExport.isPending}
+              onClick={() => {
+                createExport.mutate();
+              }}
+            />
+          }
+        />
       ) : null}
 
       {data?.items.map((item) => (

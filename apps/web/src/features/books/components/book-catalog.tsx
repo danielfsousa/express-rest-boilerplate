@@ -2,6 +2,7 @@ import {
   Banner,
   Button,
   Card,
+  EmptyState,
   Heading,
   HStack,
   Spinner,
@@ -51,7 +52,7 @@ export function BookCatalog({
   const offset = controlledOffset ?? localState.offset;
   const limit = 20;
 
-  const { data, isLoading, error } = useBooks(storeSlug, {
+  const { data, isLoading, error, refetch } = useBooks(storeSlug, {
     q: search.trim() || undefined,
     published: 'true',
     limit,
@@ -88,13 +89,40 @@ export function BookCatalog({
 
       {isLoading ? <Spinner /> : null}
       {error ? (
-        <Banner status="error" title="Could not load books" description={error.message} />
+        <Banner status="error" title="Could not load books" description={error.message}>
+          <Button
+            label="Retry"
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              void refetch();
+            }}
+          />
+        </Banner>
       ) : null}
 
       {data && data.books.length === 0 ? (
-        <Card>
-          <Text color="secondary">No published books found.</Text>
-        </Card>
+        search.trim().length > 0 ? (
+          <EmptyState
+            title="No books match your search"
+            description={`No published books matched "${search.trim()}". Try a different title, author, or SKU.`}
+            actions={
+              <Button
+                label="Clear search"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  handleSearchChange('');
+                }}
+              />
+            }
+          />
+        ) : (
+          <EmptyState
+            title="No published books found."
+            description="This storefront does not have any published titles yet. Check back soon."
+          />
+        )
       ) : null}
 
       {data?.books.map((book) => (
