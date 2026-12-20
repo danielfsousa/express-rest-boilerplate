@@ -1,9 +1,11 @@
 import { Button, HStack, Text } from '@starter/ui';
 import { Link } from '@tanstack/react-router';
+import { useSession } from '#/features/auth/index.ts';
 import { useStores } from '../hooks/use-stores.ts';
 
 export function StoreSwitcher({ activeSlug }: { activeSlug?: string }) {
-  const { data } = useStores();
+  const { data: session } = useSession();
+  const { data } = useStores({ enabled: Boolean(session?.user) });
 
   if (!data || data.stores.length === 0) {
     return null;

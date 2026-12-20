@@ -42,6 +42,18 @@ export default defineConfig({
         changeOrigin: true,
         ws: true,
       },
+      '/docs': {
+        target: process.env['PORTLESS_URL_API'] ?? 'http://localhost',
+        changeOrigin: true,
+      },
+      '/openapi.json': {
+        target: process.env['PORTLESS_URL_API'] ?? 'http://localhost',
+        changeOrigin: true,
+      },
+      '/health': {
+        target: process.env['PORTLESS_URL_API'] ?? 'http://localhost',
+        changeOrigin: true,
+      },
     },
   },
   plugins: [...varlockPlugins, tailwindcss(), tanstackStart(), viteReact()],

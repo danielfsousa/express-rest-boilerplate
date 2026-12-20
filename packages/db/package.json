@@ -15,7 +15,8 @@
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "node src/seed-cli.ts"
   },
   "dependencies": {
     "drizzle-orm": "catalog:",

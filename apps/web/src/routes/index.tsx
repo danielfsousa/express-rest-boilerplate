@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { AppLayout } from '../components/app-layout.tsx';
 import { useSession } from '../features/auth/index.ts';
-import { CreateStoreForm, StoreSwitcher } from '../features/stores/index.ts';
+import { CreateStoreForm, StoreSwitcher, useStores } from '../features/stores/index.ts';
 import { getApiBaseUrl } from '../lib/env.ts';
 
 export const Route = createFileRoute('/')({
@@ -76,6 +76,8 @@ const ARCHITECTURE_PILLARS = [
 
 function HomePage() {
   const { data: session } = useSession();
+  const { data: storesData } = useStores({ enabled: Boolean(session?.user) });
+  const firstStore = storesData?.stores[0];
   const apiDocsUrl = `${getApiBaseUrl()}/docs`;
 
   return (
@@ -100,10 +102,14 @@ function HomePage() {
           </VStack>
 
           <HStack gap={3} align="center" wrap="wrap">
-            {session?.user ? (
-              <Link to="/dashboard/$storeSlug" params={{ storeSlug: 'default' }}>
+            {session?.user && firstStore ? (
+              <Link to="/dashboard/$storeSlug" params={{ storeSlug: firstStore.slug }}>
                 <Button label="Open Console" variant="primary" size="lg" />
               </Link>
+            ) : session?.user ? (
+              <a href="#create-store">
+                <Button label="Create your first store" variant="primary" size="lg" />
+              </a>
             ) : (
               <Link to="/auth/sign-up">
                 <Button label="Create an account" variant="primary" size="lg" />
@@ -163,7 +169,11 @@ function HomePage() {
         </div>
       </SectionCard>
 
-      {session?.user ? <CreateStoreForm /> : null}
+      {session?.user ? (
+        <section id="create-store">
+          <CreateStoreForm />
+        </section>
+      ) : null}
     </AppLayout>
   );
 }

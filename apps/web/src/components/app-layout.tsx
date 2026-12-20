@@ -1,12 +1,15 @@
 import { m } from '@starter/i18n';
-import { Banner, Button, Heading, PageShell, useTheme } from '@starter/ui';
-import { Link } from '@tanstack/react-router';
+import { Banner, Button, Heading, PageShell, Text, useTheme } from '@starter/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { Moon, Settings, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { useSession } from '#/features/auth/index.ts';
 import { LocaleSwitcher, useLocale } from '#/features/i18n/index.ts';
 import { authClient } from '#/lib/auth-client.ts';
 import { getApiBaseUrl } from '#/lib/env.ts';
+import { captureWebException } from '#/lib/sentry.ts';
 
 export interface AppLayoutProps {
   title?: string;
@@ -14,26 +17,39 @@ export interface AppLayoutProps {
   children: ReactNode;
 }
 
-async function handleStopImpersonating() {
-  await authClient.admin.stopImpersonating();
-  window.location.assign('/admin');
-}
-
 export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
   const { locale } = useLocale();
   const { mode, setMode } = useTheme();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [signingOut, setSigningOut] = useState(false);
+
   const resolvedTitle = title ?? m.app_title({}, { locale });
   const sessionQuery = useSession();
   const sessionData = sessionQuery.data;
   const sessionRecord: { id: string; impersonatedBy?: unknown } | undefined = sessionData?.session;
   const impersonatedBy =
     typeof sessionRecord?.impersonatedBy === 'string' ? sessionRecord.impersonatedBy : null;
-  const userRecord: { id: string; role?: unknown } | undefined = sessionData?.user;
+  const userRecord: { id: string; email?: string; name?: string; role?: unknown } | undefined =
+    sessionData?.user;
   const isAdminUser = userRecord?.role === 'admin';
   const apiDocsUrl = `${getApiBaseUrl()}/docs`;
 
   function toggleTheme(): void {
     setMode(mode === 'dark' ? 'light' : 'dark');
+  }
+
+  async function handleSignOut(): Promise<void> {
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+      queryClient.clear();
+      await navigate({ to: '/' });
+    } catch (error: unknown) {
+      captureWebException(error, { source: 'AppLayout', action: 'signOut' });
+    } finally {
+      setSigningOut(false);
+    }
   }
 
   return (
@@ -90,16 +106,42 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
             )}
           </Button>
           <LocaleSwitcher />
-          <Link to="/auth/sign-in">
-            <Button label={m.nav_sign_in({}, { locale })} variant="ghost" size="sm" />
-          </Link>
-          <Link to="/auth/sign-up">
-            <Button label={m.nav_get_started({}, { locale })} variant="primary" size="sm" />
-          </Link>
+          {userRecord ? (
+            <>
+              <Text color="secondary">{userRecord.name ?? userRecord.email}</Text>
+              <Button
+                label="Sign out"
+                variant="ghost"
+                size="sm"
+                isLoading={signingOut}
+                onClick={() => {
+                  void handleSignOut();
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <Link to="/auth/sign-in">
+                <Button label={m.nav_sign_in({}, { locale })} variant="ghost" size="sm" />
+              </Link>
+              <Link to="/auth/sign-up">
+                <Button label={m.nav_get_started({}, { locale })} variant="primary" size="sm" />
+              </Link>
+            </>
+          )}
         </>
       }
     >
       {children}
     </PageShell>
   );
+}
+
+async function handleStopImpersonating(): Promise<void> {
+  try {
+    await authClient.admin.stopImpersonating();
+    window.location.assign('/admin');
+  } catch (error: unknown) {
+    captureWebException(error, { source: 'AppLayout', action: 'stopImpersonating' });
+  }
 }

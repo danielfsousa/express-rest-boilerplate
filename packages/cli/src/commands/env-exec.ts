@@ -6,7 +6,10 @@ export interface RunEnvExecParams {
 }
 
 export function runEnvExecCommand({ rootDir, commandArgs }: RunEnvExecParams): void {
-  const cleaned = commandArgs[0] === '--' ? commandArgs.slice(1) : commandArgs;
+  const cleaned = [...commandArgs];
+  while (cleaned[0] === '--') {
+    cleaned.shift();
+  }
   const [command, ...args] = cleaned;
 
   if (!command) {
@@ -30,10 +33,21 @@ export function runEnvExecCommand({ rootDir, commandArgs }: RunEnvExecParams): v
     `postgres://app_user:app_password@127.0.0.1:${databasePort}/bookstore`;
   environment['DATABASE_ADMIN_URL'] =
     `postgres://postgres:postgres@127.0.0.1:${databasePort}/bookstore`;
+  const flociPort = getPublishedPort({
+    cwd: rootDir,
+    service: 'floci',
+    containerPort: '4566',
+    required: false,
+  });
   environment['PORTLESS_URL_API'] ??= getPortlessUrl(rootDir, 'api');
   environment['PORTLESS_URL_WEB'] ??= getPortlessUrl(rootDir, 'web');
-  environment['PORTLESS_URL_S3'] ??= getPortlessUrl(rootDir, 's3');
-  environment['S3_ENDPOINT'] ??= environment['PORTLESS_URL_S3'];
+  if (flociPort) {
+    environment['S3_ENDPOINT'] ??= `http://127.0.0.1:${flociPort}`;
+    environment['PORTLESS_URL_S3'] ??= `http://127.0.0.1:${flociPort}`;
+  } else {
+    environment['PORTLESS_URL_S3'] ??= getPortlessUrl(rootDir, 's3');
+    environment['S3_ENDPOINT'] ??= environment['PORTLESS_URL_S3'];
+  }
 
   const telemetryPort = getPublishedPort({
     cwd: rootDir,

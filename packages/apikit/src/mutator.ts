@@ -33,12 +33,21 @@ export async function customFetch<T>(url: string, options?: RequestInit): Promis
     return undefined as T;
   }
 
-  const payload: unknown = await response.json();
+  const text = await response.text();
+  let payload: unknown;
+  if (text.length > 0) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = undefined;
+    }
+  }
+
   if (!response.ok) {
     const parsedError = errorResponseSchema.safeParse(payload);
     throw new ApiError(
       response.status,
-      parsedError.success ? parsedError.data.error : 'Request failed',
+      parsedError.success ? parsedError.data.error : response.statusText || 'Request failed',
     );
   }
 

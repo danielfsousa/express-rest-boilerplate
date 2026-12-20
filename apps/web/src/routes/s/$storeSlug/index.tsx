@@ -1,6 +1,6 @@
-import { Banner, Spinner } from '@starter/ui';
+import { Button, EmptyState, Spinner } from '@starter/ui';
 import { parseCatalogSearch } from '@starter/contracts';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { StorefrontLayout } from '#/components/storefront-layout.tsx';
 import { BookCatalog } from '#/features/books/index.ts';
 import { useStore } from '#/features/stores/index.ts';
@@ -27,7 +27,15 @@ function StorefrontPage() {
   if (error || !store) {
     return (
       <StorefrontLayout storeName={storeSlug} storeSlug={storeSlug}>
-        <Banner status="error" title="Store not found" />
+        <EmptyState
+          title="Store not found"
+          description={`We could not find a storefront at "/s/${storeSlug}". Run "pnpm --filter @starter/db db:seed" locally or pick another store.`}
+          actions={
+            <Link to="/">
+              <Button label="Return home" variant="primary" size="sm" />
+            </Link>
+          }
+        />
       </StorefrontLayout>
     );
   }
