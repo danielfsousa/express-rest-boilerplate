@@ -48,15 +48,19 @@
     "prepare": "lefthook install"
   },
   "devDependencies": {
+    "@anomaly/tear": "catalog:",
     "@cloudflare/oxlint-config": "^0.1.0",
     "@ls-lint/ls-lint": "^2.3.2",
+    "@msw/playwright": "catalog:",
     "@playwright/test": "^1.65.1",
     "@starter/email": "workspace:*",
     "@starter/runtime": "workspace:*",
     "@types/node": "^22.10.0",
     "@vitest/coverage-v8": "catalog:",
     "emulate": "catalog:",
+    "everystate": "catalog:",
     "lefthook": "^2.3.3",
+    "msw": "catalog:",
     "typescript": "^5.8.0",
     "varlock": "catalog:",
     "vite-plus": "catalog:"

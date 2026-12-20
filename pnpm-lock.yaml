@@ -183,6 +183,9 @@ settings:
 
 catalogs:
   default:
+    '@anomaly/tear':
+      specifier: ^0.4.0
+      version: 0.4.0
     '@base-ui/react':
       specifier: ^1.9.0
       version: 1.9.0
@@ -207,6 +210,9 @@ catalogs:
     '@messagebird/sdk':
       specifier: ^0.146.0
       version: 0.146.0
+    '@msw/playwright':
+      specifier: ^0.7.0
+      version: 0.7.0
     '@react-email/components':
       specifier: ^1.0.12
       version: 1.0.12
@@ -276,12 +282,18 @@ catalogs:
     emulate:
       specifier: ^0.14.0
       version: 0.14.0
+    everystate:
+      specifier: ^0.4.13
+      version: 0.4.13
     hono:
       specifier: ^5.0.3
       version: 5.0.3
     lucide-react:
       specifier: ^1.77.0
       version: 1.77.0
+    msw:
+      specifier: ^2.10.2
+      version: 2.15.0
     postgres:
       specifier: ^4.1.1
       version: 4.1.1
@@ -320,12 +332,18 @@ importers:
 
   .:
     devDependencies:
+      '@anomaly/tear':
+        specifier: 'catalog:'
+        version: 0.4.0(typescript@5.9.3)(vitest@5.1.0)
       '@cloudflare/oxlint-config':
         specifier: ^0.1.0
         version: 0.1.0(eslint@10.15.0(jiti@2.7.0))(oxlint@1.94.0(vite-plus@1.7.0(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))(playwright@1.65.1)(typescript@5.9.3)(yaml@2.9.1)))(tsrs@7.1.0-beta.tsrs2)(typescript@5.9.3)
       '@ls-lint/ls-lint':
         specifier: ^2.3.2
         version: 2.3.2
+      '@msw/playwright':
+        specifier: 'catalog:'
+        version: 0.7.0(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
@@ -344,9 +362,15 @@ importers:
       emulate:
         specifier: 'catalog:'
         version: 0.14.0
+      everystate:
+        specifier: 'catalog:'
+        version: 0.4.13
       lefthook:
         specifier: ^2.3.3
         version: 2.3.3
+      msw:
+        specifier: 'catalog:'
+        version: 2.15.0(@types/node@22.20.5)(typescript@5.9.3)
       typescript:
         specifier: ^5.8.0
         version: 5.9.3
@@ -491,7 +515,7 @@ importers:
         specifier: ^26.1.0
         version: 26.1.0
       msw:
-        specifier: ^2.10.2
+        specifier: 'catalog:'
         version: 2.15.0(@types/node@22.20.5)(typescript@5.9.3)
       orval:
         specifier: ^8.54.0
@@ -768,6 +792,66 @@ packages:
 
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
+
+  '@anomaly/tear-cli-darwin-arm64@0.4.0':
+    resolution: {integrity: sha512-afTnNvhKzwRfjMdGED6o/WlMFkjJWbCUjI2z8Fju3iuMxwHzJ5kUZ/qH3PFoTTx0gP17sviMFfU4YloMh3MtJQ==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@anomaly/tear-cli-darwin-x64@0.4.0':
+    resolution: {integrity: sha512-1ImBNiKexankpSis554/4bqFHM4+TOtZDKgJsilOxNhbVOf4oNUFlpODFcLdJDvTEBAM5VQhcx6vXsoNu4rkJA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@anomaly/tear-cli-linux-arm64@0.4.0':
+    resolution: {integrity: sha512-VoxLmAoLTRtqoL8J67mP92dgcYrD79axQQ6jNC4xIEcoN25MaJ/NdTlDb3SKLl9mi6SgWUWKYqxknT2hbBLLEQ==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@anomaly/tear-cli-linux-x64@0.4.0':
+    resolution: {integrity: sha512-jzBTpsc1masrV6J4p5IB332vko6vZV2qgKeuHoR91gZh939i0VCqMh2EEHF9YRncbYrs4GyJRfkA0qeFC/d+6Q==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@anomaly/tear-cli-win32-arm64@0.4.0':
+    resolution: {integrity: sha512-Kvtai9ag1jGT0w+2JHevfOWOz/VvwU7/CGtF5Z6ZrVDr9XLNNj28VnNQoX/fejJVbvCSiG/liuFg/lzNf2KYSA==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@anomaly/tear-cli-win32-x64@0.4.0':
+    resolution: {integrity: sha512-ExrnJG9L6pA61yYS+SocnKrBKomrvvsI4KileYFf2sP+K2HwxOA8dLk4bqGfJSfygc0ZKvp8wRWv0xPM5KVoUw==}
+    cpu: [x64]
+    os: [win32]
+
+  '@anomaly/tear@0.4.0':
+    resolution: {integrity: sha512-qn9IZvQZnnf76S7FkC0sp9VvFrze9fDb5KbexRCrid4tB4SDkvkgB5yMZdxY9A6j3rLARLb2cJ0HBzCr3b2Y/w==}
+    engines: {node: '>=18'}
+    hasBin: true
+    peerDependencies:
+      '@jest/globals': '>=29.0.0'
+      effect: ^4.0.0
+      jest: '>=29.0.0'
+      jest-environment-node: '>=29.0.0'
+      jest-runner: '>=29.0.0'
+      typescript: '>=5.0.0'
+      vitest: '>=1.0.0'
+    peerDependenciesMeta:
+      '@jest/globals':
+        optional: true
+      effect:
+        optional: true
+      jest:
+        optional: true
+      jest-environment-node:
+        optional: true
+      jest-runner:
+        optional: true
+      typescript:
+        optional: true
+      vitest:
+        optional: true
 
   '@asamuzakjp/css-color@3.2.0':
     resolution: {integrity: sha512-K1A6z8tS3XsmCMM86xoWdn7Fkdn9m6RSVtocUrJYIwZnFVkng/PvkEoWtOWmP+Scc6saYWHWZYbndEEXxl24jw==}
@@ -1569,9 +1653,19 @@ packages:
     resolution: {integrity: sha512-30hTxRlJB8KuSm4TKxhP20De2AeY1CIfQ476WaToiBbW5jpsVHflBl/47vrFg2mLDUdNM1xt2QZw0bKYaJaUmw==}
     engines: {node: '>=20.3.0'}
 
+  '@msw/playwright@0.7.0':
+    resolution: {integrity: sha512-HovTLoUTrs3oaMBmztaCtYv3roaWXCkoE89Gzwri2Qc0kFPTZ2hYvEU4fUzXuAR3S7t+TnY1QVLIVKY/p+lJzw==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      msw: '>=3'
+
   '@mswjs/interceptors@0.41.9':
     resolution: {integrity: sha512-VVPPgHyQ6ShqnrmDWuxjmUIsO9gWyOZFmuOfLd9LfBGQJwZfy0gvv9pbHSJuoFNIYC7ZDX9aoFwowjcdSC4E8w==}
     engines: {node: '>=18'}
+
+  '@mswjs/interceptors@0.45.16':
+    resolution: {integrity: sha512-OHIAaRTqvQcYe1NUvVS18qJh77oDeuXxylu+2ND65KinKxn4sPdYkKKjs/6XCj3Y03/mVnCzMJLQ2koQw0M3mQ==}
+    engines: {node: '>=22'}
 
   '@napi-rs/wasm-runtime@1.2.6':
     resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
@@ -1626,6 +1720,9 @@ packages:
 
   '@open-draft/until@2.1.0':
     resolution: {integrity: sha512-U69T3ItWHvLwGg5eJ0n3I62nWuE6ilHlmz7zM0npLBRvPRd7e6NYmg54vvRtP5mZG7kZqZCFVdsTWo7BPtBujg==}
+
+  '@open-draft/until@3.0.1':
+    resolution: {integrity: sha512-s7/9ELP4aP9YZtW7RJaa0Xf3RISaRH9+EFN18FtykJYRHGNrl8f9ymvoNXzjhrjmftFvkQudtuDU9RYhk0xs3A==}
 
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
@@ -3445,6 +3542,9 @@ packages:
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
+  '@types/debug@4.1.13':
+    resolution: {integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==}
+
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
 
@@ -3468,6 +3568,9 @@ packages:
 
   '@types/mdx@2.0.14':
     resolution: {integrity: sha512-T48PeuJtvLosNTPVhfnIp3i/n3a4g4Bad7YCq5k64D4u7NwDrAotikQ+5+sjtUvBmxCMlbo3dVL+C2dP0rWHzg==}
+
+  '@types/ms@2.1.0':
+    resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
   '@types/node@18.19.130':
     resolution: {integrity: sha512-GRaXQx6jGfL8sKfaIDD6OupbIHBr9jv7Jnaml9tB7l4v068PAOXqfcujMMo5PhbIs6ggR1XODELqahT2R8v0fg==}
@@ -4662,6 +4765,11 @@ packages:
   events@3.3.0:
     resolution: {integrity: sha512-mQw+2fkQbALzQ7V0MY0IqdnXNOeTtP4r0lN9z7AAawCXgqea7bDii20AYrIBrFd/Hx0M2Ocz6S111CaFkUcb0Q==}
     engines: {node: '>=0.8.x'}
+
+  everystate@0.4.13:
+    resolution: {integrity: sha512-yiQPcuIoo/0uVSvGiDmjPpFXn484dM75xV+LqkUbIXKPAzjrlALsVSIY2zlgB/C1zd5rPBBveocSyaWt20SfhQ==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   execa@9.6.1:
     resolution: {integrity: sha512-9Be3ZoN4LmYR90tUoVu2te2BsbzHfhJyfEiAVfz7N5/zv+jduIfLrV2xdQXOHbaD6KgpGdO9PRPM1Y4Q9QkPkA==}
@@ -6375,6 +6483,35 @@ snapshots:
 
   '@adobe/css-tools@4.5.0': {}
 
+  '@anomaly/tear-cli-darwin-arm64@0.4.0':
+    optional: true
+
+  '@anomaly/tear-cli-darwin-x64@0.4.0':
+    optional: true
+
+  '@anomaly/tear-cli-linux-arm64@0.4.0':
+    optional: true
+
+  '@anomaly/tear-cli-linux-x64@0.4.0':
+    optional: true
+
+  '@anomaly/tear-cli-win32-arm64@0.4.0':
+    optional: true
+
+  '@anomaly/tear-cli-win32-x64@0.4.0':
+    optional: true
+
+  '@anomaly/tear@0.4.0(typescript@5.9.3)(vitest@5.1.0)':
+    optionalDependencies:
+      '@anomaly/tear-cli-darwin-arm64': 0.4.0
+      '@anomaly/tear-cli-darwin-x64': 0.4.0
+      '@anomaly/tear-cli-linux-arm64': 0.4.0
+      '@anomaly/tear-cli-linux-x64': 0.4.0
+      '@anomaly/tear-cli-win32-arm64': 0.4.0
+      '@anomaly/tear-cli-win32-x64': 0.4.0
+      typescript: 5.9.3
+      vitest: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(@vitest/browser-preview@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(typescript@5.9.3)(yaml@2.9.1))(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
+
   '@asamuzakjp/css-color@3.2.0':
     dependencies:
       '@csstools/css-calc': 2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
@@ -7214,6 +7351,14 @@ snapshots:
     optionalDependencies:
       undici: 6.29.1
 
+  '@msw/playwright@0.7.0(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))':
+    dependencies:
+      '@mswjs/interceptors': 0.45.16
+      msw: 2.15.0(@types/node@22.20.5)(typescript@5.9.3)
+      outvariant: 1.4.3
+    transitivePeerDependencies:
+      - supports-color
+
   '@mswjs/interceptors@0.41.9':
     dependencies:
       '@open-draft/deferred-promise': 2.2.0
@@ -7222,6 +7367,17 @@ snapshots:
       is-node-process: 1.2.0
       outvariant: 1.4.3
       strict-event-emitter: 0.5.1
+
+  '@mswjs/interceptors@0.45.16':
+    dependencies:
+      '@open-draft/until': 3.0.1
+      '@types/debug': 4.1.13
+      debug: 4.4.3
+      is-node-process: 1.2.0
+      outvariant: 1.4.3
+      rettime: 0.11.12
+    transitivePeerDependencies:
+      - supports-color
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)':
     dependencies:
@@ -7292,6 +7448,8 @@ snapshots:
       outvariant: 1.4.3
 
   '@open-draft/until@2.1.0': {}
+
+  '@open-draft/until@3.0.1': {}
 
   '@opentelemetry/api@1.10.0': {}
 
@@ -8810,6 +8968,10 @@ snapshots:
       '@types/deep-eql': 4.0.2
       assertion-error: 2.0.1
 
+  '@types/debug@4.1.13':
+    dependencies:
+      '@types/ms': 2.1.0
+
   '@types/deep-eql@4.0.2': {}
 
   '@types/docker-modem@3.0.6':
@@ -8832,6 +8994,8 @@ snapshots:
   '@types/json-schema@7.0.15': {}
 
   '@types/mdx@2.0.14': {}
+
+  '@types/ms@2.1.0': {}
 
   '@types/node@18.19.130':
     dependencies:
@@ -8857,7 +9021,7 @@ snapshots:
 
   '@types/set-cookie-parser@2.4.10':
     dependencies:
-      '@types/node': 26.6.6
+      '@types/node': 22.20.5
 
   '@types/ssh2@1.15.6':
     dependencies:
@@ -9780,6 +9944,8 @@ snapshots:
       - bare-abort-controller
 
   events@3.3.0: {}
+
+  everystate@0.4.13: {}
 
   execa@9.6.1:
     dependencies:

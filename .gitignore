@@ -5,6 +5,7 @@ coverage/
 .vite-hooks/_
 .tanstack/
 .output/
+.tear-failures/
 apps/web/src/routeTree.gen.ts
 *.tsbuildinfo
 .env
