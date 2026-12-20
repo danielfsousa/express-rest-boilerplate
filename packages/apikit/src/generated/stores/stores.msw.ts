@@ -39,38 +39,14 @@ import type {
 } from '../model';
 
 
-export const getListStoresResponseMock = (overrideResponse: Partial<Extract<ListStores200, object>> = {}): ListStores200 => ({stores: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','staff'] as const)} : {})})), ...overrideResponse})
-
-export const getCreateStoreResponseMock = (overrideResponse: Partial<Extract<CreateStore201, object>> = {}): CreateStore201 => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','staff'] as const)} : {}), ...overrideResponse})
-
 export const getGetStoreResponseMock = (overrideResponse: Partial<Extract<GetStore200, object>> = {}): GetStore200 => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','staff'] as const)} : {}), ...overrideResponse})
 
 export const getUpdateStoreResponseMock = (overrideResponse: Partial<Extract<UpdateStore200, object>> = {}): UpdateStore200 => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','staff'] as const)} : {}), ...overrideResponse})
 
+export const getListStoresResponseMock = (overrideResponse: Partial<Extract<ListStores200, object>> = {}): ListStores200 => ({stores: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','staff'] as const)} : {})})), ...overrideResponse})
 
-export const getListStoresMockHandler = (overrideResponse?: ListStores200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<ListStores200> | ListStores200), options?: RequestHandlerOptions) => {
-  return http.get('*/api/v1/stores', async (info: Parameters<HttpResponseResolver>[0]) => {await delay(0);
+export const getCreateStoreResponseMock = (overrideResponse: Partial<Extract<CreateStore201, object>> = {}): CreateStore201 => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','staff'] as const)} : {}), ...overrideResponse})
 
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getListStoresResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getCreateStoreMockHandler = (overrideResponse?: CreateStore201 | ((info: Parameters<HttpResponseResolver<PathParams, CreateStoreBody>>[0]) => Promise<CreateStore201> | CreateStore201), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, CreateStoreBody>('*/api/v1/stores', async (info: Parameters<HttpResponseResolver<PathParams, CreateStoreBody>>[0]) => {await delay(0);
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getCreateStoreResponseMock(),
-      { status: 201
-      })
-  }, options)
-}
 
 export const getGetStoreMockHandler = (overrideResponse?: GetStore200 | ((info: Parameters<HttpResponseResolver<{ storeSlug: string }>>[0]) => Promise<GetStore200> | GetStore200), options?: RequestHandlerOptions) => {
   return http.get<{ storeSlug: string }>('*/api/v1/stores/:storeSlug', async (info: Parameters<HttpResponseResolver<{ storeSlug: string }>>[0]) => {await delay(0);
@@ -95,9 +71,33 @@ export const getUpdateStoreMockHandler = (overrideResponse?: UpdateStore200 | ((
       })
   }, options)
 }
+
+export const getListStoresMockHandler = (overrideResponse?: ListStores200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<ListStores200> | ListStores200), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/stores', async (info: Parameters<HttpResponseResolver>[0]) => {await delay(0);
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getListStoresResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getCreateStoreMockHandler = (overrideResponse?: CreateStore201 | ((info: Parameters<HttpResponseResolver<PathParams, CreateStoreBody>>[0]) => Promise<CreateStore201> | CreateStore201), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, CreateStoreBody>('*/api/v1/stores', async (info: Parameters<HttpResponseResolver<PathParams, CreateStoreBody>>[0]) => {await delay(0);
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getCreateStoreResponseMock(),
+      { status: 201
+      })
+  }, options)
+}
 export const getStoresMock = () => [
-  getListStoresMockHandler(),
-  getCreateStoreMockHandler(),
   getGetStoreMockHandler(),
-  getUpdateStoreMockHandler()
+  getUpdateStoreMockHandler(),
+  getListStoresMockHandler(),
+  getCreateStoreMockHandler()
 ]

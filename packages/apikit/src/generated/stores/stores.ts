@@ -92,179 +92,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getListStoresUrl = () => {
-
-
-
-
-  return `/api/v1/stores`
-}
-
-/**
- * @summary List stores for the authenticated merchant
- */
-export const listStores = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListStores200> => {
-
-  return customFetch<ListStores200>(getListStoresUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getListStoresQueryKey = () => {
-    const queryKey = [
-    `/api/v1/stores`
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listStores>>, ListStores401>;
-    }
-
-
-export const getListStoresQueryOptions = <TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getListStoresQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listStores>>> = ({ signal }) => listStores({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> }
-}
-
-export type ListStoresQueryResult = NonNullable<Awaited<ReturnType<typeof listStores>>>
-export type ListStoresQueryError = ListStores401
-
-
-/** @summary List stores for the authenticated merchant */
-export function useListStores<TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listStores>>,
-          TError,
-          Awaited<ReturnType<typeof listStores>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> }
-/** @summary List stores for the authenticated merchant */
-export function useListStores<TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listStores>>,
-          TError,
-          Awaited<ReturnType<typeof listStores>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> }
-/** @summary List stores for the authenticated merchant */
-export function useListStores<TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> }
-/** @summary List stores for the authenticated merchant */
-export function useListStores<TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> } {
-
-  const queryOptions = getListStoresQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getCreateStoreUrl = () => {
-
-
-
-
-  return `/api/v1/stores`
-}
-
-/**
- * @summary Create a store
- */
-export const createStore = async (createStoreBody: CreateStoreBody, options?: Parameters<typeof customFetch>[1]): Promise<CreateStore201> => {
-
-  return customFetch<CreateStore201>(getCreateStoreUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createStoreBody)
-  }
-);}
-
-
-
-
-
-export const getCreateStoreMutationKey = () => ['createStore'] as const;
-
-export const getCreateStoreMutationOptions = <TError = CreateStore401 | CreateStore403 | CreateStore409,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStore>>, TError,CreateStoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createStore>>, TError,CreateStoreMutationVariables, TContext> => {
-
-const mutationKey = getCreateStoreMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createStore>>, CreateStoreMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  createStore(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateStoreMutationResult = NonNullable<Awaited<ReturnType<typeof createStore>>>
-    export type CreateStoreMutationBody = CreateStoreBody
-    export type CreateStoreMutationError = CreateStore401 | CreateStore403 | CreateStore409
-    export type CreateStoreMutationVariables = {data: CreateStoreBody}
-
-    /** @summary Create a store */
-export const useCreateStore = <TError = CreateStore401 | CreateStore403 | CreateStore409,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStore>>, TError,CreateStoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createStore>>,
-        TError,
-        CreateStoreMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateStoreMutationOptions(options), queryClient);
-    }
-    export const getGetStoreUrl = (storeSlug: string,) => {
+export const getGetStoreUrl = (storeSlug: string,) => {
 
 
 
@@ -436,4 +264,176 @@ export const useUpdateStore = <TError = UpdateStore401 | UpdateStore403 | Update
         TContext
       > => {
       return useMutation(getUpdateStoreMutationOptions(options), queryClient);
+    }
+    export const getListStoresUrl = () => {
+
+
+
+
+  return `/api/v1/stores`
+}
+
+/**
+ * @summary List stores for the authenticated merchant
+ */
+export const listStores = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListStores200> => {
+
+  return customFetch<ListStores200>(getListStoresUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListStoresQueryKey = () => {
+    const queryKey = [
+    `/api/v1/stores`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listStores>>, ListStores401>;
+    }
+
+
+export const getListStoresQueryOptions = <TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListStoresQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listStores>>> = ({ signal }) => listStores({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> }
+}
+
+export type ListStoresQueryResult = NonNullable<Awaited<ReturnType<typeof listStores>>>
+export type ListStoresQueryError = ListStores401
+
+
+/** @summary List stores for the authenticated merchant */
+export function useListStores<TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listStores>>,
+          TError,
+          Awaited<ReturnType<typeof listStores>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> }
+/** @summary List stores for the authenticated merchant */
+export function useListStores<TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listStores>>,
+          TError,
+          Awaited<ReturnType<typeof listStores>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> }
+/** @summary List stores for the authenticated merchant */
+export function useListStores<TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> }
+/** @summary List stores for the authenticated merchant */
+export function useListStores<TData = Awaited<ReturnType<typeof listStores>>, TError = ListStores401>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStores>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> } {
+
+  const queryOptions = getListStoresQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStores>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getCreateStoreUrl = () => {
+
+
+
+
+  return `/api/v1/stores`
+}
+
+/**
+ * @summary Create a store
+ */
+export const createStore = async (createStoreBody: CreateStoreBody, options?: Parameters<typeof customFetch>[1]): Promise<CreateStore201> => {
+
+  return customFetch<CreateStore201>(getCreateStoreUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createStoreBody)
+  }
+);}
+
+
+
+
+
+export const getCreateStoreMutationKey = () => ['createStore'] as const;
+
+export const getCreateStoreMutationOptions = <TError = CreateStore401 | CreateStore403 | CreateStore409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStore>>, TError,CreateStoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createStore>>, TError,CreateStoreMutationVariables, TContext> => {
+
+const mutationKey = getCreateStoreMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createStore>>, CreateStoreMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createStore(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateStoreMutationResult = NonNullable<Awaited<ReturnType<typeof createStore>>>
+    export type CreateStoreMutationBody = CreateStoreBody
+    export type CreateStoreMutationError = CreateStore401 | CreateStore403 | CreateStore409
+    export type CreateStoreMutationVariables = {data: CreateStoreBody}
+
+    /** @summary Create a store */
+export const useCreateStore = <TError = CreateStore401 | CreateStore403 | CreateStore409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStore>>, TError,CreateStoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createStore>>,
+        TError,
+        CreateStoreMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateStoreMutationOptions(options), queryClient);
     }

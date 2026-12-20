@@ -18,60 +18,6 @@ import * as zod from 'zod';
 
 
 /**
- * @summary List stores for the authenticated merchant
- */
-export const listStoresResponseStoresItemLowStockThresholdMin = 0;
-
-
-
-export const ListStoresResponse = zod.object({
-  "stores": zod.array(zod.object({
-  "id": zod.string(),
-  "slug": zod.string(),
-  "name": zod.string(),
-  "logo": zod.string().nullable(),
-  "lowStockThreshold": zod.int().min(listStoresResponseStoresItemLowStockThresholdMin),
-  "role": zod.enum(['owner', 'staff']).exactOptional()
-}))
-})
-
-/**
- * @summary Create a store
- */
-export const createStoreBodyNameMin = 2;
-export const createStoreBodyNameMax = 120;
-
-export const createStoreBodySlugMin = 2;
-export const createStoreBodySlugMax = 64;
-
-
-export const createStoreBodySlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
-export const createStoreBodyLowStockThresholdDefault = 5;
-export const createStoreBodyLowStockThresholdMin = 0;
-export const createStoreBodyLowStockThresholdMax = 10000;
-
-
-
-export const CreateStoreBody = zod.object({
-  "name": zod.string().min(createStoreBodyNameMin).max(createStoreBodyNameMax),
-  "slug": zod.string().min(createStoreBodySlugMin).max(createStoreBodySlugMax).regex(createStoreBodySlugRegExp),
-  "lowStockThreshold": zod.int().min(createStoreBodyLowStockThresholdMin).max(createStoreBodyLowStockThresholdMax).default(createStoreBodyLowStockThresholdDefault)
-})
-
-export const createStoreResponseLowStockThresholdMin = 0;
-
-
-
-export const CreateStoreResponse = zod.object({
-  "id": zod.string(),
-  "slug": zod.string(),
-  "name": zod.string(),
-  "logo": zod.string().nullable(),
-  "lowStockThreshold": zod.int().min(createStoreResponseLowStockThresholdMin),
-  "role": zod.enum(['owner', 'staff']).exactOptional()
-})
-
-/**
  * @summary Get public store details by slug
  */
 export const getStorePathStoreSlugMin = 1;
@@ -129,6 +75,60 @@ export const UpdateStoreResponse = zod.object({
   "name": zod.string(),
   "logo": zod.string().nullable(),
   "lowStockThreshold": zod.int().min(updateStoreResponseLowStockThresholdMin),
+  "role": zod.enum(['owner', 'staff']).exactOptional()
+})
+
+/**
+ * @summary List stores for the authenticated merchant
+ */
+export const listStoresResponseStoresItemLowStockThresholdMin = 0;
+
+
+
+export const ListStoresResponse = zod.object({
+  "stores": zod.array(zod.object({
+  "id": zod.string(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "logo": zod.string().nullable(),
+  "lowStockThreshold": zod.int().min(listStoresResponseStoresItemLowStockThresholdMin),
+  "role": zod.enum(['owner', 'staff']).exactOptional()
+}))
+})
+
+/**
+ * @summary Create a store
+ */
+export const createStoreBodyNameMin = 2;
+export const createStoreBodyNameMax = 120;
+
+export const createStoreBodySlugMin = 2;
+export const createStoreBodySlugMax = 64;
+
+
+export const createStoreBodySlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const createStoreBodyLowStockThresholdDefault = 5;
+export const createStoreBodyLowStockThresholdMin = 0;
+export const createStoreBodyLowStockThresholdMax = 10000;
+
+
+
+export const CreateStoreBody = zod.object({
+  "name": zod.string().min(createStoreBodyNameMin).max(createStoreBodyNameMax),
+  "slug": zod.string().min(createStoreBodySlugMin).max(createStoreBodySlugMax).regex(createStoreBodySlugRegExp),
+  "lowStockThreshold": zod.int().min(createStoreBodyLowStockThresholdMin).max(createStoreBodyLowStockThresholdMax).default(createStoreBodyLowStockThresholdDefault)
+})
+
+export const createStoreResponseLowStockThresholdMin = 0;
+
+
+
+export const CreateStoreResponse = zod.object({
+  "id": zod.string(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "logo": zod.string().nullable(),
+  "lowStockThreshold": zod.int().min(createStoreResponseLowStockThresholdMin),
   "role": zod.enum(['owner', 'staff']).exactOptional()
 })
 

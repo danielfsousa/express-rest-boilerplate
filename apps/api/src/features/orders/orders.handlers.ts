@@ -1,21 +1,16 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { Database } from '@starter/db';
-import type { JobQueue } from '@starter/jobs';
-import type { RealtimeBroker } from '@starter/runtime/realtime';
-import type { DomainEventBus } from '#/events.ts';
+import type { DomainContainer } from '#/container.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
 } from '#/middleware/store-context.ts';
 import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
-import type { AuthInstance } from '../auth/auth.service.ts';
 import {
   createOrderRoute,
   getOrderRoute,
   listOrdersRoute,
   updateOrderStatusRoute,
 } from './orders.routes.ts';
-import type { OrderBillingContext } from './orders.service.ts';
 import {
   createOrderForStore,
   getOrderForStore,
@@ -23,23 +18,16 @@ import {
   updateOrderStatusForStore,
 } from './orders.service.ts';
 
-export interface CreateOrdersRouterOptions {
-  db: Database;
-  auth: AuthInstance;
-  billing: OrderBillingContext;
-  jobQueue?: JobQueue | undefined;
-  realtimeBroker?: RealtimeBroker | undefined;
-  events?: DomainEventBus | undefined;
-}
-
 export function createOrdersRouter({
   db,
   auth,
-  billing,
+  paymentGateway,
+  config,
   jobQueue,
   realtimeBroker,
   events,
-}: CreateOrdersRouterOptions) {
+}: DomainContainer) {
+  const billing = { paymentGateway, webOrigin: config.webOrigin };
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 
   const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();

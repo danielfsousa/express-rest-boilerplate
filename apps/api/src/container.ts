@@ -52,6 +52,15 @@ export interface AppContainer {
   readonly onWebSocketAdapter?: ((adapter: WebSocketAdapter) => void) | undefined;
 }
 
+export interface DomainContainer extends AppContainer {
+  readonly db: Database;
+  readonly auth: AuthInstance;
+}
+
+export function hasDomainServices(container: AppContainer): container is DomainContainer {
+  return container.db !== undefined && container.auth !== undefined;
+}
+
 export interface ServiceProvider {
   readonly name: string;
   register(app: OpenAPIHono, container: AppContainer): void;

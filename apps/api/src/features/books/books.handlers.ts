@@ -1,12 +1,10 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { Database } from '@starter/db';
-import type { ObjectStorage } from '@starter/runtime/storage';
+import type { DomainContainer } from '#/container.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
 } from '#/middleware/store-context.ts';
 import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
-import type { AuthInstance } from '../auth/auth.service.ts';
 import {
   createBookRoute,
   deleteBookRoute,
@@ -25,13 +23,7 @@ import {
   uploadBookCover,
 } from './books.service.ts';
 
-export interface CreateBooksRouterOptions {
-  db: Database;
-  auth: AuthInstance;
-  storage?: ObjectStorage | undefined;
-}
-
-export function createBooksRouter({ db, auth, storage }: CreateBooksRouterOptions) {
+export function createBooksRouter({ db, auth, storage }: DomainContainer) {
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 
   const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();

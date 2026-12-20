@@ -1,10 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { Database } from '@starter/db';
-import type { JobQueue } from '@starter/jobs';
-import type { ObjectStorage } from '@starter/runtime/storage';
+import type { DomainContainer } from '#/container.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
 import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
-import type { AuthInstance } from '../auth/auth.service.ts';
 import { createBooksExportRoute, getExportRoute, listExportsRoute } from './exports.routes.ts';
 import {
   createBooksExportForStore,
@@ -12,14 +9,7 @@ import {
   listExportsForStore,
 } from './exports.service.ts';
 
-export interface CreateExportsRouterOptions {
-  db: Database;
-  auth: AuthInstance;
-  storage?: ObjectStorage | undefined;
-  jobQueue?: JobQueue | undefined;
-}
-
-export function createExportsRouter({ db, auth, storage, jobQueue }: CreateExportsRouterOptions) {
+export function createExportsRouter({ db, auth, storage, jobQueue }: DomainContainer) {
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
   const router = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
   router.use('*', requireStore);

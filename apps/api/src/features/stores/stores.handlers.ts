@@ -1,8 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { Database } from '@starter/db';
+import type { DomainContainer } from '#/container.ts';
 import { createRequireAuthMiddleware } from '#/middleware/store-context.ts';
 import type { AuthVariables } from '#/middleware/store-context.ts';
-import type { AuthInstance } from '../auth/auth.service.ts';
 import {
   createStoreRoute,
   getStoreRoute,
@@ -16,12 +15,7 @@ import {
   updateStoreForUser,
 } from './stores.service.ts';
 
-export interface CreateStoresRouterOptions {
-  db: Database;
-  auth: AuthInstance;
-}
-
-export function createStoresRouter({ db, auth }: CreateStoresRouterOptions) {
+export function createStoresRouter({ db, auth }: DomainContainer) {
   const requireAuth = createRequireAuthMiddleware(auth);
 
   const authedRouter = new OpenAPIHono<{ Variables: AuthVariables }>();

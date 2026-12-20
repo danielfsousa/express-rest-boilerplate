@@ -1,13 +1,8 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { Database } from '@starter/db';
-import type { JobQueue } from '@starter/jobs';
-import type { RealtimeBroker } from '@starter/runtime/realtime';
 import { defineHandler } from 'hono/handler';
-import type Stripe from 'stripe';
-import type { DomainEventBus } from '#/events.ts';
+import type { DomainContainer } from '#/container.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
 import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
-import type { AuthInstance } from '../auth/auth.service.ts';
 import { getStoreBillingRoute, upgradeStoreBillingRoute } from './billing.routes.ts';
 import {
   getStoreBillingSummary,
@@ -15,29 +10,7 @@ import {
   verifyAndProcessStripeWebhook,
 } from './billing.service.ts';
 
-export interface CreateBillingRouterOptions {
-  db: Database;
-  auth: AuthInstance;
-  stripe?: Stripe | undefined;
-  webhookSecret: string;
-  proPriceId: string;
-  webOrigin: string;
-  jobQueue?: JobQueue | undefined;
-  realtimeBroker?: RealtimeBroker | undefined;
-  events?: DomainEventBus | undefined;
-}
-
-export function createBillingRouter({
-  db,
-  auth,
-  stripe,
-  webhookSecret,
-  proPriceId,
-  webOrigin,
-  jobQueue,
-  realtimeBroker,
-  events,
-}: CreateBillingRouterOptions) {
+export function createBillingRouter({ db, auth, stripeClient, config, events }: DomainContainer) {
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 
   const storeRoutes = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
@@ -52,11 +25,11 @@ export function createBillingRouter({
       const store = c.get('store');
       const result = await upgradeStoreSubscription({
         db,
-        stripe,
+        stripe: stripeClient,
         storeId: store.id,
         storeName: store.name,
-        proPriceId,
-        webOrigin,
+        proPriceId: config.stripeProPriceId,
+        webOrigin: config.webOrigin,
         storeSlug: store.slug,
         events,
       });
@@ -64,31 +37,22 @@ export function createBillingRouter({
     });
 }
 
-export interface CreateBillingWebhookRouterOptions {
-  db: Database;
-  stripe?: Stripe | undefined;
-  webhookSecret: string;
-  jobQueue?: JobQueue | undefined;
-  realtimeBroker?: RealtimeBroker | undefined;
-  events?: DomainEventBus | undefined;
-}
-
 export function createBillingWebhookRouter({
   db,
-  stripe,
-  webhookSecret,
+  stripeClient,
+  config,
   jobQueue,
   realtimeBroker,
   events,
-}: CreateBillingWebhookRouterOptions) {
+}: DomainContainer) {
   return new OpenAPIHono().post(
     '/stripe',
     defineHandler(async (c) => {
       const rawBody = await c.req.text();
       const signature = c.req.header('stripe-signature');
       const result = await verifyAndProcessStripeWebhook({
-        stripe,
-        webhookSecret,
+        stripe: stripeClient,
+        webhookSecret: config.stripeWebhookSecret,
         rawBody,
         signature,
         db,

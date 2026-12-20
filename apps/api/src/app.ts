@@ -1,4 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
+import { Scalar } from '@scalar/hono-api-reference';
+import { createWebSocketAdapter } from '@starter/runtime';
 import { captureServerException } from '@starter/runtime/sentry';
 import type { RuntimeLogger } from '@starter/runtime/types';
 import { bodyLimit } from 'hono/body-limit';
@@ -7,11 +9,13 @@ import { defineMiddleware } from 'hono/handler';
 import { secureHeaders } from 'hono/secure-headers';
 import { createRateLimitMiddleware } from '#/middleware/rate-limit.ts';
 import { createTurnstileMiddleware } from '#/middleware/turnstile.ts';
-import { createContainer } from './container.ts';
+import { createContainer, hasDomainServices } from './container.ts';
 import type { AppContainer, CreateContainerOptions, ServiceProvider } from './container.ts';
 import { isHttpError } from './errors.ts';
 import { registerDomainEventListeners } from './events.listeners.ts';
-import { registerApiRoutes } from './routes.ts';
+import { registerRealtimeRoute } from './features/realtime/realtime.handlers.ts';
+import { OPENAPI_DOCUMENT_CONFIG, SCALAR_DOCS_CONFIG } from './openapi.ts';
+import { registerRoutes } from './routes.ts';
 
 export type CreateAppOptions = CreateContainerOptions;
 
@@ -32,7 +36,12 @@ export function createAppFromContainer(
     realtimeBroker: container.realtimeBroker,
   });
 
-  const providers: ReadonlyArray<ServiceProvider> = [routesProvider, ...extraProviders];
+  const providers: ReadonlyArray<ServiceProvider> = [
+    routesProvider,
+    realtimeProvider,
+    apiDocsProvider,
+    ...extraProviders,
+  ];
 
   for (const provider of providers) {
     provider.register(app, container);
@@ -43,7 +52,36 @@ export function createAppFromContainer(
 
 const routesProvider: ServiceProvider = {
   name: 'routes',
-  register: registerApiRoutes,
+  register: registerRoutes,
+};
+
+const realtimeProvider: ServiceProvider = {
+  name: 'realtime',
+  register(app, container) {
+    if (!hasDomainServices(container)) {
+      return;
+    }
+    const webSocketAdapter = createWebSocketAdapter(app);
+    container.onWebSocketAdapter?.(webSocketAdapter);
+    registerRealtimeRoute({
+      app,
+      db: container.db,
+      auth: container.auth,
+      broker: container.realtimeBroker,
+      webSocketAdapter,
+    });
+  },
+};
+
+const apiDocsProvider: ServiceProvider = {
+  name: 'api-docs',
+  register(app, container) {
+    if (!container.features.apiDocs) {
+      return;
+    }
+    app.doc31('/openapi.json', OPENAPI_DOCUMENT_CONFIG);
+    app.get('/docs', Scalar(SCALAR_DOCS_CONFIG));
+  },
 };
 
 function registerErrorHandler(app: OpenAPIHono, logger: RuntimeLogger): void {
