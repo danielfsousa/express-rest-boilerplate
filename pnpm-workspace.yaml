@@ -64,3 +64,4 @@ minimumReleaseAgeExclude:
   - '@tanstack/query-core@5.108.3'
   - '@tanstack/react-query@5.108.3'
   - '@cloudflare/workers-types@5.20261122.2'
+autoInstallPeers: true

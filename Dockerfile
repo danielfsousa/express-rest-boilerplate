@@ -8,7 +8,7 @@ COPY package.json ./
 RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 
 FROM base AS deps
-COPY pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/worker/package.json apps/worker/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
