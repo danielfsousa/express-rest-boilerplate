@@ -1,30 +1,35 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { DbClient } from '@starter/runtime/types';
+import type { HealthLiveResponse, HealthReadyResponse } from '@starter/contracts';
 import { healthLiveRoute, healthReadyRoute } from './health.routes.ts';
 
 const DB_PROBE_TIMEOUT_MS = 2000;
 
+const healthLiveResponse = { status: 'ok' } satisfies HealthLiveResponse;
+
+const healthReadyResponses = {
+  healthy: {
+    status: 'ok',
+    checks: { database: 'ok' },
+  },
+  degraded: {
+    status: 'degraded',
+    checks: { database: 'error' },
+  },
+} satisfies {
+  healthy: HealthReadyResponse;
+  degraded: HealthReadyResponse;
+};
+
 export function createHealthRouter(db: DbClient) {
   return new OpenAPIHono()
-    .openapi(healthLiveRoute, (c) => c.json({ status: 'ok' as const }, 200))
+    .openapi(healthLiveRoute, (c) => c.json(healthLiveResponse, 200))
     .openapi(healthReadyRoute, async (c) => {
       const ok = await db.ping(DB_PROBE_TIMEOUT_MS);
       if (ok) {
-        return c.json(
-          {
-            status: 'ok' as const,
-            checks: { database: 'ok' as const },
-          },
-          200,
-        );
+        return c.json(healthReadyResponses.healthy, 200);
       }
 
-      return c.json(
-        {
-          status: 'degraded' as const,
-          checks: { database: 'error' as const },
-        },
-        503,
-      );
+      return c.json(healthReadyResponses.degraded, 503);
     });
 }
