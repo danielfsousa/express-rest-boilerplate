@@ -13,7 +13,7 @@ better-drizzle wraps an existing Drizzle ORM 1.x instance and adds one typed del
 
 1. Read `better-drizzle` and `drizzle-orm` from the project's `package.json` (or the lockfile).
 2. The docs describe the latest release. If the installed version is older, read `https://better-drizzle.com/changelog.md` and `https://better-drizzle.com/docs/guides/upgrading.md` before using an API; APIs in the docs are marked "Added in x.y.z".
-3. drizzle-orm 0.x only works with better-drizzle `0.2.x`. Current releases need drizzle-orm `1.0.0-rc.4` (RQB v2, `defineRelations`).
+3. drizzle-orm 0.x only works with better-drizzle `0.2.x`. Current releases need drizzle-orm `1.0.0-rc.6` (RQB v2, `defineRelations`).
 
 ## 2. Setup
 
