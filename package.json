@@ -27,7 +27,7 @@
     "email:templates:validate": "vp run @starter/email#templates:validate",
     "email:templates:dry-run": "vp run @starter/email#templates:dry-run",
     "build": "vp run --cache -r build",
-    "api:sync": "pnpm --filter @starter/api openapi:export && pnpm --filter @starter/web api:generate",
+    "api:sync": "pnpm --filter @starter/api openapi:export && pnpm exec vp fmt apps/api/openapi.json && pnpm --filter @starter/web api:generate",
     "storybook": "portless storybook vp run @starter/ui#storybook",
     "storybook:direct": "vp run @starter/ui#storybook",
     "storybook:build": "vp run --cache @starter/ui#storybook:build",
