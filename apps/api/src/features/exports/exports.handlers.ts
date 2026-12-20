@@ -53,7 +53,7 @@ export function createExportsRouter({
       }
       return c.json(exp, 200);
     })
-    .get('/api/v1/stores/:storeSlug/exports/:exportId/download', async (c) => {
+    .get('/:exportId/download', async (c) => {
       const store = c.get('store');
       const exp = await getExportForStore({
         db,

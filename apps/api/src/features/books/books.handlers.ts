@@ -161,12 +161,12 @@ export function createBooksRouter({
 
       return c.json(book, 200);
     })
-    .get('/api/v1/stores/:storeSlug/books/:bookId/cover', async (c) => {
+    .get('/:bookId/cover', async (c) => {
       const store = await resolvePublicStore({
         db,
         auth,
         headers: c.req.raw.headers,
-        storeSlug: c.req.param('storeSlug'),
+        storeSlug: c.req.param('storeSlug') ?? '',
         multiTenancyEnabled,
       });
       if (!store) {
