@@ -35,8 +35,5 @@
     "emulate": "catalog:",
     "testcontainers": "catalog:",
     "ws": "^8.23.0"
-  },
-  "varlock": {
-    "loadPath": "../../"
   }
 }

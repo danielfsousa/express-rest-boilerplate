@@ -31,8 +31,5 @@
   },
   "devDependencies": {
     "@types/react": "catalog:"
-  },
-  "varlock": {
-    "loadPath": "../../"
   }
 }

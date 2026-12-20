@@ -45,8 +45,5 @@
     "jsdom": "^26.1.0",
     "msw": "^2.10.2",
     "vite": "catalog:"
-  },
-  "varlock": {
-    "loadPath": "../../"
   }
 }

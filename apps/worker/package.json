@@ -20,8 +20,5 @@
     "@starter/contracts": "workspace:*",
     "@testcontainers/postgresql": "catalog:",
     "testcontainers": "catalog:"
-  },
-  "varlock": {
-    "loadPath": "../../"
   }
 }

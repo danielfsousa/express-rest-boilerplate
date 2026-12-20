@@ -50,7 +50,7 @@ export default defineConfig({
       '**/storybook-static/**',
       '**/routeTree.gen.ts',
       'packages/i18n/src/paraglide/**',
-      'env.d.ts',
+      '**/env.d.ts',
     ],
     overrides: [
       ...(cloudflare.overrides ?? []),
@@ -102,7 +102,7 @@ export default defineConfig({
     singleQuote: true,
     semi: true,
     ignorePatterns: [
-      'env.d.ts',
+      '**/env.d.ts',
       'packages/i18n/src/paraglide/**',
       '**/routeTree.gen.ts',
       '**/storybook-static/**',

@@ -38,6 +38,7 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3001
 COPY --chown=node:node .env.schema .env.prod /app/
+COPY --chown=node:node apps/api/.env.schema apps/api/.env.prod /app/apps/api/
 COPY --from=deploy-api --chown=node:node /prod/api /app/apps/api
 USER node
 EXPOSE 3001
@@ -50,6 +51,7 @@ WORKDIR /app/apps/worker
 ENV APP_ENV=prod
 ENV NODE_ENV=production
 COPY --chown=node:node .env.schema .env.prod /app/
+COPY --chown=node:node apps/worker/.env.schema /app/apps/worker/
 COPY --from=deploy-worker --chown=node:node /prod/worker /app/apps/worker
 USER node
 CMD ["node", "src/index.ts"]
