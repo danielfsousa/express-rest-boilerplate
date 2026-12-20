@@ -46,12 +46,13 @@
     "@opentelemetry/sdk-node": "^0.301.2",
     "@opentelemetry/semantic-conventions": "^1.45.0",
     "hono": "catalog:",
+    "pg": "catalog:",
     "pino": "^10.4.0",
-    "pino-pretty": "^13.2.0",
-    "postgres": "catalog:"
+    "pino-pretty": "^13.2.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
-    "@types/bun": "catalog:"
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:"
   }
 }

@@ -27,6 +27,7 @@ catalog:
   '@tsconfig/node26': ^26.0.0
   '@types/bun': 1.5.0
   '@types/node': ^26.0.0
+  '@types/pg': ^8.15.0
   '@types/react': ^19.1.0
   '@types/react-dom': ^19.1.0
   '@varlock/vite-integration': ^1.5.6
@@ -44,8 +45,8 @@ catalog:
   msw: ^2.10.2
   msw-storybook-addon: ^3.0.4
   orval: ^8.54.0
+  pg: ^8.16.0
   portless: 0.19.0
-  postgres: ^4.1.1
   react: ^19.3.1
   react-dom: ^19.3.1
   storybook: ^10.6.8

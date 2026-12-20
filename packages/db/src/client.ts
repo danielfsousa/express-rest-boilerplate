@@ -1,12 +1,16 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { drizzle } from 'drizzle-orm/postgres-js';
-import { migrate } from 'drizzle-orm/postgres-js/migrator';
-import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { Pool } from 'pg';
 import { relations } from './relations.ts';
 
 export function createDb(url: string, maxConnections = 10) {
-  const client = postgres(url, { max: maxConnections, connect_timeout: 5 });
-  const db = drizzle({ client, relations });
+  const pool = new Pool({
+    connectionString: url,
+    max: maxConnections,
+    connectionTimeoutMillis: 5000,
+  });
+  const db = drizzle({ client: pool, relations });
   return {
     db,
     ping: async (timeoutMs = 2000): Promise<boolean> => {
@@ -17,7 +21,7 @@ export function createDb(url: string, maxConnections = 10) {
             throw new Error(`Database ping timed out after ${String(timeoutMs)} ms`);
           },
         );
-        await Promise.race([client`SELECT 1`, timeoutPromise]);
+        await Promise.race([pool.query('SELECT 1'), timeoutPromise]);
         return true;
       } catch {
         return false;
@@ -26,7 +30,7 @@ export function createDb(url: string, maxConnections = 10) {
       }
     },
     close: async (): Promise<void> => {
-      await client.end({ timeout: 5 });
+      await pool.end();
     },
   };
 }
@@ -36,11 +40,15 @@ export type DatabaseTransaction = Parameters<Parameters<Database['transaction']>
 export type DbExecutor = Database | DatabaseTransaction;
 
 export async function migrateDb(adminUrl: string, migrationsFolder: string): Promise<void> {
-  const client = postgres(adminUrl, { max: 1, connect_timeout: 10 });
+  const pool = new Pool({
+    connectionString: adminUrl,
+    max: 1,
+    connectionTimeoutMillis: 10_000,
+  });
   try {
-    const db = drizzle({ client, relations });
+    const db = drizzle({ client: pool, relations });
     await migrate(db, { migrationsFolder });
   } finally {
-    await client.end({ timeout: 5 });
+    await pool.end();
   }
 }

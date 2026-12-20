@@ -19,12 +19,13 @@
   },
   "dependencies": {
     "drizzle-orm": "catalog:",
-    "postgres": "catalog:",
+    "pg": "catalog:",
     "uuidv7": "^1.2.1",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "catalog:",
+    "@types/pg": "catalog:",
     "drizzle-kit": "catalog:",
     "testcontainers": "catalog:"
   }

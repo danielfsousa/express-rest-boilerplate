@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
+import { Pool } from 'pg';
 import pino from 'pino';
-import postgres from 'postgres';
 import { getActiveTraceContext } from './telemetry.ts';
 import type {
   CreateLoggerOptions,
@@ -63,9 +63,10 @@ export function createLogger(options?: CreateLoggerOptions): RuntimeLogger {
 }
 
 export function createDbClient(options: DbClientOptions): DbClient {
-  const sql = postgres(options.url, {
+  const pool = new Pool({
+    connectionString: options.url,
     max: options.maxConnections ?? 10,
-    connect_timeout: 2,
+    connectionTimeoutMillis: 2000,
   });
 
   return {
@@ -77,7 +78,7 @@ export function createDbClient(options: DbClientOptions): DbClient {
             throw new Error(`Database ping timed out after ${String(timeoutMs)} ms`);
           },
         );
-        await Promise.race([sql`SELECT 1`, timeoutPromise]);
+        await Promise.race([pool.query('SELECT 1'), timeoutPromise]);
         return true;
       } catch {
         return false;
@@ -86,7 +87,7 @@ export function createDbClient(options: DbClientOptions): DbClient {
       }
     },
     async close(): Promise<void> {
-      await sql.end({ timeout: 5 });
+      await pool.end();
     },
   };
 }

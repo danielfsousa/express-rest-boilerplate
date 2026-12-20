@@ -1,4 +1,4 @@
-import postgres from 'postgres';
+import { Client, Pool } from 'pg';
 
 export type RealtimeListener = (payload: string) => void;
 
@@ -58,25 +58,6 @@ export function createNoopRealtimeBroker(): RealtimeBroker {
 
 const PG_REALTIME_CHANNEL = 'bookstore_realtime_events';
 
-function parsePgEnvelope(raw: string): { channel: string; payload: string } | null {
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      typeof parsed === 'object' &&
-      parsed !== null &&
-      'channel' in parsed &&
-      typeof parsed.channel === 'string' &&
-      'payload' in parsed &&
-      typeof parsed.payload === 'string'
-    ) {
-      return { channel: parsed.channel, payload: parsed.payload };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 export interface CreatePostgresRealtimeBrokerOptions {
   url: string;
 }
@@ -84,11 +65,23 @@ export interface CreatePostgresRealtimeBrokerOptions {
 export async function createPostgresRealtimeBroker({
   url,
 }: CreatePostgresRealtimeBrokerOptions): Promise<RealtimeBroker> {
-  const sql = postgres(url, { max: 2, connect_timeout: 5 });
+  const listenerClient = new Client({
+    connectionString: url,
+    connectionTimeoutMillis: 5000,
+  });
+  const publisherPool = new Pool({
+    connectionString: url,
+    max: 2,
+    connectionTimeoutMillis: 5000,
+  });
   const listenersByChannel = new Map<string, Set<RealtimeListener>>();
 
-  const listenHandle = await sql.listen(PG_REALTIME_CHANNEL, (rawPayload) => {
-    const envelope = parsePgEnvelope(rawPayload);
+  await listenerClient.connect();
+  listenerClient.on('notification', (msg) => {
+    if (msg.channel !== PG_REALTIME_CHANNEL || !msg.payload) {
+      return;
+    }
+    const envelope = parsePgEnvelope(msg.payload);
     if (!envelope) {
       return;
     }
@@ -100,10 +93,14 @@ export async function createPostgresRealtimeBroker({
       listener(envelope.payload);
     }
   });
+  await listenerClient.query(`LISTEN ${PG_REALTIME_CHANNEL}`);
 
   return {
     async publish(channel, payload) {
-      await sql.notify(PG_REALTIME_CHANNEL, JSON.stringify({ channel, payload }));
+      await publisherPool.query('SELECT pg_notify($1, $2)', [
+        PG_REALTIME_CHANNEL,
+        JSON.stringify({ channel, payload }),
+      ]);
     },
     subscribe(channel, listener) {
       const listeners = listenersByChannel.get(channel) ?? new Set<RealtimeListener>();
@@ -122,8 +119,30 @@ export async function createPostgresRealtimeBroker({
     },
     async close() {
       listenersByChannel.clear();
-      await listenHandle.unlisten();
-      await sql.end({ timeout: 5 });
+      try {
+        await listenerClient.query(`UNLISTEN ${PG_REALTIME_CHANNEL}`);
+      } finally {
+        await Promise.all([listenerClient.end(), publisherPool.end()]);
+      }
     },
   };
+}
+
+function parsePgEnvelope(raw: string): { channel: string; payload: string } | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'channel' in parsed &&
+      typeof parsed.channel === 'string' &&
+      'payload' in parsed &&
+      typeof parsed.payload === 'string'
+    ) {
+      return { channel: parsed.channel, payload: parsed.payload };
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
