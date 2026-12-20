@@ -31,6 +31,7 @@
     "fmt": "vp fmt",
     "fmt:check": "vp fmt --check",
     "lint": "vp run task:lint",
+    "lint:ls": "ls-lint",
     "typecheck": "vp run task:typecheck",
     "cache:clean": "vp cache clean",
     "env:check": "varlock load",
@@ -43,6 +44,7 @@
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.1.0",
+    "@ls-lint/ls-lint": "^2.3.2",
     "@playwright/test": "^1.65.1",
     "@starter/email": "workspace:*",
     "@starter/runtime": "workspace:*",
