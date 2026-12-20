@@ -99,7 +99,7 @@ jobs:
       - name: Run sharded Testcontainers integration tests (${{ matrix.shard }}/2)
         env:
           TESTCONTAINERS_RYUK_DISABLED: 'true'
-        run: pnpm exec vp test run '**/*.integration.test.ts' --shard=${{ matrix.shard }}/2 --maxWorkers=2
+        run: pnpm exec vp test run .integration.test.ts --shard=${{ matrix.shard }}/2 --maxWorkers=2
 
   mbt-and-formal:
     runs-on: ubuntu-latest

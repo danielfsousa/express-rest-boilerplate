@@ -1,4 +1,3 @@
-import { captureException, init } from '@sentry/react';
 import { ENV } from 'varlock/env';
 
 export interface WebSentryConfig {
@@ -7,11 +6,20 @@ export interface WebSentryConfig {
   tracesSampleRate?: number | undefined;
 }
 
-let webSentryInitialized = false;
+interface SentryBrowserModule {
+  init(options: { dsn: string; environment: string; tracesSampleRate: number }): void;
+  captureException(
+    exception: unknown,
+    hint?: { extra?: { source?: string | undefined; action?: string | undefined } },
+  ): string;
+}
+
+let sentryModulePromise: Promise<SentryBrowserModule> | null = null;
+let sentryInitialized = false;
 
 export function initWebSentry(config?: WebSentryConfig): boolean {
-  if (webSentryInitialized || typeof window === 'undefined') {
-    return webSentryInitialized;
+  if (sentryInitialized || typeof window === 'undefined') {
+    return sentryInitialized;
   }
 
   const dsn = (config?.dsn ?? ENV.VITE_SENTRY_DSN)?.trim();
@@ -21,13 +29,18 @@ export function initWebSentry(config?: WebSentryConfig): boolean {
 
   const environment = config?.environment ?? ENV.VITE_SENTRY_ENVIRONMENT ?? 'local';
   const rawSampleRate = config?.tracesSampleRate ?? ENV.VITE_SENTRY_TRACES_SAMPLE_RATE ?? 0;
+  const tracesSampleRate = Number.isFinite(rawSampleRate) ? rawSampleRate : 0;
 
-  init({
-    dsn,
-    environment,
-    tracesSampleRate: Number.isFinite(rawSampleRate) ? rawSampleRate : 0,
+  sentryInitialized = true;
+  sentryModulePromise = import('@sentry/react').then((sentry) => {
+    sentry.init({
+      dsn,
+      environment,
+      tracesSampleRate,
+    });
+    return sentry;
   });
-  webSentryInitialized = true;
+
   return true;
 }
 
@@ -38,14 +51,16 @@ export function captureWebException(
     action?: string | undefined;
   },
 ): void {
-  if (!webSentryInitialized) {
+  if (!sentryModulePromise) {
     return;
   }
-  if (context) {
-    captureException(error, { extra: context });
-    return;
-  }
-  captureException(error);
+  void sentryModulePromise.then((sentry) => {
+    if (context) {
+      sentry.captureException(error, { extra: context });
+      return;
+    }
+    sentry.captureException(error);
+  });
 }
 
 export function getErrorMessage(
