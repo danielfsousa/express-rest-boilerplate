@@ -13,7 +13,11 @@ import {
   createPostgresRealtimeBroker,
 } from '@starter/runtime/realtime';
 import { createS3Storage } from '@starter/runtime/storage';
-import { captureServerException, initServerSentry } from '@starter/runtime/sentry';
+import {
+  captureServerException,
+  flushServerSentry,
+  initServerSentry,
+} from '@starter/runtime/sentry';
 import { initTelemetry } from '@starter/runtime/telemetry';
 import type { WebSocketAdapter } from '@starter/runtime/types';
 import { createApp } from './app.ts';
@@ -168,6 +172,7 @@ try {
   await main();
 } catch (error: unknown) {
   captureServerException(error, { path: 'api:startup' });
+  await flushServerSentry();
   process.stderr.write(`Fatal API startup error: ${String(error)}\n`);
   process.exitCode = 1;
 }

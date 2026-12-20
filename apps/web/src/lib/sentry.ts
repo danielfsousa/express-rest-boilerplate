@@ -14,7 +14,7 @@ interface SentryBrowserModule {
   ): string;
 }
 
-let sentryModulePromise: Promise<SentryBrowserModule> | null = null;
+let sentryModulePromise: Promise<SentryBrowserModule | null> | null = null;
 let sentryInitialized = false;
 
 export function initWebSentry(config?: WebSentryConfig): boolean {
@@ -32,14 +32,16 @@ export function initWebSentry(config?: WebSentryConfig): boolean {
   const tracesSampleRate = Number.isFinite(rawSampleRate) ? rawSampleRate : 0;
 
   sentryInitialized = true;
-  sentryModulePromise = import('@sentry/react').then((sentry) => {
-    sentry.init({
-      dsn,
-      environment,
-      tracesSampleRate,
-    });
-    return sentry;
-  });
+  sentryModulePromise = import('@sentry/react')
+    .then((sentry) => {
+      sentry.init({
+        dsn,
+        environment,
+        tracesSampleRate,
+      });
+      return sentry;
+    })
+    .catch(() => null);
 
   return true;
 }
@@ -54,13 +56,18 @@ export function captureWebException(
   if (!sentryModulePromise) {
     return;
   }
-  void sentryModulePromise.then((sentry) => {
-    if (context) {
-      sentry.captureException(error, { extra: context });
-      return;
-    }
-    sentry.captureException(error);
-  });
+  void sentryModulePromise
+    .then((sentry) => {
+      if (!sentry) {
+        return;
+      }
+      if (context) {
+        sentry.captureException(error, { extra: context });
+        return;
+      }
+      sentry.captureException(error);
+    })
+    .catch(() => {});
 }
 
 export function getErrorMessage(

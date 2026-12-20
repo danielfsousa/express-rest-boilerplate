@@ -46,6 +46,7 @@ export default function apiBenchmark() {
 
   const catalogRes = http.get(`${BASE_URL}/api/v1/stores/${STORE_SLUG}/books?limit=20`, {
     tags: { endpoint: 'catalog_list' },
+    responseCallback: http.expectedStatuses(200, 404),
   });
   catalogDuration.add(catalogRes.timings.duration);
   const catalogOk = check(catalogRes, {

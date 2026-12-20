@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { toErrorMessage } from '@starter/runtime/sentry';
+import { toErrorMessage } from '@starter/runtime/errors';
 import { syncToolchainVersions } from './sync-versions.ts';
 
 export interface DoctorCheckResult {

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { toErrorMessage } from '@starter/runtime/sentry';
+import { toErrorMessage } from '@starter/runtime/errors';
 import { z } from 'zod';
 
 const openApiOperationSchema = z.object({

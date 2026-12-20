@@ -1,4 +1,4 @@
-import { Banner, Button, PageShell, SectionCard, Text, VStack } from '@starter/ui';
+import { Banner, Button, HStack, PageShell, SectionCard, Text, VStack } from '@starter/ui';
 import { createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router';
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
@@ -52,6 +52,7 @@ function RootDocument() {
 
 function RootErrorBoundary({ error, reset }: ErrorComponentProps) {
   useEffect(() => {
+    initWebSentry();
     captureWebException(error, { source: 'RootErrorBoundary' });
   }, [error]);
 
@@ -62,12 +63,12 @@ function RootErrorBoundary({ error, reset }: ErrorComponentProps) {
       <SectionCard>
         <VStack gap={4}>
           <Banner status="error" title="Application error" description={message} />
-          <div className="flex items-center gap-2">
+          <HStack gap={2} align="center">
             <Button label="Try again" variant="primary" onPress={reset} />
             <Link to="/">
               <Button label="Go home" variant="secondary" />
             </Link>
-          </div>
+          </HStack>
         </VStack>
       </SectionCard>
     </PageShell>
@@ -78,15 +79,13 @@ function RootNotFound() {
   return (
     <PageShell title="Page not found" subtitle="The page you requested does not exist.">
       <SectionCard>
-        <VStack gap={4}>
+        <VStack gap={4} align="start">
           <Text color="secondary">
             Check the URL or return to the home page to continue navigating.
           </Text>
-          <div>
-            <Link to="/">
-              <Button label="Return home" variant="primary" />
-            </Link>
-          </div>
+          <Link to="/">
+            <Button label="Return home" variant="primary" />
+          </Link>
         </VStack>
       </SectionCard>
     </PageShell>

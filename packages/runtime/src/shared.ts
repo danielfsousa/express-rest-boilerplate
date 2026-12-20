@@ -68,6 +68,7 @@ export function createDbClient(options: DbClientOptions): DbClient {
     max: options.maxConnections ?? 10,
     connectionTimeoutMillis: 2000,
   });
+  pool.on('error', () => {});
 
   return {
     async ping(timeoutMs = 2000): Promise<boolean> {

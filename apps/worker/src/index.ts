@@ -5,7 +5,11 @@ import { createMailer } from '@starter/email';
 import { createPgBossJobQueue, registerDefaultJobHandlers } from '@starter/jobs';
 import { createLogger, onShutdown } from '@starter/runtime';
 import { createS3Storage } from '@starter/runtime/storage';
-import { captureServerException, initServerSentry } from '@starter/runtime/sentry';
+import {
+  captureServerException,
+  flushServerSentry,
+  initServerSentry,
+} from '@starter/runtime/sentry';
 import { initTelemetry } from '@starter/runtime/telemetry';
 
 async function main(): Promise<void> {
@@ -78,6 +82,7 @@ try {
   await main();
 } catch (error: unknown) {
   captureServerException(error, { path: 'worker:startup' });
+  await flushServerSentry();
   process.stderr.write(`Fatal worker startup error: ${String(error)}\n`);
   process.exitCode = 1;
 }

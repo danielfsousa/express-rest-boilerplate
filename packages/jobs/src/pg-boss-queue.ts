@@ -1,3 +1,4 @@
+import { captureServerException } from '@starter/runtime/sentry';
 import PgBoss from 'pg-boss';
 import { JOB_NAMES } from './types.ts';
 import type { JobHandlerMap, JobPayloadMap, JobQueue, JobRequest } from './types.ts';
@@ -82,7 +83,12 @@ export function createPgBossJobQueue({
         workOptions,
         async (jobs) => {
           for (const job of jobs) {
-            await handlers[JOB_NAMES.ORDER_RECEIPT](job.data);
+            await runJob({
+              jobName: JOB_NAMES.ORDER_RECEIPT,
+              jobId: job.id,
+              handler: handlers[JOB_NAMES.ORDER_RECEIPT],
+              data: job.data,
+            });
           }
         },
       );
@@ -93,7 +99,12 @@ export function createPgBossJobQueue({
         workOptions,
         async (jobs) => {
           for (const job of jobs) {
-            await handlers[JOB_NAMES.LOW_STOCK_ALERT](job.data);
+            await runJob({
+              jobName: JOB_NAMES.LOW_STOCK_ALERT,
+              jobId: job.id,
+              handler: handlers[JOB_NAMES.LOW_STOCK_ALERT],
+              data: job.data,
+            });
           }
         },
       );
@@ -104,10 +115,29 @@ export function createPgBossJobQueue({
         workOptions,
         async (jobs) => {
           for (const job of jobs) {
-            await handlers[JOB_NAMES.EXPORT_STORE_BOOKS_CSV](job.data);
+            await runJob({
+              jobName: JOB_NAMES.EXPORT_STORE_BOOKS_CSV,
+              jobId: job.id,
+              handler: handlers[JOB_NAMES.EXPORT_STORE_BOOKS_CSV],
+              data: job.data,
+            });
           }
         },
       );
     },
   };
+}
+
+async function runJob<T>(params: {
+  jobName: string;
+  jobId: string;
+  handler: (data: T) => Promise<void>;
+  data: T;
+}): Promise<void> {
+  try {
+    await params.handler(params.data);
+  } catch (error: unknown) {
+    captureServerException(error, { jobName: params.jobName, jobId: params.jobId });
+    throw error;
+  }
 }

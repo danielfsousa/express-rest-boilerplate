@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cac } from 'cac';
 import { runDoctorCommand } from './commands/doctor.ts';
@@ -92,11 +93,28 @@ export function createBpCli(rootDir = ROOT_DIR) {
   return cli;
 }
 
-const isMain = import.meta.url === `file://${process.argv[1] ?? ''}`;
-if (isMain) {
+function isExecutedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  try {
+    return realpathSync(import.meta.filename) === realpathSync(entry);
+  } catch {
+    return false;
+  }
+}
+
+if (isExecutedDirectly()) {
   const cli = createBpCli();
-  cli.parse();
-  if (!cli.matchedCommand && process.argv.length <= 2) {
-    cli.outputHelp();
+  const parsed = cli.parse();
+  if (!cli.matchedCommand && !parsed.options['help']) {
+    if (cli.args.length > 0) {
+      process.stderr.write(`Unknown command: ${cli.args.join(' ')}\n`);
+      cli.outputHelp();
+      process.exitCode = 1;
+    } else if (process.argv.length <= 2) {
+      cli.outputHelp();
+    }
   }
 }

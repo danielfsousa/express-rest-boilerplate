@@ -9,35 +9,15 @@ export interface RealtimeBroker {
 }
 
 export function createMemoryRealtimeBroker(): RealtimeBroker {
-  const listenersByChannel = new Map<string, Set<RealtimeListener>>();
+  const registry = createChannelRegistry();
 
   return {
     async publish(channel, payload) {
-      const listeners = listenersByChannel.get(channel);
-      if (!listeners) {
-        return;
-      }
-      for (const listener of listeners) {
-        listener(payload);
-      }
+      registry.deliver(channel, payload);
     },
-    subscribe(channel, listener) {
-      const listeners = listenersByChannel.get(channel) ?? new Set<RealtimeListener>();
-      listeners.add(listener);
-      listenersByChannel.set(channel, listeners);
-      return () => {
-        const current = listenersByChannel.get(channel);
-        if (!current) {
-          return;
-        }
-        current.delete(listener);
-        if (current.size === 0) {
-          listenersByChannel.delete(channel);
-        }
-      };
-    },
+    subscribe: (channel, listener) => registry.subscribe(channel, listener),
     async close() {
-      listenersByChannel.clear();
+      registry.clear();
     },
   };
 }
@@ -74,26 +54,29 @@ export async function createPostgresRealtimeBroker({
     max: 2,
     connectionTimeoutMillis: 5000,
   });
-  const listenersByChannel = new Map<string, Set<RealtimeListener>>();
+  const registry = createChannelRegistry();
 
-  await listenerClient.connect();
-  listenerClient.on('notification', (msg) => {
-    if (msg.channel !== PG_REALTIME_CHANNEL || !msg.payload) {
-      return;
-    }
-    const envelope = parsePgEnvelope(msg.payload);
-    if (!envelope) {
-      return;
-    }
-    const listeners = listenersByChannel.get(envelope.channel);
-    if (!listeners) {
-      return;
-    }
-    for (const listener of listeners) {
-      listener(envelope.payload);
-    }
-  });
-  await listenerClient.query(`LISTEN ${PG_REALTIME_CHANNEL}`);
+  // Prevent unhandled EventEmitter 'error' crashes on idle/broken PG sockets.
+  listenerClient.on('error', () => {});
+  publisherPool.on('error', () => {});
+
+  try {
+    await listenerClient.connect();
+    listenerClient.on('notification', (msg) => {
+      if (msg.channel !== PG_REALTIME_CHANNEL || !msg.payload) {
+        return;
+      }
+      const envelope = parsePgEnvelope(msg.payload);
+      if (!envelope) {
+        return;
+      }
+      registry.deliver(envelope.channel, envelope.payload);
+    });
+    await listenerClient.query(`LISTEN ${PG_REALTIME_CHANNEL}`);
+  } catch (error: unknown) {
+    await Promise.allSettled([listenerClient.end(), publisherPool.end()]);
+    throw error;
+  }
 
   return {
     async publish(channel, payload) {
@@ -102,7 +85,33 @@ export async function createPostgresRealtimeBroker({
         JSON.stringify({ channel, payload }),
       ]);
     },
-    subscribe(channel, listener) {
+    subscribe: (channel, listener) => registry.subscribe(channel, listener),
+    async close() {
+      registry.clear();
+      try {
+        await listenerClient.query(`UNLISTEN ${PG_REALTIME_CHANNEL}`);
+      } catch {
+        // Listener may already be disconnected during shutdown.
+      }
+      await Promise.allSettled([listenerClient.end(), publisherPool.end()]);
+    },
+  };
+}
+
+function createChannelRegistry() {
+  const listenersByChannel = new Map<string, Set<RealtimeListener>>();
+
+  return {
+    deliver(channel: string, payload: string) {
+      const listeners = listenersByChannel.get(channel);
+      if (!listeners) {
+        return;
+      }
+      for (const listener of listeners) {
+        listener(payload);
+      }
+    },
+    subscribe(channel: string, listener: RealtimeListener): () => void {
       const listeners = listenersByChannel.get(channel) ?? new Set<RealtimeListener>();
       listeners.add(listener);
       listenersByChannel.set(channel, listeners);
@@ -117,13 +126,8 @@ export async function createPostgresRealtimeBroker({
         }
       };
     },
-    async close() {
+    clear() {
       listenersByChannel.clear();
-      try {
-        await listenerClient.query(`UNLISTEN ${PG_REALTIME_CHANNEL}`);
-      } finally {
-        await Promise.all([listenerClient.end(), publisherPool.end()]);
-      }
     },
   };
 }

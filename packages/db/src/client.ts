@@ -10,6 +10,7 @@ export function createDb(url: string, maxConnections = 10) {
     max: maxConnections,
     connectionTimeoutMillis: 5000,
   });
+  pool.on('error', () => {});
   const db = drizzle({ client: pool, relations });
   return {
     db,

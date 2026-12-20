@@ -7,12 +7,6 @@ import { getApiBaseUrl } from '#/lib/env.ts';
 import { captureWebException } from '#/lib/sentry.ts';
 import { realtimeStore } from '../realtime-store.ts';
 
-function toWebSocketUrl(httpBaseUrl: string, path: string): string {
-  const parsed = new URL(path, httpBaseUrl);
-  parsed.protocol = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
-  return parsed.toString();
-}
-
 export interface UseOrderRealtimeParams {
   storeSlug: string;
   orderId?: string | undefined;
@@ -76,4 +70,10 @@ export function useOrderRealtime({ storeSlug, orderId }: UseOrderRealtimeParams)
       realtimeStore.actions.setStatus('idle');
     };
   }, [queryClient, storeSlug, orderId]);
+}
+
+function toWebSocketUrl(httpBaseUrl: string, path: string): string {
+  const parsed = new URL(path, httpBaseUrl);
+  parsed.protocol = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
+  return parsed.toString();
 }

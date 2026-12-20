@@ -1,6 +1,8 @@
 import { captureException, flush, init } from '@sentry/node';
 import type { RuntimeLogger } from './types.ts';
 
+export { toErrorMessage } from './errors.ts';
+
 export interface InitServerSentryOptions {
   dsn?: string | undefined;
   environment?: string | undefined;
@@ -41,10 +43,15 @@ export function initServerSentry(options: InitServerSentryOptions): ServerSentry
 
   return {
     enabled: true,
-    async flush(timeoutMs = 2000) {
-      await flush(timeoutMs);
-    },
+    flush: flushServerSentry,
   };
+}
+
+export async function flushServerSentry(timeoutMs = 2000): Promise<void> {
+  if (!sentryInitialized) {
+    return;
+  }
+  await flush(timeoutMs);
 }
 
 export function captureServerException(
@@ -65,20 +72,4 @@ export function captureServerException(
     return;
   }
   captureException(error);
-}
-
-export function toErrorMessage(error: unknown, fallback = 'An unexpected error occurred'): string {
-  if (typeof error === 'string' && error.trim().length > 0) {
-    return error;
-  }
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'message' in error &&
-    typeof error.message === 'string' &&
-    error.message.trim().length > 0
-  ) {
-    return error.message;
-  }
-  return fallback;
 }

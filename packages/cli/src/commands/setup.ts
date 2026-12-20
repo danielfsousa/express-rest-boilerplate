@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { toErrorMessage } from '@starter/runtime/sentry';
+import { toErrorMessage } from '@starter/runtime/errors';
+import { readToolchainVersions } from './sync-versions.ts';
 
 interface SetupStep {
   label: string;
@@ -17,9 +18,12 @@ export interface RunSetupParams {
 export function runSetupCommand({ rootDir }: RunSetupParams): void {
   writeLine('Setting up typescript-blueprint...');
 
+  const expectedNodeMajor = Number(readToolchainVersions(join(rootDir, 'mise.toml')).nodeMajor);
   const nodeMajor = Number(process.versions.node.split('.')[0]);
-  if (Number.isNaN(nodeMajor) || nodeMajor < 26) {
-    writeWarn(`⚠ Node.js >= 26 is recommended (detected ${process.versions.node}).`);
+  if (Number.isNaN(nodeMajor) || nodeMajor < expectedNodeMajor) {
+    writeWarn(
+      `⚠ Node.js >= ${String(expectedNodeMajor)} is recommended (detected ${process.versions.node}).`,
+    );
   }
 
   runStep(rootDir, {

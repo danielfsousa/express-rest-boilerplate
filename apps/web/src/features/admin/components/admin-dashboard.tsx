@@ -55,24 +55,33 @@ export function AdminDashboard({ onImpersonated }: AdminDashboardProps) {
     );
   }
 
-  async function handleTogglePlan(store: AdminStoreSummary) {
+  async function runAdminAction(
+    action: string,
+    fallback: string,
+    fn: () => Promise<void>,
+  ): Promise<void> {
     setActionError(null);
-    const nextPlan = store.plan === 'pro' ? 'free' : 'pro';
     try {
+      await fn();
+    } catch (mutationError: unknown) {
+      captureWebException(mutationError, { source: 'AdminDashboard', action });
+      setActionError(getErrorMessage(mutationError, fallback));
+    }
+  }
+
+  async function handleTogglePlan(store: AdminStoreSummary) {
+    const nextPlan = store.plan === 'pro' ? 'free' : 'pro';
+    await runAdminAction('togglePlan', 'Could not update store plan.', async () => {
       await updateStorePlan.mutateAsync({
         storeSlug: store.slug,
         input: { plan: nextPlan, status: 'active' },
       });
-    } catch (mutationError: unknown) {
-      captureWebException(mutationError, { source: 'AdminDashboard', action: 'togglePlan' });
-      setActionError(getErrorMessage(mutationError, 'Could not update store plan.'));
-    }
+    });
   }
 
   async function handleToggleBan(targetUser: AdminUserSummary) {
-    setActionError(null);
     const nextBanned = !targetUser.banned;
-    try {
+    await runAdminAction('toggleBan', 'Could not update user status.', async () => {
       await updateUser.mutateAsync({
         userId: targetUser.id,
         input: {
@@ -80,36 +89,25 @@ export function AdminDashboard({ onImpersonated }: AdminDashboardProps) {
           banReason: nextBanned ? 'Suspended by platform administrator' : null,
         },
       });
-    } catch (mutationError: unknown) {
-      captureWebException(mutationError, { source: 'AdminDashboard', action: 'toggleBan' });
-      setActionError(getErrorMessage(mutationError, 'Could not update user status.'));
-    }
+    });
   }
 
   async function handleToggleRole(targetUser: AdminUserSummary) {
-    setActionError(null);
     const nextRole = targetUser.role === 'admin' ? 'user' : 'admin';
-    try {
+    await runAdminAction('toggleRole', 'Could not update user role.', async () => {
       await updateUser.mutateAsync({
         userId: targetUser.id,
         input: { role: nextRole },
       });
-    } catch (mutationError: unknown) {
-      captureWebException(mutationError, { source: 'AdminDashboard', action: 'toggleRole' });
-      setActionError(getErrorMessage(mutationError, 'Could not update user role.'));
-    }
+    });
   }
 
   async function handleImpersonate(targetUser: AdminUserSummary) {
-    setActionError(null);
-    try {
+    await runAdminAction('impersonate', 'Could not start impersonation session.', async () => {
       await impersonateUser.mutateAsync(targetUser.id);
       setImpersonatedBanner(`Now impersonating ${targetUser.email}`);
       onImpersonated?.(targetUser.id);
-    } catch (mutationError: unknown) {
-      captureWebException(mutationError, { source: 'AdminDashboard', action: 'impersonate' });
-      setActionError(getErrorMessage(mutationError, 'Could not start impersonation session.'));
-    }
+    });
   }
 
   return (
@@ -154,7 +152,7 @@ export function AdminDashboard({ onImpersonated }: AdminDashboardProps) {
           <Heading level={3}>Tenant stores and billing</Heading>
           {overview.stores.length === 0 ? (
             <EmptyState
-              title="No tenant stores yet"
+              title="No stores yet"
               description="Stores created by merchants will appear here with billing and order metrics."
               isCompact
             />

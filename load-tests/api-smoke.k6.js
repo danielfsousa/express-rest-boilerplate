@@ -34,7 +34,9 @@ export default function smokeTest() {
     'health/ready status is 200': (r) => r.status === 200,
   });
 
-  const catalogRes = http.get(`${BASE_URL}/api/v1/stores/${STORE_SLUG}/books?limit=20`);
+  const catalogRes = http.get(`${BASE_URL}/api/v1/stores/${STORE_SLUG}/books?limit=20`, {
+    responseCallback: http.expectedStatuses(200, 404),
+  });
   check(catalogRes, {
     'catalog status is 200 or 404': (r) => r.status === 200 || r.status === 404,
   });

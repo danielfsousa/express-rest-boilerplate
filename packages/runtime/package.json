@@ -26,6 +26,10 @@
       "types": "./src/sentry.ts",
       "default": "./src/sentry.ts"
     },
+    "./errors": {
+      "types": "./src/errors.ts",
+      "default": "./src/errors.ts"
+    },
     "./cloudflare": {
       "types": "./src/cloudflare.ts",
       "default": "./src/cloudflare.ts"

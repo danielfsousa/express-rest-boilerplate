@@ -33,7 +33,7 @@ export function registerRoutes(app: OpenAPIHono, container: AppContainer): void 
   // Platform admin
   app.route('/api/v1/admin', createAdminRouter(container));
 
-  // Tenant stores & domain resources
+  // Stores & domain resources
   app.route('/api/v1/stores', createStoresRouter(container));
   app.route('/api/v1/stores/:storeSlug/books', createBooksRouter(container));
   app.route('/api/v1/stores/:storeSlug/orders', createOrdersRouter(container));

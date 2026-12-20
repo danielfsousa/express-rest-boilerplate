@@ -6,7 +6,7 @@ export interface RunEnvExecParams {
 }
 
 export function runEnvExecCommand({ rootDir, commandArgs }: RunEnvExecParams): void {
-  const cleaned = commandArgs.filter((argument) => argument !== '--');
+  const cleaned = commandArgs[0] === '--' ? commandArgs.slice(1) : commandArgs;
   const [command, ...args] = cleaned;
 
   if (!command) {
