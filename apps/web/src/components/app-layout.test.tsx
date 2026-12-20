@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
@@ -86,7 +86,6 @@ describe('AppLayout component', () => {
 
     expect(await screen.findByText('Impersonating merchant@acme.test')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'SaaS Admin' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Expand' }));
     expect(screen.getByRole('button', { name: 'Stop impersonating' })).toBeTruthy();
   });
 });

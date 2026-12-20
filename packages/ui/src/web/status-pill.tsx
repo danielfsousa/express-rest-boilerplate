@@ -1,7 +1,7 @@
-import { HStack } from '@astryxdesign/core/HStack';
-import { StatusDot } from '@astryxdesign/core/StatusDot';
-import type { StatusDotVariant } from '@astryxdesign/core/StatusDot';
-import { Text } from '@astryxdesign/core/Text';
+import { HStack } from './primitives/h-stack.tsx';
+import { StatusDot } from './primitives/status-dot.tsx';
+import type { StatusDotVariant } from './primitives/status-dot.tsx';
+import { Text } from './primitives/text.tsx';
 
 export type StatusPillTone = 'neutral' | 'info' | 'success' | 'warning' | 'error';
 

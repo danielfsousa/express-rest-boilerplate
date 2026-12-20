@@ -1,6 +1,4 @@
-import { resolveThemeToken, tokenVar, tokenVars } from '@astryxdesign/core/theme/tokens';
-import type { ResolvedThemeMode } from '@astryxdesign/core/theme/tokens';
-import { stoneTheme } from '@astryxdesign/theme-stone';
+export type ResolvedThemeMode = 'light' | 'dark';
 
 export interface ResolvedDesignTokens {
   colors: {
@@ -52,67 +50,103 @@ export interface ResolvedDesignTokens {
   };
 }
 
-function token(name: Parameters<typeof resolveThemeToken>[1], mode: ResolvedThemeMode): string {
-  return resolveThemeToken(stoneTheme, name, { mode });
-}
+const SHARED_TYPOGRAPHY = {
+  headingFamily:
+    'Montserrat, Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  bodyFamily:
+    'Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  codeFamily: '"JetBrains Mono", "SF Mono", Monaco, Consolas, monospace',
+  heading1Size: '1.5rem',
+  heading2Size: '1.25rem',
+  bodySize: '0.875rem',
+  supportingSize: '0.75rem',
+} as const;
+
+const SHARED_RADII = {
+  inner: '4px',
+  element: '8px',
+  container: '12px',
+  full: '9999px',
+} as const;
+
+const SHARED_BORDERS = {
+  width: '1px',
+} as const;
+
+export const starterLightTokens: ResolvedDesignTokens = {
+  colors: {
+    canvas: '#FAFAFA',
+    surface: '#FFFFFF',
+    mutedSurface: '#F3F3F2',
+    mutedBorder: '#E5E5E3',
+    ink: '#171717',
+    inkSecondary: '#4D4D4D',
+    inkMuted: '#7D7D7D',
+    accent: '#171717',
+    onAccent: '#FFFFFF',
+    border: '#EBEBEB',
+    borderStrong: '#C9C9C9',
+    info: '#1D4ED8',
+    infoBg: '#EFF6FF',
+    infoBorder: '#BFDBFE',
+    infoText: '#1E40AF',
+    success: '#297A3A',
+    successBg: '#EAF5EC',
+    successBorder: '#B7E1BF',
+    successText: '#1F5E2C',
+    warning: '#B45309',
+    warningBg: '#FEF6E7',
+    warningBorder: '#F7D794',
+    warningText: '#92400E',
+    error: '#C81E1E',
+    errorBg: '#FEECEC',
+    errorBorder: '#F8B4B4',
+    errorText: '#9B1C1C',
+  },
+  typography: { ...SHARED_TYPOGRAPHY },
+  radii: { ...SHARED_RADII },
+  borders: { ...SHARED_BORDERS },
+};
+
+export const starterDarkTokens: ResolvedDesignTokens = {
+  colors: {
+    canvas: '#111110',
+    surface: '#191918',
+    mutedSurface: '#262624',
+    mutedBorder: '#333330',
+    ink: '#F5F5F4',
+    inkSecondary: '#B5B5B0',
+    inkMuted: '#787873',
+    accent: '#F5F5F4',
+    onAccent: '#171717',
+    border: '#2E2E2B',
+    borderStrong: '#454540',
+    info: '#60A5FA',
+    infoBg: '#172554',
+    infoBorder: '#1E3A8A',
+    infoText: '#93C5FD',
+    success: '#4ADE80',
+    successBg: '#14331C',
+    successBorder: '#1E522B',
+    successText: '#86EFAC',
+    warning: '#FBBF24',
+    warningBg: '#33250B',
+    warningBorder: '#5C4312',
+    warningText: '#FDE68A',
+    error: '#F87171',
+    errorBg: '#361414',
+    errorBorder: '#632323',
+    errorText: '#FCA5A5',
+  },
+  typography: { ...SHARED_TYPOGRAPHY },
+  radii: { ...SHARED_RADII },
+  borders: { ...SHARED_BORDERS },
+};
 
 /**
- * Resolve concrete token values from `stoneTheme` for non-CSS targets
+ * Resolve concrete Starter Stone design tokens for non-CSS targets
  * such as transactional email templates.
  */
 export function resolveStarterTokens(mode: ResolvedThemeMode = 'light'): ResolvedDesignTokens {
-  return {
-    colors: {
-      canvas: token('--color-background-body', mode),
-      surface: token('--color-background-surface', mode),
-      mutedSurface: token('--color-background-muted', mode),
-      mutedBorder: token('--color-border-gray', mode),
-      ink: token('--color-text-primary', mode),
-      inkSecondary: token('--color-text-secondary', mode),
-      inkMuted: token('--color-text-disabled', mode),
-      accent: token('--color-accent', mode),
-      onAccent: token('--color-on-accent', mode),
-      border: token('--color-border', mode),
-      borderStrong: token('--color-border-emphasized', mode),
-      info: token('--color-info', mode),
-      infoBg: token('--color-background-blue', mode),
-      infoBorder: token('--color-border-blue', mode),
-      infoText: token('--color-text-blue', mode),
-      success: token('--color-success', mode),
-      successBg: token('--color-background-green', mode),
-      successBorder: token('--color-border-green', mode),
-      successText: token('--color-text-green', mode),
-      warning: token('--color-warning', mode),
-      warningBg: token('--color-background-yellow', mode),
-      warningBorder: token('--color-border-yellow', mode),
-      warningText: token('--color-text-warning', mode),
-      error: token('--color-error', mode),
-      errorBg: token('--color-background-red', mode),
-      errorBorder: token('--color-border-red', mode),
-      errorText: token('--color-text-red', mode),
-    },
-    typography: {
-      headingFamily: token('--font-family-heading', mode),
-      bodyFamily: token('--font-family-body', mode),
-      codeFamily: token('--font-family-code', mode),
-      heading1Size: token('--text-heading-1-size', mode),
-      heading2Size: token('--text-heading-2-size', mode),
-      bodySize: token('--text-body-size', mode),
-      supportingSize: token('--text-supporting-size', mode),
-    },
-    radii: {
-      inner: token('--radius-inner', mode),
-      element: token('--radius-element', mode),
-      container: token('--radius-container', mode),
-      full: token('--radius-full', mode),
-    },
-    borders: {
-      width: token('--border-width', mode),
-    },
-  };
+  return mode === 'dark' ? starterDarkTokens : starterLightTokens;
 }
-
-export const starterLightTokens: ResolvedDesignTokens = resolveStarterTokens('light');
-export const starterDarkTokens: ResolvedDesignTokens = resolveStarterTokens('dark');
-
-export { tokenVar, tokenVars, type ResolvedThemeMode };

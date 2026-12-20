@@ -1,24 +1,44 @@
-export { Badge, type BadgeProps } from '@astryxdesign/core/Badge';
-export { Banner, type BannerProps } from '@astryxdesign/core/Banner';
-export { Button, type ButtonProps } from '@astryxdesign/core/Button';
-export { Card, type CardProps } from '@astryxdesign/core/Card';
-export { Divider, type DividerProps } from '@astryxdesign/core/Divider';
-export { EmptyState, type EmptyStateProps } from '@astryxdesign/core/EmptyState';
-export { Heading, type HeadingProps } from '@astryxdesign/core/Heading';
-export { HStack, type HStackProps } from '@astryxdesign/core/HStack';
-export { Section, type SectionProps } from '@astryxdesign/core/Section';
-export { Spinner, type SpinnerProps } from '@astryxdesign/core/Spinner';
+export { Badge, type BadgeProps, type BadgeVariant } from './primitives/badge.tsx';
+export { Banner, type BannerProps, type BannerStatus } from './primitives/banner.tsx';
 export {
-  StatusDot,
-  type StatusDotProps,
-  type StatusDotVariant,
-} from '@astryxdesign/core/StatusDot';
-export { Switch, type SwitchProps } from '@astryxdesign/core/Switch';
-export { Text, type TextProps } from '@astryxdesign/core/Text';
-export { TextArea, type TextAreaProps } from '@astryxdesign/core/TextArea';
-export { TextInput, type TextInputProps } from '@astryxdesign/core/TextInput';
-export { Theme, useTheme } from '@astryxdesign/core/theme';
-export { VStack, type VStackProps } from '@astryxdesign/core/VStack';
+  Button,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+} from './primitives/button.tsx';
+export { Card, type CardElevation, type CardProps } from './primitives/card.tsx';
+export { cn } from './primitives/cn.ts';
+export { Divider, type DividerProps } from './primitives/divider.tsx';
+export { EmptyState, type EmptyStateProps } from './primitives/empty-state.tsx';
+export { HStack, type HStackProps, type StackWrap } from './primitives/h-stack.tsx';
+export { Heading, type HeadingLevel, type HeadingProps } from './primitives/heading.tsx';
+export { Section, type SectionProps } from './primitives/section.tsx';
+export { Spinner, type SpinnerProps, type SpinnerSize } from './primitives/spinner.tsx';
+export { StatusDot, type StatusDotProps, type StatusDotVariant } from './primitives/status-dot.tsx';
+export { Switch, type SwitchProps } from './primitives/switch.tsx';
+export {
+  Text,
+  type TextColor,
+  type TextProps,
+  type TextType,
+  type TextWeight,
+} from './primitives/text.tsx';
+export { TextArea, type TextAreaProps } from './primitives/text-area.tsx';
+export { TextInput, type TextInputProps } from './primitives/text-input.tsx';
+export {
+  Theme,
+  useTheme,
+  type ThemeContextValue,
+  type ThemeMode,
+  type ThemeProps,
+} from './primitives/theme.tsx';
+export {
+  VStack,
+  type StackAlign,
+  type StackJustify,
+  type StackSpace,
+  type VStackProps,
+} from './primitives/v-stack.tsx';
 export {
   Accordion,
   AccordionContent,

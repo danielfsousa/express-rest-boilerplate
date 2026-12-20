@@ -1,17 +1,13 @@
-import { Theme } from '@astryxdesign/core/theme';
 import type { ReactNode } from 'react';
-import { stoneTheme } from '../theme.ts';
+import { Theme } from './primitives/theme.tsx';
+import type { ThemeMode } from './primitives/theme.tsx';
 
 export interface StarterThemeProviderProps {
-  mode?: 'system' | 'light' | 'dark';
+  mode?: ThemeMode;
   children: ReactNode;
 }
 
-/** Wraps an application subtree in the official Astryx Stone theme. */
+/** Root Starter Stone theme provider wrapping the web app and Storybook stories. */
 export function StarterThemeProvider({ mode = 'system', children }: StarterThemeProviderProps) {
-  return (
-    <Theme theme={stoneTheme} mode={mode}>
-      {children}
-    </Theme>
-  );
+  return <Theme mode={mode}>{children}</Theme>;
 }

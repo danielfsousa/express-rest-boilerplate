@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vite-plus/test';
 import { resolveStarterTokens, starterDarkTokens, starterLightTokens } from './index.ts';
 
 describe('@starter/ui', () => {
-  test('resolves concrete light and dark tokens from Astryx Stone theme', () => {
+  test('resolves concrete light and dark tokens from Starter Stone theme', () => {
     const light = resolveStarterTokens('light');
     const dark = resolveStarterTokens('dark');
 

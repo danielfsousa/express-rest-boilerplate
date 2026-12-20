@@ -1,6 +1,14 @@
-import { stoneIconRegistry, stoneTheme } from '@astryxdesign/theme-stone/built';
+import { starterDarkTokens, starterLightTokens } from './tokens.ts';
+import type { ResolvedDesignTokens } from './tokens.ts';
 
-export { stoneIconRegistry, stoneTheme };
+export interface StarterTheme {
+  name: string;
+  light: ResolvedDesignTokens;
+  dark: ResolvedDesignTokens;
+}
 
-/** Official Astryx Stone theme used by StarterThemeProvider and @starter/ui/tokens. */
-export const starterTheme = stoneTheme;
+export const starterTheme: StarterTheme = {
+  name: 'Starter Stone',
+  light: starterLightTokens,
+  dark: starterDarkTokens,
+};

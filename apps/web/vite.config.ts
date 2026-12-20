@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { astryxStylex } from '@astryxdesign/build/vite';
+import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import { varlockVitePlugin } from '@varlock/vite-integration';
 import viteReact from '@vitejs/plugin-react';
@@ -26,22 +26,11 @@ function toVitePlugins(value: unknown): Array<PluginOption> {
 
 const varlockPlugins = toVitePlugins(varlockVitePlugin());
 
-const astryxPlugins = astryxStylex().map((plugin) =>
-  plugin.name === 'astryx-build-layer-split'
-    ? {
-        ...plugin,
-        applyToEnvironment(environment: { name: string }) {
-          return environment.name === 'client';
-        },
-      }
-    : plugin,
-);
-
 export default defineConfig({
   resolve: {
     alias: {
       '#': srcDir,
     },
   },
-  plugins: [...varlockPlugins, ...astryxPlugins, tanstackStart(), viteReact()],
+  plugins: [...varlockPlugins, tailwindcss(), tanstackStart(), viteReact()],
 });

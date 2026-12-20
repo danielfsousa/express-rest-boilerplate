@@ -1,5 +1,5 @@
-import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { ReactNode } from 'react';
+import { EmptyState } from './primitives/empty-state.tsx';
 
 export interface EmptyNoticeProps {
   title: string;

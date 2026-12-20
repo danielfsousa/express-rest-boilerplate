@@ -13,11 +13,9 @@
     "api:generate": "orval --config orval.config.ts"
   },
   "dependencies": {
-    "@astryxdesign/core": "catalog:",
     "@starter/contracts": "workspace:*",
     "@starter/i18n": "workspace:*",
     "@starter/ui": "workspace:*",
-    "@stylexjs/stylex": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
@@ -25,18 +23,15 @@
     "@tanstack/react-store": "catalog:",
     "@varlock/vite-integration": "catalog:",
     "better-auth": "catalog:",
+    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "varlock": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@astryxdesign/build": "catalog:",
-    "@astryxdesign/cli": "catalog:",
-    "@babel/core": "^7.29.13",
     "@starter/api": "workspace:*",
-    "@stylexjs/babel-plugin": "catalog:",
-    "@stylexjs/unplugin": "catalog:",
+    "@tailwindcss/vite": "catalog:",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
     "@types/react": "catalog:",
@@ -45,6 +40,7 @@
     "jsdom": "^26.1.0",
     "msw": "^2.10.2",
     "orval": "^8.54.0",
+    "tailwindcss": "catalog:",
     "vite": "catalog:"
   }
 }

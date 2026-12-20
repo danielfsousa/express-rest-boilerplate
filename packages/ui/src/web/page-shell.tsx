@@ -1,8 +1,8 @@
-import { Heading } from '@astryxdesign/core/Heading';
-import { HStack } from '@astryxdesign/core/HStack';
-import { Text } from '@astryxdesign/core/Text';
-import { VStack } from '@astryxdesign/core/VStack';
 import type { ReactNode } from 'react';
+import { HStack } from './primitives/h-stack.tsx';
+import { Heading } from './primitives/heading.tsx';
+import { Text } from './primitives/text.tsx';
+import { VStack } from './primitives/v-stack.tsx';
 
 export interface PageShellProps {
   banner?: ReactNode;
@@ -17,16 +17,16 @@ export function PageShell({ banner, title, subtitle, actions, children }: PageSh
   const hasHeader = Boolean(title || subtitle || actions);
 
   return (
-    <VStack gap={6} padding={6}>
+    <VStack gap={6} padding={6} className="mx-auto w-full max-w-6xl">
       {banner}
       {hasHeader ? (
-        <HStack justify="between" align="center" gap={4}>
+        <HStack justify="between" align="center" gap={4} wrap="wrap">
           <VStack gap={1}>
             {typeof title === 'string' ? <Heading level={2}>{title}</Heading> : title}
             {subtitle ? <Text color="secondary">{subtitle}</Text> : null}
           </VStack>
           {actions ? (
-            <HStack align="center" gap={2}>
+            <HStack align="center" gap={2} wrap="wrap">
               {actions}
             </HStack>
           ) : null}

@@ -1,10 +1,10 @@
-import { Card } from '@astryxdesign/core/Card';
-import { Divider } from '@astryxdesign/core/Divider';
-import { Heading } from '@astryxdesign/core/Heading';
-import { HStack } from '@astryxdesign/core/HStack';
-import { Text } from '@astryxdesign/core/Text';
-import { VStack } from '@astryxdesign/core/VStack';
 import type { ReactNode } from 'react';
+import { Card } from './primitives/card.tsx';
+import { Divider } from './primitives/divider.tsx';
+import { HStack } from './primitives/h-stack.tsx';
+import { Heading } from './primitives/heading.tsx';
+import { Text } from './primitives/text.tsx';
+import { VStack } from './primitives/v-stack.tsx';
 
 export interface SectionCardProps {
   title?: string;
@@ -22,7 +22,7 @@ export function SectionCard({ title, description, headerActions, children }: Sec
       <VStack gap={4}>
         {hasHeader ? (
           <>
-            <HStack justify="between" align="center" gap={4}>
+            <HStack justify="between" align="center" gap={4} wrap="wrap">
               <VStack gap={1}>
                 {title ? <Heading level={3}>{title}</Heading> : null}
                 {description ? <Text color="secondary">{description}</Text> : null}

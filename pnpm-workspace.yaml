@@ -2,10 +2,6 @@ packages:
   - 'apps/*'
   - 'packages/*'
 catalog:
-  '@astryxdesign/build': ^0.7.17
-  '@astryxdesign/cli': ^0.7.17
-  '@astryxdesign/core': ^0.7.17
-  '@astryxdesign/theme-stone': ^0.7.17
   '@base-ui/react': ^1.9.0
   '@better-auth/stripe': ^1.7.27
   '@cloudflare/workers-types': ^5.20261122.2
@@ -19,9 +15,7 @@ catalog:
   '@storybook/addon-docs': ^10.6.8
   '@storybook/addon-mcp': ^10.6.8
   '@storybook/react-vite': ^10.6.8
-  '@stylexjs/babel-plugin': ^0.19.2
-  '@stylexjs/stylex': ^0.19.2
-  '@stylexjs/unplugin': ^0.19.2
+  '@tailwindcss/vite': ^4.1.0
   '@tanstack/react-form': ^1.33.5
   '@tanstack/react-query': ^5.108.3
   '@tanstack/react-router': ^1.170.46
@@ -45,6 +39,7 @@ catalog:
   react: ^19.3.1
   react-dom: ^19.3.1
   storybook: ^10.6.8
+  tailwindcss: ^4.1.0
   testcontainers: ^12.2.2
   varlock: ^1.25.0
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
@@ -53,8 +48,6 @@ catalog:
 overrides:
   'vite@*': 'catalog:'
 allowBuilds:
-  '@astryxdesign/cli': true
-  '@astryxdesign/core': true
   cpu-features: false
   esbuild: true
   lefthook: true
@@ -66,7 +59,7 @@ minimumReleaseAgeExclude:
   - '@tanstack/react-query@5.108.3'
   - '@cloudflare/workers-types@5.20261122.2'
 autoInstallPeers: true
-enableGlobalVirtualStore: true
+virtualStoreType: global
 permissions:
   '@cloudflare/oxlint-config':
     skills: true

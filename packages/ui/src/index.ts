@@ -4,8 +4,6 @@ export {
   resolveStarterTokens,
   starterDarkTokens,
   starterLightTokens,
-  tokenVar,
-  tokenVars,
   type ResolvedDesignTokens,
   type ResolvedThemeMode,
 } from './tokens.ts';
