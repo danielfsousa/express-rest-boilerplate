@@ -1,6 +1,25 @@
 import cloudflare from '@cloudflare/oxlint-config';
 import { defineConfig } from 'vite-plus';
 
+const allCloudflareRules = cloudflare.rules ?? {};
+const baseRules = Object.fromEntries(
+  Object.entries(allCloudflareRules).filter(
+    ([rule]) => !rule.startsWith('react/') && !rule.startsWith('jsx-a11y/'),
+  ),
+);
+const reactRules = Object.fromEntries(
+  Object.entries(allCloudflareRules).filter(([rule]) => rule.startsWith('react/')),
+);
+const jsxA11yRules = Object.fromEntries(
+  Object.entries(allCloudflareRules).filter(([rule]) => rule.startsWith('jsx-a11y/')),
+);
+const baseOverrides = (cloudflare.overrides ?? []).filter(
+  (override) => !Object.keys(override.rules ?? {}).some((rule) => rule.startsWith('vitest/')),
+);
+const vitestOverrides = (cloudflare.overrides ?? []).filter((override) =>
+  Object.keys(override.rules ?? {}).some((rule) => rule.startsWith('vitest/')),
+);
+
 export default defineConfig({
   defaultPackage: './apps/web',
   staged: {
@@ -37,8 +56,22 @@ export default defineConfig({
   },
   lint: {
     ...cloudflare,
+    plugins: ['typescript', 'import', 'oxc', 'promise', 'unicorn'],
+    env: {
+      builtin: true,
+      es2024: true,
+      node: true,
+    },
+    settings: {
+      react: {
+        version: '19.3.1',
+      },
+      'jsx-a11y': {
+        polymorphicPropName: 'as',
+      },
+    },
     rules: {
-      ...(cloudflare.rules ?? {}),
+      ...baseRules,
       'max-params': ['error', { max: 3 }],
     },
     ignorePatterns: [
@@ -53,7 +86,30 @@ export default defineConfig({
       '**/env.d.ts',
     ],
     overrides: [
-      ...(cloudflare.overrides ?? []),
+      ...baseOverrides,
+      {
+        files: ['apps/web/**/*.{ts,tsx}', 'packages/ui/**/*.{ts,tsx}'],
+        plugins: ['react', 'jsx-a11y'],
+        env: {
+          browser: true,
+        },
+        rules: {
+          ...reactRules,
+          ...jsxA11yRules,
+        },
+      },
+      {
+        files: ['packages/email/**/*.{ts,tsx}'],
+        plugins: ['react'],
+        rules: {
+          ...reactRules,
+        },
+      },
+      ...vitestOverrides.map((override) => ({
+        ...override,
+        files: ['apps/**/*.{test,spec}.{ts,tsx}', 'packages/**/*.{test,spec}.{ts,tsx}'],
+        plugins: ['vitest' as const],
+      })),
       {
         files: ['apps/api/src/**/*.ts'],
         rules: {
