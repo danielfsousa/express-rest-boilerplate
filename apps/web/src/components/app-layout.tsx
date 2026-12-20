@@ -1,11 +1,12 @@
-import { Banner, Button, Heading, PageShell } from '@starter/ui';
 import { m } from '@starter/i18n';
+import { Banner, Button, Heading, PageShell, useTheme } from '@starter/ui';
 import { Link } from '@tanstack/react-router';
+import { Moon, Settings, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useSession } from '#/features/auth/index.ts';
 import { LocaleSwitcher, useLocale } from '#/features/i18n/index.ts';
 import { authClient } from '#/lib/auth-client.ts';
-import { isAdminEnabled } from '#/lib/env.ts';
+import { getApiBaseUrl, isAdminEnabled } from '#/lib/env.ts';
 
 export interface AppLayoutProps {
   title?: string;
@@ -20,6 +21,7 @@ async function handleStopImpersonating() {
 
 export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
   const { locale } = useLocale();
+  const { mode, setMode } = useTheme();
   const resolvedTitle = title ?? m.app_title({}, { locale });
   const sessionQuery = useSession();
   const sessionData = sessionQuery.data;
@@ -28,6 +30,11 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
     typeof sessionRecord?.impersonatedBy === 'string' ? sessionRecord.impersonatedBy : null;
   const userRecord: { id: string; role?: unknown } | undefined = sessionData?.user;
   const isAdminUser = userRecord?.role === 'admin';
+  const apiDocsUrl = `${getApiBaseUrl()}/docs`;
+
+  function toggleTheme(): void {
+    setMode(mode === 'dark' ? 'light' : 'dark');
+  }
 
   return (
     <PageShell
@@ -50,18 +57,38 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
         ) : undefined
       }
       title={
-        <Link to="/">
+        <Link to="/" className="no-underline">
           <Heading level={2}>{resolvedTitle}</Heading>
         </Link>
       }
       actions={
         <>
           {headerActions}
+          <a href={apiDocsUrl} target="_blank" rel="noreferrer">
+            <Button label="API Docs" variant="ghost" size="sm" />
+          </a>
           {isAdminEnabled() && (isAdminUser || impersonatedBy) ? (
             <Link to="/admin">
               <Button label="SaaS Admin" variant="secondary" size="sm" />
             </Link>
           ) : null}
+          <Link to="/settings" aria-label="Settings">
+            <Button variant="ghost" size="sm" aria-label="Settings">
+              <Settings className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </Link>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onPress={toggleTheme}
+          >
+            {mode === 'dark' ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </Button>
           <LocaleSwitcher />
           <Link to="/auth/sign-in">
             <Button label={m.nav_sign_in({}, { locale })} variant="ghost" size="sm" />

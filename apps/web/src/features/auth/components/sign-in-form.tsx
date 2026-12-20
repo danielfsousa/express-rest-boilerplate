@@ -1,6 +1,6 @@
-import { Banner, Button, Card, Heading, TextInput, VStack } from '@starter/ui';
+import { Banner, Button, Card, Heading, HStack, TextInput, VStack } from '@starter/ui';
 import { useForm } from '@tanstack/react-form';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { authClient } from '#/lib/auth-client.ts';
 
@@ -71,11 +71,19 @@ export function SignInForm() {
             )}
           </form.Field>
 
-          <form.Subscribe selector={(state) => state.isSubmitting}>
-            {(isSubmitting: boolean) => (
-              <Button type="submit" label="Sign in" variant="primary" isLoading={isSubmitting} />
-            )}
-          </form.Subscribe>
+          <HStack justify="between" align="center" gap={2}>
+            <form.Subscribe selector={(state) => state.isSubmitting}>
+              {(isSubmitting: boolean) => (
+                <Button type="submit" label="Sign in" variant="primary" isLoading={isSubmitting} />
+              )}
+            </form.Subscribe>
+            <Link
+              to="/auth/forgot-password"
+              className="text-xs text-ink-secondary hover:text-ink underline"
+            >
+              Forgot password?
+            </Link>
+          </HStack>
         </VStack>
       </form>
     </Card>
