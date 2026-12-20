@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { AppLayout } from '#/components/AppLayout.tsx';
+import { AppLayout } from '#/components/app-layout.tsx';
 import { SignInForm } from '#/features/auth/index.ts';
 
 export const Route = createFileRoute('/auth/sign-in')({

@@ -1,4 +1,4 @@
-export { CreateStoreForm } from './components/CreateStoreForm.tsx';
-export { StoreSettingsForm } from './components/StoreSettingsForm.tsx';
-export { StoreSwitcher } from './components/StoreSwitcher.tsx';
+export { CreateStoreForm } from './components/create-store-form.tsx';
+export { StoreSettingsForm } from './components/store-settings-form.tsx';
+export { StoreSwitcher } from './components/store-switcher.tsx';
 export { useCreateStore, useStore, useStores, useUpdateStore } from './hooks/use-stores.ts';

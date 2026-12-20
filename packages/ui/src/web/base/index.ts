@@ -7,7 +7,7 @@ export {
   type AccordionItemProps,
   type AccordionProps,
   type AccordionTriggerProps,
-} from './Accordion.tsx';
+} from './accordion.tsx';
 export {
   Fieldset,
   FieldsetDescription,
@@ -15,7 +15,7 @@ export {
   type FieldsetDescriptionProps,
   type FieldsetLegendProps,
   type FieldsetProps,
-} from './Fieldset.tsx';
+} from './fieldset.tsx';
 export {
   InputOTP,
   InputOTPGroup,
@@ -25,7 +25,7 @@ export {
   type InputOTPProps,
   type InputOTPSeparatorProps,
   type InputOTPSlotProps,
-} from './InputOTP.tsx';
+} from './input-otp.tsx';
 export {
   Meter,
   MeterIndicator,
@@ -38,7 +38,7 @@ export {
   type MeterTone,
   type MeterTrackProps,
   type MeterValueProps,
-} from './Meter.tsx';
+} from './meter.tsx';
 export {
   ToggleGroup,
   ToggleGroupItem,
@@ -46,4 +46,4 @@ export {
   type ToggleGroupProps,
   type ToggleGroupSize,
   type ToggleGroupVariant,
-} from './ToggleGroup.tsx';
+} from './toggle-group.tsx';

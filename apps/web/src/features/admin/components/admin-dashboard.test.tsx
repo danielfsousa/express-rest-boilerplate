@@ -5,7 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { renderWithAppProviders } from '#/test/render.tsx';
-import { AdminDashboard } from './AdminDashboard.tsx';
+import { AdminDashboard } from './admin-dashboard.tsx';
 
 const server = setupServer();
 

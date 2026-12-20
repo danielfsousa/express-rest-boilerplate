@@ -1,6 +1,6 @@
 import { Button, Heading, HStack, SectionCard, Text } from '@starter/ui';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { AppLayout } from '../components/AppLayout.tsx';
+import { AppLayout } from '../components/app-layout.tsx';
 import { useSession } from '../features/auth/index.ts';
 import { CreateStoreForm, StoreSwitcher } from '../features/stores/index.ts';
 

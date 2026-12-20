@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Card } from './Card.tsx';
-import { Text } from './Text.tsx';
+import { Card } from './card.tsx';
+import { Text } from './text.tsx';
 import { EmailStoryGroup, EmailStoryStack, emailCanvasDecorator } from './story-frame.tsx';
 
 const meta: Meta<typeof Text> = {

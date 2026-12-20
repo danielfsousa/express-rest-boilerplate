@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Card } from './Card.tsx';
-import { Heading } from './Heading.tsx';
+import { Card } from './card.tsx';
+import { Heading } from './heading.tsx';
 import { EmailStoryGroup, EmailStoryStack, emailCanvasDecorator } from './story-frame.tsx';
 
 const meta: Meta<typeof Heading> = {

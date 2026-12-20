@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from './Button.tsx';
-import { Card } from './Card.tsx';
-import { Divider } from './Divider.tsx';
-import type { Document, DocumentProps } from './Document.tsx';
-import { Eyebrow } from './Eyebrow.tsx';
-import { Heading } from './Heading.tsx';
-import { Link } from './Link.tsx';
-import { Section } from './Layout.tsx';
-import { Text } from './Text.tsx';
+import { Button } from './button.tsx';
+import { Card } from './card.tsx';
+import { Divider } from './divider.tsx';
+import type { Document, DocumentProps } from './document.tsx';
+import { Eyebrow } from './eyebrow.tsx';
+import { Heading } from './heading.tsx';
+import { Link } from './link.tsx';
+import { Section } from './layout.tsx';
+import { Text } from './text.tsx';
 import { starterLightTokens } from '../tokens.ts';
 import { EMAIL_SPACE } from './scale.ts';
 

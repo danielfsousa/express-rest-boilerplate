@@ -3,7 +3,7 @@ import type { Locale } from '@starter/i18n';
 import { Callout, Column, Divider, Row, Text } from '@starter/ui/email';
 import type { ReactElement } from 'react';
 import { defineTemplate } from '../define-template.ts';
-import { EmailLayout } from '../layouts/EmailLayout.tsx';
+import { EmailLayout } from '../layouts/email-layout.tsx';
 import { EMAIL_TEMPLATES } from '../template-catalog.ts';
 
 export const lowStockAlertEmailTemplate = defineTemplate<LowStockAlertEmailProps>({

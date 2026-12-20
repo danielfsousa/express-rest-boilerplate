@@ -1,6 +1,6 @@
 import { Button, HStack } from '@starter/ui';
 import { SUPPORTED_LOCALES } from '@starter/i18n';
-import { useLocale } from '../LocaleProvider.tsx';
+import { useLocale } from '../locale-provider.tsx';
 
 export function LocaleSwitcher() {
   const { locale, setLocale, enabled } = useLocale();

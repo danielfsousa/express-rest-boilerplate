@@ -1,2 +1,2 @@
-export { ExportsPanel } from './components/ExportsPanel.tsx';
+export { ExportsPanel } from './components/exports-panel.tsx';
 export { useCreateBooksExport, useStoreExports } from './hooks/use-exports.ts';

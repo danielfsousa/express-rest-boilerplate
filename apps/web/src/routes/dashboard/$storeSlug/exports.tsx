@@ -1,6 +1,6 @@
 import { Button } from '@starter/ui';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { AppLayout } from '#/components/AppLayout.tsx';
+import { AppLayout } from '#/components/app-layout.tsx';
 import { ExportsPanel } from '#/features/exports/index.ts';
 import { StoreSwitcher } from '#/features/stores/index.ts';
 

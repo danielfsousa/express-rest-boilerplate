@@ -1,7 +1,7 @@
 import { Banner, Spinner } from '@starter/ui';
 import { parseCatalogSearch } from '@starter/contracts';
 import { createFileRoute } from '@tanstack/react-router';
-import { StorefrontLayout } from '#/components/StorefrontLayout.tsx';
+import { StorefrontLayout } from '#/components/storefront-layout.tsx';
 import { BookCatalog } from '#/features/books/index.ts';
 import { useStore } from '#/features/stores/index.ts';
 

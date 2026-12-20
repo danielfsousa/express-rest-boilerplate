@@ -1,5 +1,5 @@
 import type { Preview } from '@storybook/react-vite';
-import { StarterThemeProvider } from '../src/web/StarterThemeProvider.tsx';
+import { StarterThemeProvider } from '../src/web/starter-theme-provider.tsx';
 import '../src/styles.css';
 
 const preview: Preview = {

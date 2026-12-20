@@ -4,11 +4,11 @@ ls:
   .mjs: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
   .js: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
   .css: kebab-case
-  .tsx: regex:^([A-Z][a-zA-Z0-9]*|[a-z0-9]+(-[a-z0-9]+)*)$
-  .stories.tsx: regex:^[A-Z][a-zA-Z0-9]*$
+  .tsx: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
+  .stories.tsx: regex:^[a-z0-9]+(-[a-z0-9]+)*$
   .test.ts: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
   .integration.test.ts: regex:^[a-z0-9]+(-[a-z0-9]+)*$
-  .test.tsx: regex:^([A-Z][a-zA-Z0-9]*|[a-z0-9]+(-[a-z0-9]+)*)$
+  .test.tsx: regex:^[a-z0-9]+(-[a-z0-9]+)*$
   .d.ts: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
   .tf: snake_case
   .sql: kebab-case | snake_case

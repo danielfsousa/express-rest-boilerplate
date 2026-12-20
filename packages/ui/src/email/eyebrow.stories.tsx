@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Card } from './Card.tsx';
-import { Eyebrow } from './Eyebrow.tsx';
-import { Heading } from './Heading.tsx';
-import { Section } from './Layout.tsx';
+import { Card } from './card.tsx';
+import { Eyebrow } from './eyebrow.tsx';
+import { Heading } from './heading.tsx';
+import { Section } from './layout.tsx';
 import { emailCanvasDecorator } from './story-frame.tsx';
 
 const meta: Meta<typeof Eyebrow> = {

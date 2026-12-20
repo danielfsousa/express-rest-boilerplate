@@ -1,2 +1,2 @@
-export { BillingPanel } from './components/BillingPanel.tsx';
+export { BillingPanel } from './components/billing-panel.tsx';
 export { useStoreBilling, useUpgradeStore } from './hooks/use-billing.ts';

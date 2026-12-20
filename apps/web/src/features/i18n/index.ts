@@ -1,2 +1,2 @@
-export { LocaleSwitcher } from './components/LocaleSwitcher.tsx';
-export { LocaleProvider, useLocale } from './LocaleProvider.tsx';
+export { LocaleSwitcher } from './components/locale-switcher.tsx';
+export { LocaleProvider, useLocale } from './locale-provider.tsx';

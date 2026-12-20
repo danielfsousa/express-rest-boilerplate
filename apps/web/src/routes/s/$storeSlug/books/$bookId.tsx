@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { StorefrontLayout } from '#/components/StorefrontLayout.tsx';
+import { StorefrontLayout } from '#/components/storefront-layout.tsx';
 import { BookDetail } from '#/features/books/index.ts';
 import { CheckoutForm } from '#/features/orders/index.ts';
 import { useStore } from '#/features/stores/index.ts';

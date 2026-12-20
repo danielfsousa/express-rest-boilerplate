@@ -1,6 +1,6 @@
 import { Button, HStack } from '@starter/ui';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { AppLayout } from '#/components/AppLayout.tsx';
+import { AppLayout } from '#/components/app-layout.tsx';
 import { MerchantOrdersTable } from '#/features/orders/index.ts';
 import { StoreSwitcher } from '#/features/stores/index.ts';
 

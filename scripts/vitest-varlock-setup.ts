@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { initVarlockEnv } from 'varlock/env';
 
 const rootDir = resolve(import.meta.dirname, '..');

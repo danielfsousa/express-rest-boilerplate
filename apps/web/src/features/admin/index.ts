@@ -1,4 +1,4 @@
-export { AdminDashboard } from './components/AdminDashboard.tsx';
+export { AdminDashboard } from './components/admin-dashboard.tsx';
 export {
   adminKeys,
   useAdminOverview,

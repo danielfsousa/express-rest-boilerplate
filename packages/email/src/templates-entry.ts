@@ -13,20 +13,20 @@ export {
   LowStockAlertEmail,
   lowStockAlertEmailTemplate,
   type LowStockAlertEmailProps,
-} from './templates/LowStockAlertEmail.tsx';
+} from './templates/low-stock-alert-email.tsx';
 export {
   OrderReceiptEmail,
   orderReceiptEmailTemplate,
   type OrderReceiptEmailProps,
   type OrderReceiptItem,
-} from './templates/OrderReceiptEmail.tsx';
+} from './templates/order-receipt-email.tsx';
 export {
   PasswordResetEmail,
   passwordResetEmailTemplate,
   type PasswordResetEmailProps,
-} from './templates/PasswordResetEmail.tsx';
+} from './templates/password-reset-email.tsx';
 export {
   WelcomeEmail,
   welcomeEmailTemplate,
   type WelcomeEmailProps,
-} from './templates/WelcomeEmail.tsx';
+} from './templates/welcome-email.tsx';

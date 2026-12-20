@@ -9,7 +9,7 @@ import {
 } from '@starter/ui';
 import { formatCurrency } from '#/lib/format.ts';
 import { useBooks, useDeleteBook, useUpdateBook } from '../hooks/use-books.ts';
-import { CoverUpload } from './CoverUpload.tsx';
+import { CoverUpload } from './cover-upload.tsx';
 
 export function MerchantBooksTable({ storeSlug }: { storeSlug: string }) {
   const { data, isLoading, error } = useBooks(storeSlug, { limit: 100 });

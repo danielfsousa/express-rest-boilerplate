@@ -1,6 +1,6 @@
 import { Banner, Button } from '@starter/ui';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { AppLayout } from '#/components/AppLayout.tsx';
+import { AppLayout } from '#/components/app-layout.tsx';
 import { BillingPanel } from '#/features/billing/index.ts';
 import { StoreSwitcher } from '#/features/stores/index.ts';
 import { isBillingEnabled } from '#/lib/env.ts';

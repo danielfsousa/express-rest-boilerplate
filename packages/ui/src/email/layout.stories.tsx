@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Callout } from './Callout.tsx';
-import { Card } from './Card.tsx';
-import { Divider } from './Divider.tsx';
-import { Column, Row, Section } from './Layout.tsx';
-import { Text } from './Text.tsx';
+import { Callout } from './callout.tsx';
+import { Card } from './card.tsx';
+import { Divider } from './divider.tsx';
+import { Column, Row, Section } from './layout.tsx';
+import { Text } from './text.tsx';
 import { EmailStoryGroup, EmailStoryStack, emailCanvasDecorator } from './story-frame.tsx';
 
 const meta: Meta<typeof Section> = {

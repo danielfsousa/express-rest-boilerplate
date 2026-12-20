@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from './Button.tsx';
-import { Callout } from './Callout.tsx';
-import { Card } from './Card.tsx';
-import { Divider } from './Divider.tsx';
-import { Eyebrow } from './Eyebrow.tsx';
-import { Heading } from './Heading.tsx';
-import { Column, Row, Section } from './Layout.tsx';
-import { Link } from './Link.tsx';
-import { Text } from './Text.tsx';
+import { Button } from './button.tsx';
+import { Callout } from './callout.tsx';
+import { Card } from './card.tsx';
+import { Divider } from './divider.tsx';
+import { Eyebrow } from './eyebrow.tsx';
+import { Heading } from './heading.tsx';
+import { Column, Row, Section } from './layout.tsx';
+import { Link } from './link.tsx';
+import { Text } from './text.tsx';
 import { emailCanvasDecorator } from './story-frame.tsx';
 
 const meta: Meta<typeof Card> = {

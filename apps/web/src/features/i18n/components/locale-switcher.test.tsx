@@ -3,8 +3,8 @@ import { m } from '@starter/i18n';
 import { StarterThemeProvider, Text } from '@starter/ui';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vite-plus/test';
-import { LocaleProvider, useLocale } from '../LocaleProvider.tsx';
-import { LocaleSwitcher } from './LocaleSwitcher.tsx';
+import { LocaleProvider, useLocale } from '../locale-provider.tsx';
+import { LocaleSwitcher } from './locale-switcher.tsx';
 
 afterEach(() => {
   cleanup();

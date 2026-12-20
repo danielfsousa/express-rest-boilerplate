@@ -6,8 +6,8 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { renderWithAppProviders } from '#/test/render.tsx';
-import { CreateStoreForm } from './CreateStoreForm.tsx';
-import { StoreSettingsForm } from './StoreSettingsForm.tsx';
+import { CreateStoreForm } from './create-store-form.tsx';
+import { StoreSettingsForm } from './store-settings-form.tsx';
 
 const server = setupServer();
 

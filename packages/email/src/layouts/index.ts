@@ -1,1 +1,1 @@
-export { EmailLayout, type EmailLayoutProps } from './EmailLayout.tsx';
+export { EmailLayout, type EmailLayoutProps } from './email-layout.tsx';

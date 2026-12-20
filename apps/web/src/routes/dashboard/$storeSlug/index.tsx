@@ -1,6 +1,6 @@
 import { Banner, Button, HStack, Spinner } from '@starter/ui';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { AppLayout } from '#/components/AppLayout.tsx';
+import { AppLayout } from '#/components/app-layout.tsx';
 import { StoreSettingsForm, StoreSwitcher, useStore } from '#/features/stores/index.ts';
 import { isBillingEnabled } from '#/lib/env.ts';
 

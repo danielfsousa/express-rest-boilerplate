@@ -5,7 +5,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { authClient } from '#/lib/auth-client.ts';
 import { renderWithAppProviders } from '#/test/render.tsx';
-import { AppLayout } from './AppLayout.tsx';
+import { AppLayout } from './app-layout.tsx';
 
 const server = setupServer();
 

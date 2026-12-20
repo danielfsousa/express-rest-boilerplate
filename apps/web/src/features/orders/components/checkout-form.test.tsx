@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { renderWithAppProviders } from '#/test/render.tsx';
-import { CheckoutForm } from './CheckoutForm.tsx';
+import { CheckoutForm } from './checkout-form.tsx';
 
 const server = setupServer();
 

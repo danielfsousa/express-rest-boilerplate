@@ -6,8 +6,8 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { renderWithAppProviders } from '#/test/render.tsx';
-import { BookForm } from './BookForm.tsx';
-import { MerchantBooksTable } from './MerchantBooksTable.tsx';
+import { BookForm } from './book-form.tsx';
+import { MerchantBooksTable } from './merchant-books-table.tsx';
 
 const server = setupServer();
 

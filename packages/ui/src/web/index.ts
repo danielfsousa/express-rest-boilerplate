@@ -60,9 +60,9 @@ export {
   type ToggleGroupSize,
   type ToggleGroupVariant,
 } from './base/index.ts';
-export { DataRow, type DataRowProps } from './DataRow.tsx';
-export { EmptyNotice, type EmptyNoticeProps } from './EmptyNotice.tsx';
-export { PageShell, type PageShellProps } from './PageShell.tsx';
-export { SectionCard, type SectionCardProps } from './SectionCard.tsx';
-export { StarterThemeProvider, type StarterThemeProviderProps } from './StarterThemeProvider.tsx';
-export { StatusPill, type StatusPillProps, type StatusPillTone } from './StatusPill.tsx';
+export { DataRow, type DataRowProps } from './data-row.tsx';
+export { EmptyNotice, type EmptyNoticeProps } from './empty-notice.tsx';
+export { PageShell, type PageShellProps } from './page-shell.tsx';
+export { SectionCard, type SectionCardProps } from './section-card.tsx';
+export { StarterThemeProvider, type StarterThemeProviderProps } from './starter-theme-provider.tsx';
+export { StatusPill, type StatusPillProps, type StatusPillTone } from './status-pill.tsx';

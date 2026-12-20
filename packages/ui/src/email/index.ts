@@ -1,10 +1,10 @@
-export { Button, type ButtonProps, type ButtonVariant } from './Button.tsx';
-export { Callout, type CalloutProps, type CalloutTone } from './Callout.tsx';
-export { Card, type CardProps } from './Card.tsx';
-export { Divider, type DividerProps } from './Divider.tsx';
-export { Document, type DocumentProps } from './Document.tsx';
-export { Eyebrow, type EyebrowProps } from './Eyebrow.tsx';
-export { Heading, type HeadingProps } from './Heading.tsx';
+export { Button, type ButtonProps, type ButtonVariant } from './button.tsx';
+export { Callout, type CalloutProps, type CalloutTone } from './callout.tsx';
+export { Card, type CardProps } from './card.tsx';
+export { Divider, type DividerProps } from './divider.tsx';
+export { Document, type DocumentProps } from './document.tsx';
+export { Eyebrow, type EyebrowProps } from './eyebrow.tsx';
+export { Heading, type HeadingProps } from './heading.tsx';
 export {
   Column,
   Row,
@@ -12,8 +12,8 @@ export {
   type ColumnProps,
   type RowProps,
   type SectionProps,
-} from './Layout.tsx';
-export { Link, type LinkProps } from './Link.tsx';
+} from './layout.tsx';
+export { Link, type LinkProps } from './link.tsx';
 export {
   EMAIL_CONTAINER_MAX_WIDTH,
   EMAIL_LINE_HEIGHT,
@@ -24,4 +24,4 @@ export {
   type EmailSpacing,
   type EmailTextSize,
 } from './scale.ts';
-export { Text, type TextProps, type TextTone } from './Text.tsx';
+export { Text, type TextProps, type TextTone } from './text.tsx';

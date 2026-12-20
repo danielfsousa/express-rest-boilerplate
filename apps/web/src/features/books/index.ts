@@ -1,8 +1,8 @@
-export { BookCatalog } from './components/BookCatalog.tsx';
-export { BookDetail } from './components/BookDetail.tsx';
-export { BookForm } from './components/BookForm.tsx';
-export { CoverUpload } from './components/CoverUpload.tsx';
-export { MerchantBooksTable } from './components/MerchantBooksTable.tsx';
+export { BookCatalog } from './components/book-catalog.tsx';
+export { BookDetail } from './components/book-detail.tsx';
+export { BookForm } from './components/book-form.tsx';
+export { CoverUpload } from './components/cover-upload.tsx';
+export { MerchantBooksTable } from './components/merchant-books-table.tsx';
 export {
   useBook,
   useBooks,

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from './Button.tsx';
-import { Card } from './Card.tsx';
+import { Button } from './button.tsx';
+import { Card } from './card.tsx';
 import {
   EmailStoryGroup,
   EmailStoryRow,
