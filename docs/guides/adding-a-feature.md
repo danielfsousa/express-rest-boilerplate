@@ -28,7 +28,7 @@ Create a vertical slice under `apps/api/src/features/<feature>/`:
 
 ## 4. Regenerate OpenAPI Spec & TanStack Query SDK
 
-Run the single sync command to export `packages/contracts/openapi.json` and regenerate typed fetch functions, query keys, and React Query hooks in `packages/api-client/src/generated/` (import them in the web app through `#/lib/api.ts`):
+Run the single sync command to export `packages/contracts/openapi.json` and regenerate typed fetch functions, query keys, and React Query hooks in `packages/apikit/src/generated/` (import them in the web app through `#/lib/api.ts`):
 
 ```bash
 pnpm run api:sync

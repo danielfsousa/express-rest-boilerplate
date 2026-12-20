@@ -12,7 +12,7 @@
     "preview": "vp preview"
   },
   "dependencies": {
-    "@starter/api-client": "workspace:*",
+    "@starter/apikit": "workspace:*",
     "@starter/contracts": "workspace:*",
     "@starter/i18n": "workspace:*",
     "@starter/ui": "workspace:*",

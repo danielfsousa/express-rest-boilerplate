@@ -1,5 +1,5 @@
 {
-  "name": "@starter/api-client",
+  "name": "@starter/apikit",
   "version": "2.0.0",
   "private": true,
   "description": "Orval-generated TypeScript models, TanStack Query v5 hooks, and MSW handlers for the typescript-blueprint API",

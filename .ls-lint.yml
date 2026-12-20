@@ -50,8 +50,8 @@ ignore:
   - apps/storybook/.storybook
   - apps/storybook/public/mockServiceWorker.js
   - apps/storybook/storybook-static
-  - packages/api-client/node_modules
-  - packages/api-client/dist
+  - packages/apikit/node_modules
+  - packages/apikit/dist
   - packages/cli/node_modules
   - packages/cli/dist
   - packages/contracts/node_modules
@@ -74,7 +74,7 @@ ignore:
   - packages/i18n/project.inlang
   - packages/i18n/src/paraglide
   - packages/contracts/src/generated
-  - packages/api-client/src/generated
+  - packages/apikit/src/generated
   - apps/web/src/routeTree.gen.ts
   - packages/db/drizzle/meta
   - docs

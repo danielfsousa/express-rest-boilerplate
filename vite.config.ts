@@ -88,7 +88,7 @@ export default defineConfig({
       'load-tests/**/*.k6.js',
       'packages/i18n/src/paraglide/**',
       'packages/contracts/src/generated/**',
-      'packages/api-client/src/generated/**',
+      'packages/apikit/src/generated/**',
       '**/env.d.ts',
     ],
     overrides: [
@@ -174,7 +174,7 @@ export default defineConfig({
       'load-tests/**/*.k6.js',
       'packages/i18n/src/paraglide/**',
       'packages/contracts/src/generated/**',
-      'packages/api-client/src/generated/**',
+      'packages/apikit/src/generated/**',
       '**/routeTree.gen.ts',
       'apps/storybook/public/mockServiceWorker.js',
       '**/storybook-static/**',
