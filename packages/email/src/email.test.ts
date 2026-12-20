@@ -1,6 +1,13 @@
 import { starterLightTokens } from '@starter/ui/tokens';
 import { describe, expect, test } from 'vite-plus/test';
-import { createBirdEmulator, EMAIL_TEMPLATES, syncBirdTemplates } from './index.ts';
+import {
+  createBirdEmulator,
+  createConsoleMailer,
+  createMailer,
+  createResendMailer,
+  EMAIL_TEMPLATES,
+  syncBirdTemplates,
+} from './index.ts';
 import {
   compileBirdEmailTemplates,
   getRegisteredTemplates,
@@ -119,5 +126,63 @@ describe('packages/email', () => {
     expect(messages[1]?.subject).toBe('Order confirmation from Acme Books');
     expect(messages[1]?.html).toContain('ord-42');
     expect(messages[1]?.html).toContain('DDIA × 2 (14.99 USD)');
+  });
+
+  test('supports console, resend, and factory mailer adapters', async () => {
+    const logs: Array<string> = [];
+    const consoleMailer = createConsoleMailer({
+      fromEmail: 'noreply@blueprint.local',
+      onLog: (entry) => logs.push(entry),
+    });
+
+    const sentRaw = await consoleMailer.send({
+      to: 'dev@example.com',
+      subject: 'Hello',
+      html: '<p>Hi</p>',
+      text: 'Hi',
+    });
+    expect(sentRaw.messageId).toMatch(/^console_/);
+
+    const sentTemplate = await consoleMailer.sendTemplate({
+      to: 'dev@example.com',
+      slug: EMAIL_TEMPLATES.WELCOME,
+      language: 'en',
+      parameters: { name: 'Dev' },
+    });
+    expect(sentTemplate.messageId).toMatch(/^console_/);
+    expect(logs).toHaveLength(2);
+
+    const resendRequests: Array<{ url: string; auth: string | null }> = [];
+    const resendMailer = createResendMailer({
+      apiKey: 're_test_key',
+      fromEmail: 'noreply@blueprint.local',
+      fetchImpl: async (input, init) => {
+        const url =
+          typeof input === 'string' ? input : 'url' in input ? input.url : input.toString();
+        const headers = new Headers(init?.headers);
+        resendRequests.push({ url, auth: headers.get('authorization') });
+        return new Response(JSON.stringify({ id: 're_msg_123' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      },
+    });
+
+    const resendResult = await resendMailer.sendTemplate({
+      to: 'dev@example.com',
+      slug: EMAIL_TEMPLATES.PASSWORD_RESET,
+      language: 'en',
+      parameters: { name: 'Dev', reset_url: 'https://example.com/reset' },
+    });
+    expect(resendResult.messageId).toBe('re_msg_123');
+    expect(resendRequests[0]).toEqual({
+      url: 'https://api.resend.com/emails',
+      auth: 'Bearer re_test_key',
+    });
+
+    const noopViaFactory = createMailer({ provider: 'noop', fromEmail: 'noreply@blueprint.local' });
+    expect(
+      (await noopViaFactory.send({ to: 'a@b.com', subject: 's', html: '', text: '' })).messageId,
+    ).toBe('noop');
   });
 });
