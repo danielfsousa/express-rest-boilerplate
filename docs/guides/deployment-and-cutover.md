@@ -16,15 +16,18 @@ docker build --target worker -t bookstore-worker:local .
 Start the API container against your database:
 
 ```bash
-docker run --rm -p 3001:3001 --env-file .env bookstore-api:local
+docker run --rm --detach --name bookstore-api-local --publish-all --env-file .env bookstore-api:local
+docker port bookstore-api-local 3001
 ```
 
-Verify the liveness and readiness probes:
+Docker assigns an available host port. Use the address printed by `docker port` to verify the liveness and readiness probes:
 
 ```bash
-curl -fsS http://127.0.0.1:3001/health/live
-curl -fsS http://127.0.0.1:3001/health/ready
+curl -fsS http://127.0.0.1:<assigned-host-port>/health/live
+curl -fsS http://127.0.0.1:<assigned-host-port>/health/ready
 ```
+
+Stop the container when finished with `docker rm -f bookstore-api-local`.
 
 ## Provision cloud infrastructure with HCP Terraform
 

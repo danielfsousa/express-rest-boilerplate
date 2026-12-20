@@ -1,8 +1,30 @@
 import type { Preview } from '@storybook/react-vite';
-import { StarterThemeProvider } from '../src/web/starter-theme-provider.tsx';
-import '../src/styles.css';
+import { setupWorker } from 'msw/browser';
+import { createPreviewAnnotations } from 'msw-storybook-addon/preview';
+import { createAppMockHandlers } from '../../web/src/test/msw-handlers.ts';
+import { StarterThemeProvider } from '../../../packages/ui/src/web/starter-theme-provider.tsx';
+import '../../../packages/ui/src/styles.css';
+
+const mockUser = {
+  id: 'storybook-admin',
+  name: 'Ada Lovelace',
+  email: 'ada@starter.test',
+  role: 'admin',
+  banned: false,
+  emailVerified: true,
+  createdAt: '2026-12-20T00:00:00.000Z',
+} as const;
+
+const appHandlers = createAppMockHandlers({ initialUser: mockUser }).handlers;
+
+const mswAnnotations = createPreviewAnnotations(async () => {
+  const worker = setupWorker(...appHandlers);
+  await worker.start({ onUnhandledRequest: 'bypass' });
+  return worker;
+});
 
 const preview: Preview = {
+  ...mswAnnotations,
   globalTypes: {
     themeMode: {
       name: 'Theme Mode',

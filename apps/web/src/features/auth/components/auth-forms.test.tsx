@@ -27,7 +27,7 @@ describe('Auth forms', () => {
   test('SignInForm submits credentials and navigates home on success', async () => {
     let submittedEmail = '';
     server.use(
-      http.post('http://127.0.0.1:3001/api/auth/sign-in/email', async ({ request }) => {
+      http.post('*/api/auth/sign-in/email', async ({ request }) => {
         const body = z
           .object({ email: z.string(), password: z.string() })
           .parse(await request.json());
@@ -55,7 +55,7 @@ describe('Auth forms', () => {
 
   test('SignInForm displays error banner when authentication fails', async () => {
     server.use(
-      http.post('http://127.0.0.1:3001/api/auth/sign-in/email', () =>
+      http.post('*/api/auth/sign-in/email', () =>
         HttpResponse.json({ message: 'Invalid email or password' }, { status: 401 }),
       ),
     );
@@ -72,7 +72,7 @@ describe('Auth forms', () => {
   test('SignUpForm creates account and navigates home, and surfaces errors', async () => {
     let createdName = '';
     server.use(
-      http.post('http://127.0.0.1:3001/api/auth/sign-up/email', async ({ request }) => {
+      http.post('*/api/auth/sign-up/email', async ({ request }) => {
         const body = z
           .object({ name: z.string(), email: z.string(), password: z.string() })
           .parse(await request.json());
@@ -99,7 +99,7 @@ describe('Auth forms', () => {
     });
 
     server.use(
-      http.post('http://127.0.0.1:3001/api/auth/sign-up/email', () =>
+      http.post('*/api/auth/sign-up/email', () =>
         HttpResponse.json({ message: 'Email already registered' }, { status: 400 }),
       ),
     );

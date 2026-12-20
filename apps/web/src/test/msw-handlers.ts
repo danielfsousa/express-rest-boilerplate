@@ -64,7 +64,7 @@ interface MockContext {
   findStore: (slug: string) => Store | undefined;
 }
 
-const DEFAULT_API_BASE = 'http://127.0.0.1:3001';
+const DEFAULT_API_BASE = '*';
 
 /**
  * Per-test stateful MSW handler factory (all state scoped inside a closure, zero shared globals).

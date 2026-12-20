@@ -7,7 +7,7 @@ describe('Fake / in-memory payment backend', () => {
     const gateway = createMemoryPaymentGateway();
     const session = await gateway.createOrderCheckoutSession({
       storeSlug: 'acme-books',
-      webOrigin: 'http://127.0.0.1:3000',
+      webOrigin: 'http://localhost',
       order: {
         id: 'ord-123',
         storeId: 'store-1',
@@ -26,11 +26,11 @@ describe('Fake / in-memory payment backend', () => {
     });
 
     expect(session.sessionId).toMatch(/^cs_mem_/);
-    expect(session.url).toBe('http://127.0.0.1:3000/s/acme-books/orders/ord-123?paid=1');
+    expect(session.url).toBe('http://localhost/s/acme-books/orders/ord-123?paid=1');
   });
 
   test('verifyAndProcessStripeWebhook rejects missing signature, bad signature, and malformed JSON in fake mode', async () => {
-    const handle = createDb('postgres://unused:unused@127.0.0.1:5432/unused');
+    const handle = createDb('postgres://unused:unused@localhost/unused');
     const fakeDb = handle.db;
 
     const missing = await verifyAndProcessStripeWebhook({

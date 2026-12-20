@@ -72,8 +72,8 @@ describe('Hono WebSockets and Postgres LISTEN/NOTIFY realtime integration (apps/
     const auth = createAuth({
       db: pg.drizzleHandle.db,
       secret: 'integration-test-secret-32-characters',
-      baseURL: 'http://127.0.0.1:3001',
-      trustedOrigins: ['http://127.0.0.1:3000'],
+      baseURL: 'http://localhost',
+      trustedOrigins: ['http://localhost'],
     });
 
     const app = createApp({
@@ -266,8 +266,8 @@ describe('Hono WebSockets and Postgres LISTEN/NOTIFY realtime integration (apps/
     const auth = createAuth({
       db: pg.drizzleHandle.db,
       secret: 'integration-test-secret-32-characters',
-      baseURL: 'http://127.0.0.1:3001',
-      trustedOrigins: ['http://127.0.0.1:3000'],
+      baseURL: 'http://localhost',
+      trustedOrigins: ['http://localhost'],
     });
 
     const app = createApp({

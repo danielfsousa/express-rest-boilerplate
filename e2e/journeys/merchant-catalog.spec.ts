@@ -52,7 +52,7 @@ test.describe('J1: Merchant Onboarding & Catalog CRUD', () => {
     };
 
     network.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores', () =>
+      http.post('*/api/v1/stores', () =>
         HttpResponse.json({ error: 'Store slug already exists' }, { status: 409 }),
       ),
     );

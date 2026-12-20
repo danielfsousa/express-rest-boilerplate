@@ -12,7 +12,7 @@ Performance and load tests powered by [Grafana k6](https://grafana.com/oss/k6/) 
 ## Environment Overrides
 
 ```bash
-BASE_URL=http://127.0.0.1:3001 STORE_SLUG=default pnpm run test:load:smoke
+BASE_URL="$(pnpm --silent run portless-cli get api)" STORE_SLUG=default pnpm run test:load:smoke
 BASE_URL=https://api.example.com STORE_SLUG=acme pnpm run test:load
 ```
 

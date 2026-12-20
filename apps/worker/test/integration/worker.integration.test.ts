@@ -105,8 +105,8 @@ describe('pg-boss worker, emails, and CSV exports integration (apps/worker)', ()
     const auth = createAuth({
       db: pg.drizzleHandle.db,
       secret: 'integration-test-secret-32-characters',
-      baseURL: 'http://127.0.0.1:3001',
-      trustedOrigins: ['http://127.0.0.1:3000'],
+      baseURL: 'http://localhost',
+      trustedOrigins: ['http://localhost'],
       mailer,
       i18nEnabled: true,
     });
@@ -267,8 +267,8 @@ describe('pg-boss worker, emails, and CSV exports integration (apps/worker)', ()
     const auth = createAuth({
       db: pg.drizzleHandle.db,
       secret: 'integration-test-secret-32-characters',
-      baseURL: 'http://127.0.0.1:3001',
-      trustedOrigins: ['http://127.0.0.1:3000'],
+      baseURL: 'http://localhost',
+      trustedOrigins: ['http://localhost'],
     });
 
     const app = createApp({

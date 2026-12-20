@@ -1,9 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 import type { PlaywrightTestConfig } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { readEnv } from '@starter/runtime';
 
 const env = readEnv();
-const baseURL = env['E2E_WEB_URL'] ?? 'http://127.0.0.1:3000';
+const baseURL = env['E2E_WEB_URL'] ?? getPortlessUrl('web');
 const isCI = Boolean(env['CI']);
 
 const config: PlaywrightTestConfig = {
@@ -37,7 +38,7 @@ if (isCI) {
 
 if (!env['E2E_WEB_URL']) {
   config.webServer = {
-    command: 'pnpm --filter @starter/web dev -- --host 127.0.0.1 --port 3000',
+    command: 'portless web vp run @starter/web#dev',
     url: baseURL,
     reuseExistingServer: !isCI,
     timeout: 60_000,
@@ -45,3 +46,7 @@ if (!env['E2E_WEB_URL']) {
 }
 
 export default defineConfig(config);
+
+function getPortlessUrl(name: string): string {
+  return execFileSync('portless', ['get', name], { encoding: 'utf8' }).trim();
+}

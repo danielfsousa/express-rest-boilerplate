@@ -29,7 +29,7 @@ describe('AdminDashboard component', () => {
     let impersonatedId = '';
 
     server.use(
-      http.get('http://127.0.0.1:3001/api/v1/admin/overview', () =>
+      http.get('*/api/v1/admin/overview', () =>
         HttpResponse.json({
           totalStores: 1,
           activeProStores: storePlan === 'pro' ? 1 : 0,
@@ -64,45 +64,39 @@ describe('AdminDashboard component', () => {
           ],
         }),
       ),
-      http.patch(
-        'http://127.0.0.1:3001/api/v1/admin/stores/acme-books/plan',
-        async ({ request }) => {
-          const body = adminUpdateStorePlanSchema.parse(await request.json());
-          storePlan = body.plan;
-          return HttpResponse.json({
-            id: 'store-1',
-            slug: 'acme-books',
-            name: 'Acme Books',
-            plan: storePlan,
-            subscriptionStatus: 'active',
-            memberCount: 2,
-            publishedBookCount: 12,
-            orderCount: 3,
-            revenueCents: 5400,
-            createdAt: '2026-11-22T00:00:00.000Z',
-          });
-        },
-      ),
-      http.patch(
-        'http://127.0.0.1:3001/api/v1/admin/users/user-merchant-1',
-        async ({ request }) => {
-          const body = adminUpdateUserSchema.parse(await request.json());
-          if (typeof body.banned === 'boolean') {
-            userBanned = body.banned;
-          }
-          return HttpResponse.json({
-            id: 'user-merchant-1',
-            name: 'Alice Merchant',
-            email: 'alice@acme.test',
-            role: 'user',
-            banned: userBanned,
-            banReason: userBanned ? 'Suspended by platform administrator' : null,
-            storeCount: 1,
-            createdAt: '2026-11-22T00:00:00.000Z',
-          });
-        },
-      ),
-      http.post('http://127.0.0.1:3001/api/auth/admin/impersonate-user', () =>
+      http.patch('*/api/v1/admin/stores/acme-books/plan', async ({ request }) => {
+        const body = adminUpdateStorePlanSchema.parse(await request.json());
+        storePlan = body.plan;
+        return HttpResponse.json({
+          id: 'store-1',
+          slug: 'acme-books',
+          name: 'Acme Books',
+          plan: storePlan,
+          subscriptionStatus: 'active',
+          memberCount: 2,
+          publishedBookCount: 12,
+          orderCount: 3,
+          revenueCents: 5400,
+          createdAt: '2026-11-22T00:00:00.000Z',
+        });
+      }),
+      http.patch('*/api/v1/admin/users/user-merchant-1', async ({ request }) => {
+        const body = adminUpdateUserSchema.parse(await request.json());
+        if (typeof body.banned === 'boolean') {
+          userBanned = body.banned;
+        }
+        return HttpResponse.json({
+          id: 'user-merchant-1',
+          name: 'Alice Merchant',
+          email: 'alice@acme.test',
+          role: 'user',
+          banned: userBanned,
+          banReason: userBanned ? 'Suspended by platform administrator' : null,
+          storeCount: 1,
+          createdAt: '2026-11-22T00:00:00.000Z',
+        });
+      }),
+      http.post('*/api/auth/admin/impersonate-user', () =>
         HttpResponse.json({
           session: {
             id: 'sess-imp-1',
@@ -116,7 +110,7 @@ describe('AdminDashboard component', () => {
           },
         }),
       ),
-      http.get('http://127.0.0.1:3001/api/auth/get-session', () =>
+      http.get('*/api/auth/get-session', () =>
         HttpResponse.json({
           session: {
             id: 'sess-imp-1',

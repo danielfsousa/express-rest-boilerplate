@@ -42,7 +42,9 @@ catalog:
   hono: ^5.0.3
   lucide-react: ^1.77.0
   msw: ^2.10.2
+  msw-storybook-addon: ^3.0.4
   orval: ^8.54.0
+  portless: 0.19.0
   postgres: ^4.1.1
   react: ^19.3.1
   react-dom: ^19.3.1

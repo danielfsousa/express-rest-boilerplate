@@ -24,7 +24,7 @@ afterAll(() => {
 describe('CheckoutForm component', () => {
   test('submits order and navigates to order tracker via real memory router', async () => {
     server.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores/acme/orders', () =>
+      http.post('*/api/v1/stores/acme/orders', () =>
         HttpResponse.json(
           {
             id: '00000000-0000-7000-8000-000000000099',
@@ -75,7 +75,7 @@ describe('CheckoutForm component', () => {
 
   test('displays error banner when store rejects order due to insufficient stock', async () => {
     server.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores/acme/orders', () =>
+      http.post('*/api/v1/stores/acme/orders', () =>
         HttpResponse.json({ error: 'Insufficient stock for "DDIA"' }, { status: 409 }),
       ),
     );

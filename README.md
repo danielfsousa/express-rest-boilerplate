@@ -18,6 +18,7 @@ A production-ready, full-stack TypeScript monorepo starter built with **Hono 5**
 apps/
   api/        Hono 5 REST + OpenAPI 3.1 + Scalar /docs + WebSockets + Better Auth
   web/        TanStack Start + React 19 + Orval TanStack Query SDK + Starter Stone UI
+  storybook/  Shared Storybook for UI kit, email primitives, and web app components
   worker/     pg-boss background job worker (emails, CSV exports)
 packages/
   cli/        create-typescript-blueprint project scaffolding CLI
@@ -27,7 +28,7 @@ packages/
   i18n/       Paraglide i18n messages (en, pt-BR)
   jobs/       pg-boss and inline job queue adapters
   runtime/    Runtime isolation adapters (Node.js, Bun, Cloudflare R2/KV/Turnstile, S3, Pino, OTel)
-  ui/         Starter Stone UI kit (Tailwind CSS v4 + Base UI + Storybook 10 + Email primitives)
+  ui/         Starter Stone UI kit (Tailwind CSS v4 + Base UI + web and email primitives)
 infra/
   terraform/  Cloudflare + Neon + Render infrastructure-as-code
 docs/
@@ -58,15 +59,15 @@ pnpm run dev:all
 
 Or run services individually:
 
-| Service         | Command                  | Local URL                                |
-| --------------- | ------------------------ | ---------------------------------------- |
-| Web App         | `pnpm run dev:web`       | `http://127.0.0.1:3000`                  |
-| API Server      | `pnpm run dev:api`       | `http://127.0.0.1:3001`                  |
-| API Docs        | (served by API)          | `http://127.0.0.1:3001/docs`             |
-| OpenAPI 3.1     | (served by API)          | `http://127.0.0.1:3001/openapi.json`     |
-| Worker          | `pnpm run dev:worker`    | Background `pg-boss` consumer            |
-| Storybook       | `pnpm run storybook`     | `https://storybook.<worktree>.localhost` |
-| Local Emulators | `pnpm run dev:emulators` | Stripe (`4009`) + Bird email (`4010`)    |
+| Service         | Command                  | Local URL                                                    |
+| --------------- | ------------------------ | ------------------------------------------------------------ |
+| Web App         | `pnpm run dev:web`       | `pnpm --silent run portless-cli get web`                     |
+| API Server      | `pnpm run dev:api`       | `pnpm --silent run portless-cli get api`                     |
+| API Docs        | (served by API)          | Add `/docs` to the API URL                                   |
+| OpenAPI 3.1     | (served by API)          | Add `/openapi.json` to the API URL                           |
+| Worker          | `pnpm run dev:worker`    | Background `pg-boss` consumer                                |
+| Storybook       | `pnpm run storybook`     | `pnpm --silent run portless-cli get storybook`               |
+| Local Emulators | `pnpm run dev:emulators` | URLs are printed when their OS-assigned listener ports start |
 
 ## Key Commands
 
@@ -82,7 +83,7 @@ Or run services individually:
 | `pnpm run test`            | Run unit, component, and Testcontainers integration tests             |
 | `pnpm run test:cov`        | Run full test suite with V8 coverage thresholds                       |
 | `pnpm run build`           | Build all workspace packages and `apps/web`                           |
-| `pnpm run storybook:build` | Build static Storybook documentation for `@starter/ui`                |
+| `pnpm run storybook:build` | Build static Storybook for UI kit, email, and web app components      |
 
 ## Configuration & Environment Schemas
 
@@ -102,6 +103,7 @@ pnpm exec varlock load --agent
 ## Documentation
 
 - [DESIGN.md](./DESIGN.md) — Starter Stone design system, tokens, and component guidelines
+- [apps/storybook](./apps/storybook) — Shared component catalog for `@starter/ui` and `apps/web` components, with an upstream Base UI documentation link
 - [AGENTS.md](./AGENTS.md) & [CLAUDE.md](./CLAUDE.md) — Architecture guardrails and AI coding agent instructions
 - [docs/guides/adding-a-feature.md](./docs/guides/adding-a-feature.md) — End-to-end vertical slice walkthrough
 - [docs/guides/style-guide.md](./docs/guides/style-guide.md) — TypeScript, Oxlint, React, and low-mock testing conventions

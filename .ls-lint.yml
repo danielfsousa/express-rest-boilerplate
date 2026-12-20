@@ -45,6 +45,11 @@ ignore:
   - apps/web/.output
   - apps/worker/node_modules
   - apps/worker/dist
+  - apps/storybook/node_modules
+  - apps/storybook/dist
+  - apps/storybook/.storybook
+  - apps/storybook/public/mockServiceWorker.js
+  - apps/storybook/storybook-static
   - packages/api-client/node_modules
   - packages/api-client/dist
   - packages/cli/node_modules

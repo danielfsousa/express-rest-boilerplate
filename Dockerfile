@@ -60,3 +60,41 @@ COPY --chown=node:node apps/worker/.env.schema /app/apps/worker/
 COPY --from=deploy-worker --chown=node:node /prod/worker /app/apps/worker
 USER node
 CMD ["node", "src/index.ts"]
+
+# ---------------------------------------------------------------------------
+# Bun AOT targets: experimental single-binary builds (see docs/guides/bun-aot.md).
+# `--no-compile-function-source` is required because Zod compiles validators with
+# `new Function()`; the runtime image needs no Node.js, Bun, or node_modules.
+# ---------------------------------------------------------------------------
+FROM oven/bun:${BUN_VERSION} AS aot-api
+WORKDIR /app/apps/api
+COPY --from=deploy-api /prod/api /app/apps/api
+RUN bun build --compile --aot --no-compile-function-source src/index.ts --outfile /out/api
+
+FROM oven/bun:${BUN_VERSION} AS aot-worker
+WORKDIR /app/apps/worker
+COPY --from=deploy-worker /prod/worker /app/apps/worker
+RUN bun build --compile --aot --no-compile-function-source src/index.ts --outfile /out/worker
+
+FROM gcr.io/distroless/cc-debian12:nonroot AS api-bun-aot
+WORKDIR /app/apps/api
+ENV APP_ENV=prod
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=3001
+COPY --chown=nonroot:nonroot .env.schema .env.prod /app/
+COPY --chown=nonroot:nonroot apps/api/.env.schema apps/api/.env.prod /app/apps/api/
+COPY --from=aot-api --chown=nonroot:nonroot /out/api /app/apps/api/api
+USER nonroot
+EXPOSE 3001
+ENTRYPOINT ["/app/apps/api/api"]
+
+FROM gcr.io/distroless/cc-debian12:nonroot AS worker-bun-aot
+WORKDIR /app/apps/worker
+ENV APP_ENV=prod
+ENV NODE_ENV=production
+COPY --chown=nonroot:nonroot .env.schema .env.prod /app/
+COPY --chown=nonroot:nonroot apps/worker/.env.schema /app/apps/worker/
+COPY --from=aot-worker --chown=nonroot:nonroot /out/worker /app/apps/worker/worker
+USER nonroot
+ENTRYPOINT ["/app/apps/worker/worker"]

@@ -118,8 +118,8 @@ export function createContainer(options: CreateContainerOptions): AppContainer {
       apiDocs: options.apiDocsEnabled ?? true,
     },
     config: {
-      webOrigin: options.webOrigin ?? 'http://127.0.0.1:3000',
-      trustedOrigins: options.trustedOrigins ?? ['http://127.0.0.1:3000'],
+      webOrigin: options.webOrigin ?? 'http://localhost',
+      trustedOrigins: options.trustedOrigins ?? ['http://localhost'],
       stripeWebhookSecret: options.stripeWebhookSecret ?? 'whsec_local_fake_secret',
       stripeProPriceId: options.stripeProPriceId ?? 'price_pro_monthly',
       turnstileSecretKey: options.turnstileSecretKey,

@@ -17,7 +17,7 @@ export const OPENAPI_DOCUMENT_CONFIG = {
     ].join('\n'),
   },
   servers: [
-    { url: 'http://127.0.0.1:3001', description: 'Local API server' },
+    { url: '/', description: 'Current API server' },
     { url: 'https://api.typescript-blueprint.localhost', description: 'Portless local HTTPS' },
   ],
   tags: [

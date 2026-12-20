@@ -141,6 +141,9 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Start unprivileged Portless proxy
+        run: pnpm run portless:ci
+
       - name: Build i18n and web routes
         run: pnpm --filter @starter/i18n build
 
@@ -164,29 +167,29 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Start unprivileged Portless proxy
+        run: pnpm run portless:ci
+
       - name: Start Postgres and Floci
-        run: POSTGRES_HOST_PORT=5432 docker compose up -d postgres floci floci-init
+        run: pnpm run infra:up
 
       - name: Run database migrations
-        env:
-          DATABASE_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/bookstore
-        run: pnpm --filter @starter/db db:migrate
+        run: pnpm run with:local-services -- pnpm --filter @starter/db db:migrate
 
       - name: Run live @smoke E2E test
         env:
-          DATABASE_URL: postgres://app_user:app_password@127.0.0.1:5432/bookstore
-          DATABASE_DIRECT_URL: postgres://app_user:app_password@127.0.0.1:5432/bookstore
           WORKER_INLINE: 'true'
           FEATURE_BILLING_ENABLED: 'false'
-          E2E_WEB_URL: http://127.0.0.1:3000
-          E2E_API_URL: http://127.0.0.1:3001
         run: |
-          pnpm --filter @starter/api start &
-          pnpm --filter @starter/web dev -- --host 127.0.0.1 --port 3000 &
+          pnpm run dev &
           for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:3001/health/live && curl -sf http://127.0.0.1:3000; then break; fi
+            api_url="$(pnpm --silent run portless-cli get api)"
+            web_url="$(pnpm --silent run portless-cli get web)"
+            if curl -k -sf "${api_url}/health/live" && curl -k -sf "${web_url}"; then break; fi
             sleep 1
           done
+          export E2E_WEB_URL="$(pnpm --silent run portless-cli get web)"
+          export E2E_API_URL="$(pnpm --silent run portless-cli get api)"
           pnpm run test:e2e:smoke
 
   terraform:

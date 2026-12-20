@@ -62,7 +62,7 @@ export function getActiveTraceContext(): TraceLogContext {
 export function initTelemetry({
   serviceName,
   enabled,
-  endpoint = 'http://127.0.0.1:4318',
+  endpoint,
   headers,
   metricExportIntervalMs = 30_000,
 }: InitTelemetryOptions): TelemetryHandle {
@@ -72,6 +72,10 @@ export function initTelemetry({
         // Telemetry disabled.
       },
     };
+  }
+
+  if (!endpoint) {
+    throw new Error('Set OTEL_EXPORTER_OTLP_ENDPOINT when OTEL_ENABLED is true.');
   }
 
   const baseUrl = endpoint.replace(/\/+$/, '');

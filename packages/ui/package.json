@@ -26,10 +26,6 @@
     },
     "./styles.css": "./src/styles.css"
   },
-  "scripts": {
-    "storybook": "node scripts/storybook-dev.mjs",
-    "storybook:build": "storybook build"
-  },
   "dependencies": {
     "@base-ui/react": "catalog:",
     "@react-email/components": "catalog:",

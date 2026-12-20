@@ -48,7 +48,7 @@ describe('Books components', () => {
   test('BookForm parses dollars and stock, submits book, resets, and displays errors', async () => {
     let submitted: CreateBookInput | null = null;
     server.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores/acme/books', async ({ request }) => {
+      http.post('*/api/v1/stores/acme/books', async ({ request }) => {
         submitted = createBookSchema.parse(await request.json());
         return HttpResponse.json(
           makeBook({
@@ -87,7 +87,7 @@ describe('Books components', () => {
     });
 
     server.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores/acme/books', () =>
+      http.post('*/api/v1/stores/acme/books', () =>
         HttpResponse.json({ error: 'Free plan limit reached' }, { status: 402 }),
       ),
     );
@@ -105,19 +105,19 @@ describe('Books components', () => {
     let uploadedCover = false;
 
     server.use(
-      http.get('http://127.0.0.1:3001/api/v1/stores/acme/books', () =>
+      http.get('*/api/v1/stores/acme/books', () =>
         HttpResponse.json({ books, total: books.length, limit: 100, offset: 0 }),
       ),
-      http.patch('http://127.0.0.1:3001/api/v1/stores/acme/books/:bookId', async ({ request }) => {
+      http.patch('*/api/v1/stores/acme/books/:bookId', async ({ request }) => {
         const body = updateBookSchema.parse(await request.json());
         books = books.map((b) => ({ ...b, published: body.published ?? b.published }));
         return HttpResponse.json(books[0]);
       }),
-      http.post('http://127.0.0.1:3001/api/v1/stores/acme/books/:bookId/cover', () => {
+      http.post('*/api/v1/stores/acme/books/:bookId/cover', () => {
         uploadedCover = true;
         return HttpResponse.json({ coverKey: 'covers/1.png', coverUrl: '/covers/1.png' });
       }),
-      http.delete('http://127.0.0.1:3001/api/v1/stores/acme/books/:bookId', () => {
+      http.delete('*/api/v1/stores/acme/books/:bookId', () => {
         books = [];
         return HttpResponse.json({ deleted: true });
       }),

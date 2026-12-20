@@ -44,7 +44,7 @@ test.describe('J3: Merchant Orders, Fulfillment & CSV Exports', () => {
     };
 
     network.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores/default/exports/books', () =>
+      http.post('*/api/v1/stores/default/exports/books', () =>
         HttpResponse.json({ error: 'Export queue unavailable' }, { status: 500 }),
       ),
     );

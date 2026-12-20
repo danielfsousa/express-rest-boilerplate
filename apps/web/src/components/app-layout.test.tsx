@@ -28,9 +28,7 @@ afterAll(() => {
 
 describe('AppLayout component', () => {
   test('renders unauthenticated header without admin button or impersonation banner', async () => {
-    server.use(
-      http.get('http://127.0.0.1:3001/api/auth/get-session', () => HttpResponse.json(null)),
-    );
+    server.use(http.get('*/api/auth/get-session', () => HttpResponse.json(null)));
     authClient.$store.notify('$sessionSignal');
 
     await renderWithAppProviders(
@@ -49,7 +47,7 @@ describe('AppLayout component', () => {
 
   test('renders SaaS Admin link for admin users', async () => {
     server.use(
-      http.get('http://127.0.0.1:3001/api/auth/get-session', () =>
+      http.get('*/api/auth/get-session', () =>
         HttpResponse.json({
           session: { id: 'sess-1', userId: 'admin-1' },
           user: { id: 'admin-1', email: 'admin@example.com', name: 'Admin', role: 'admin' },
@@ -69,7 +67,7 @@ describe('AppLayout component', () => {
 
   test('renders impersonation banner when session has impersonatedBy', async () => {
     server.use(
-      http.get('http://127.0.0.1:3001/api/auth/get-session', () =>
+      http.get('*/api/auth/get-session', () =>
         HttpResponse.json({
           session: { id: 'sess-imp', userId: 'user-1', impersonatedBy: 'admin-1' },
           user: { id: 'user-1', email: 'merchant@acme.test', name: 'Merchant', role: 'user' },

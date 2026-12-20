@@ -23,7 +23,7 @@ test.describe('J2: Customer Storefront & Checkout', () => {
 
   test('preserves checkout input on 409 out-of-stock conflict', async ({ page, network }) => {
     network.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores/default/orders', () =>
+      http.post('*/api/v1/stores/default/orders', () =>
         HttpResponse.json(
           { error: 'Insufficient stock for Designing Reliable Systems' },
           { status: 409 },

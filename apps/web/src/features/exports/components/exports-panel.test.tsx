@@ -27,10 +27,8 @@ describe('ExportsPanel component', () => {
     let items: Array<StoreExport> = [];
 
     server.use(
-      http.get('http://127.0.0.1:3001/api/v1/stores/acme/exports', () =>
-        HttpResponse.json({ items }),
-      ),
-      http.post('http://127.0.0.1:3001/api/v1/stores/acme/exports/books', () => {
+      http.get('*/api/v1/stores/acme/exports', () => HttpResponse.json({ items })),
+      http.post('*/api/v1/stores/acme/exports/books', () => {
         const created: StoreExport = {
           id: '0195a8f0-0000-7000-8000-000000000001',
           storeId: 'store-1',
@@ -57,7 +55,7 @@ describe('ExportsPanel component', () => {
     expect(screen.getByRole('link', { name: 'Download CSV' })).toBeTruthy();
 
     server.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores/acme/exports/books', () =>
+      http.post('*/api/v1/stores/acme/exports/books', () =>
         HttpResponse.json({ error: 'Queue unavailable' }, { status: 500 }),
       ),
     );

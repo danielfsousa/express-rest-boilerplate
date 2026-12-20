@@ -42,7 +42,7 @@ const sampleBooks = [
 ];
 
 const server = setupServer(
-  http.get('http://127.0.0.1:3001/api/v1/stores/acme/books', ({ request }) => {
+  http.get('*/api/v1/stores/acme/books', ({ request }) => {
     const url = new URL(request.url);
     const q = (url.searchParams.get('q') ?? '').toLowerCase();
     const filtered = q

@@ -16,7 +16,7 @@
 1. **Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`)** is the styling engine for `@starter/ui` and `apps/web`, with all **Starter Stone** semantic design tokens defined once in `packages/ui/src/styles.css` via `@theme` and `:root` / `[data-theme='dark']` CSS custom properties.
 2. **`@base-ui/react`** provides accessible, unstyled interactive primitives (`Switch`, `Input`, `Accordion`, `Fieldset`, `Meter`, `ToggleGroup`, `InputOTP`) wrapped with Starter Stone Tailwind styling in `packages/ui/src/web/`.
 3. **`packages/ui/src/tokens.ts`** exports pure, zero-dependency TypeScript token objects (`starterLightTokens`, `starterDarkTokens`, `resolveStarterTokens`) mirroring the CSS custom properties 1:1 for transactional email templates (`@starter/ui/email` and `@starter/email`).
-4. **Storybook 10** (`@storybook/react-vite` + `@storybook/addon-docs` + `@storybook/addon-a11y` + `@storybook/addon-mcp`) remains the living component catalog for `@starter/ui`.
+4. **Storybook 10** (`@storybook/react-vite` + `@storybook/addon-docs` + `@storybook/addon-a11y` + `@storybook/addon-mcp`) lives in `apps/storybook` and catalogs `@starter/ui` components, email primitives, and `apps/web` components.
 
 ## Consequences
 

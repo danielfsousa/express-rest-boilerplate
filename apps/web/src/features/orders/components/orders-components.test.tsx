@@ -55,17 +55,12 @@ describe('Orders components', () => {
     let orders: Array<Order> = [makeOrder({ status: 'paid' })];
 
     server.use(
-      http.get('http://127.0.0.1:3001/api/v1/stores/acme/orders', () =>
-        HttpResponse.json({ orders }),
-      ),
-      http.patch(
-        'http://127.0.0.1:3001/api/v1/stores/acme/orders/:orderId/status',
-        async ({ request }) => {
-          const body = updateOrderStatusSchema.parse(await request.json());
-          orders = orders.map((o) => ({ ...o, status: body.status }));
-          return HttpResponse.json(orders[0]);
-        },
-      ),
+      http.get('*/api/v1/stores/acme/orders', () => HttpResponse.json({ orders })),
+      http.patch('*/api/v1/stores/acme/orders/:orderId/status', async ({ request }) => {
+        const body = updateOrderStatusSchema.parse(await request.json());
+        orders = orders.map((o) => ({ ...o, status: body.status }));
+        return HttpResponse.json(orders[0]);
+      }),
     );
 
     await renderWithAppProviders(<MerchantOrdersTable storeSlug="acme" />);

@@ -27,9 +27,21 @@ function toVitePlugins(value: unknown): Array<PluginOption> {
 const varlockPlugins = toVitePlugins(varlockVitePlugin());
 
 export default defineConfig({
+  envPrefix: ['VITE_', 'PORTLESS_URL_'],
   resolve: {
     alias: {
       '#': srcDir,
+    },
+  },
+  server: {
+    port: Number(process.env['PORT'] ?? 0),
+    host: process.env['HOST'] ?? '127.0.0.1',
+    proxy: {
+      '/api': {
+        target: process.env['PORTLESS_URL_API'] ?? 'http://localhost',
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
   plugins: [...varlockPlugins, tailwindcss(), tanstackStart(), viteReact()],

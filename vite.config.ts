@@ -82,6 +82,7 @@ export default defineConfig({
       '**/.output/**',
       '**/storybook-static/**',
       '**/routeTree.gen.ts',
+      'apps/storybook/public/mockServiceWorker.js',
       '.agents/**',
       '.claude/**',
       'load-tests/**/*.k6.js',
@@ -93,7 +94,11 @@ export default defineConfig({
     overrides: [
       ...baseOverrides,
       {
-        files: ['apps/web/**/*.{ts,tsx}', 'packages/ui/**/*.{ts,tsx}'],
+        files: [
+          'apps/web/**/*.{ts,tsx}',
+          'apps/storybook/**/*.{ts,tsx}',
+          'packages/ui/**/*.{ts,tsx}',
+        ],
         plugins: ['react', 'jsx-a11y'],
         env: {
           browser: true,
@@ -171,6 +176,7 @@ export default defineConfig({
       'packages/contracts/src/generated/**',
       'packages/api-client/src/generated/**',
       '**/routeTree.gen.ts',
+      'apps/storybook/public/mockServiceWorker.js',
       '**/storybook-static/**',
     ],
   },

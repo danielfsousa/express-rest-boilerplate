@@ -39,7 +39,7 @@ afterAll(() => {
 describe('Stores components', () => {
   test('CreateStoreForm creates store, navigates to dashboard, and shows errors', async () => {
     server.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores', async ({ request }) => {
+      http.post('*/api/v1/stores', async ({ request }) => {
         const body = createStoreSchema.parse(await request.json());
         return HttpResponse.json(makeStore({ name: body.name, slug: body.slug }), { status: 201 });
       }),
@@ -56,7 +56,7 @@ describe('Stores components', () => {
     });
 
     server.use(
-      http.post('http://127.0.0.1:3001/api/v1/stores', () =>
+      http.post('*/api/v1/stores', () =>
         HttpResponse.json({ error: 'Slug already taken' }, { status: 409 }),
       ),
     );
@@ -68,7 +68,7 @@ describe('Stores components', () => {
   test('StoreSettingsForm updates store settings and falls back on non-numeric threshold', async () => {
     let lastUpdate: UpdateStoreInput | null = null;
     server.use(
-      http.patch('http://127.0.0.1:3001/api/v1/stores/acme', async ({ request }) => {
+      http.patch('*/api/v1/stores/acme', async ({ request }) => {
         lastUpdate = updateStoreSchema.parse(await request.json());
         return HttpResponse.json(
           makeStore({
@@ -99,7 +99,7 @@ describe('Stores components', () => {
     });
 
     server.use(
-      http.patch('http://127.0.0.1:3001/api/v1/stores/acme', () =>
+      http.patch('*/api/v1/stores/acme', () =>
         HttpResponse.json({ error: 'Forbidden' }, { status: 403 }),
       ),
     );

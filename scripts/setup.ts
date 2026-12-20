@@ -31,21 +31,21 @@ function main(): void {
   if (checkDockerAvailable()) {
     const started = runCommand({
       label: 'Starting local PostgreSQL and S3 containers',
-      command: 'docker',
-      args: ['compose', 'up', '-d', 'postgres', 'floci', 'floci-init'],
+      command: 'pnpm',
+      args: ['run', 'infra:up'],
       optional: true,
     });
     if (started && existsSync('packages/db/package.json')) {
       runCommand({
         label: 'Running database migrations',
         command: 'pnpm',
-        args: ['--filter', '@starter/db', 'db:migrate'],
+        args: ['run', 'with:local-services', '--', 'pnpm', '--filter', '@starter/db', 'db:migrate'],
         optional: true,
       });
       runCommand({
         label: 'Seeding development data',
         command: 'pnpm',
-        args: ['--filter', '@starter/db', 'db:seed'],
+        args: ['run', 'with:local-services', '--', 'pnpm', '--filter', '@starter/db', 'db:seed'],
         optional: true,
       });
     }

@@ -21,7 +21,7 @@ services:
   floci:
     image: floci/floci:latest
     ports:
-      - '127.0.0.1:${FLOCI_HOST_PORT:-4566}:4566'
+      - '127.0.0.1:${FLOCI_HOST_PORT:-0}:4566'
     labels:
       portless.name: s3
       portless.ports: '4566'

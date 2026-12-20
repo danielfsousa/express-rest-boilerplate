@@ -7,7 +7,7 @@ import { ENV } from 'varlock/env';
 
 const logger = createLogger({ level: ENV.LOG_LEVEL });
 const birdPort = ENV.BIRD_EMULATOR_PORT;
-const stripePort = ENV.STRIPE_API_PORT ?? 4009;
+const stripePort = ENV.STRIPE_API_PORT ?? 0;
 
 const [birdServer, stripeEmulator] = await Promise.all([
   createServer({

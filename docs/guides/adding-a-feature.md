@@ -34,7 +34,7 @@ Run the single sync command to export `packages/contracts/openapi.json` and rege
 pnpm run api:sync
 ```
 
-Inspect your new endpoints immediately in Scalar at `http://127.0.0.1:3001/docs` (or `https://api.<worktree>.localhost/docs`).
+Inspect your new endpoints immediately in Scalar at the `/docs` path on the API URL from `pnpm --silent run portless-cli get api`.
 
 ## 5. Build the Web Feature (`apps/web`)
 

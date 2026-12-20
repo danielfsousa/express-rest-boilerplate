@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process';
 
-const port = process.env.PORT ?? '6006';
+const port = process.env.PORT ?? '0';
+const host = process.env.HOST ?? '127.0.0.1';
 const extraArgs = process.argv.slice(2);
 
-const child = spawn('storybook', ['dev', '--no-open', '-p', port, ...extraArgs], {
+const child = spawn('storybook', ['dev', '--no-open', '--host', host, '-p', port, ...extraArgs], {
   stdio: 'inherit',
 });
 

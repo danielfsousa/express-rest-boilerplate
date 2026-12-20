@@ -1,0 +1,44 @@
+{
+  "name": "@starter/storybook",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "node scripts/storybook-dev.mjs",
+    "storybook:build": "storybook build --output-dir dist",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@starter/api-client": "workspace:*",
+    "@starter/contracts": "workspace:*",
+    "@starter/i18n": "workspace:*",
+    "@starter/ui": "workspace:*",
+    "@starter/web": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "catalog:",
+    "@storybook/addon-docs": "catalog:",
+    "@storybook/addon-mcp": "catalog:",
+    "@storybook/react-vite": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@varlock/vite-integration": "catalog:",
+    "msw": "catalog:",
+    "msw-storybook-addon": "catalog:",
+    "storybook": "catalog:",
+    "tailwindcss": "catalog:",
+    "vite": "catalog:"
+  },
+  "msw": {
+    "workerDirectory": "public"
+  },
+  "varlock": {
+    "loadPath": "../web/"
+  }
+}

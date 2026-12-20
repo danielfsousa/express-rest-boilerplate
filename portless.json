@@ -1,5 +1,4 @@
 {
-  "$schema": "./schemas/portless.schema.json",
   "turbo": false,
   "apps": {
     "apps/api": {
@@ -13,6 +12,10 @@
     "apps/worker": {
       "name": "worker",
       "script": "dev"
+    },
+    "apps/storybook": {
+      "name": "storybook",
+      "script": "storybook"
     }
   }
 }

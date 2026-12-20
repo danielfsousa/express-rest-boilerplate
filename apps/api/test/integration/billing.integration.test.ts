@@ -64,7 +64,7 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
       stripeClient,
       stripeWebhookSecret: webhookSecret,
       stripeProPriceId: 'price_pro_monthly',
-      webOrigin: 'http://127.0.0.1:3000',
+      webOrigin: 'http://localhost',
     });
 
     const signUp = await app.fetch(

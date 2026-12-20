@@ -24,18 +24,18 @@ interface E2EFixtures {
 async function attachMswToContext(
   context: BrowserContext,
   initialHandlers: Array<RequestHandler>,
-  apiOrigin: string,
 ): Promise<PlaywrightNetworkFixture> {
   let activeHandlers = [...initialHandlers];
 
-  await context.route(`${apiOrigin}/**`, async (route) => {
+  await context.route('**/api/**', async (route) => {
     const pwReq = route.request();
     const method = pwReq.method();
     if (method === 'OPTIONS') {
+      const requestOrigin = pwReq.headers().origin ?? '*';
       await route.fulfill({
         status: 204,
         headers: {
-          'access-control-allow-origin': 'http://127.0.0.1:3000',
+          'access-control-allow-origin': requestOrigin,
           'access-control-allow-credentials': 'true',
           'access-control-allow-methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
           'access-control-allow-headers':
@@ -66,7 +66,7 @@ async function attachMswToContext(
       headers[key] = value;
     });
     if (!headers['access-control-allow-origin']) {
-      headers['access-control-allow-origin'] = 'http://127.0.0.1:3000';
+      headers['access-control-allow-origin'] = pwReq.headers().origin ?? '*';
       headers['access-control-allow-credentials'] = 'true';
     }
 
@@ -101,10 +101,9 @@ export const test = testBase.extend<E2EFixtures>({
 
   network: [
     async ({ context, mockKit, mockOptions }, use) => {
-      const apiOrigin = (mockOptions.apiBaseUrl ?? 'http://127.0.0.1:3001').replace(/\/+$/, '');
-      const fixture = await attachMswToContext(context, mockKit.handlers, apiOrigin);
+      const fixture = await attachMswToContext(context, mockKit.handlers);
       await use(fixture);
-      await context.unroute(`${apiOrigin}/**`);
+      await context.unroute('**/api/**');
     },
     { auto: true },
   ],

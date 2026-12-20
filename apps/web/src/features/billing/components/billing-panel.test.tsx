@@ -26,7 +26,7 @@ describe('BillingPanel component', () => {
     let plan: 'free' | 'pro' = 'free';
 
     server.use(
-      http.get('http://127.0.0.1:3001/api/v1/stores/acme/billing', () =>
+      http.get('*/api/v1/stores/acme/billing', () =>
         HttpResponse.json({
           plan,
           status: plan === 'pro' ? 'active' : 'free',
@@ -36,7 +36,7 @@ describe('BillingPanel component', () => {
           stripeSubscriptionId: plan === 'pro' ? 'sub_test_1' : null,
         }),
       ),
-      http.post('http://127.0.0.1:3001/api/v1/stores/acme/billing/upgrade', () => {
+      http.post('*/api/v1/stores/acme/billing/upgrade', () => {
         plan = 'pro';
         return HttpResponse.json({
           plan: 'pro',

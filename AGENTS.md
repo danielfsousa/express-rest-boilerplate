@@ -42,6 +42,7 @@ Workspace instructions for AI agents and contributors working in `typescript-blu
   - `pnpm run test:cov` (full Vitest suite with V8 coverage thresholds)
 - **Git hooks:** Managed by Lefthook in `lefthook.yml` (`pnpm exec lefthook run pre-commit`).
 - **Web build (regenerates `apps/web/src/routeTree.gen.ts`):** Run `pnpm --filter @starter/web build` BEFORE `vp check` whenever adding or renaming files under `apps/web/src/routes/`.
+- **Storybook:** The shared app lives in `apps/storybook` and collects component stories from `packages/ui` and `apps/web`; use `pnpm run storybook` / `pnpm run storybook:build` from the workspace root.
 
 ## Critical Guardrails Observed in This Repository
 

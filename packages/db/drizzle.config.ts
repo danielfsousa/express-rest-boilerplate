@@ -5,7 +5,6 @@ export default defineConfig({
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url:
-      process.env['DATABASE_ADMIN_URL'] ?? 'postgres://postgres:postgres@127.0.0.1:5432/bookstore',
+    url: process.env['DATABASE_ADMIN_URL'] ?? 'postgres://postgres:postgres@localhost/bookstore',
   },
 });

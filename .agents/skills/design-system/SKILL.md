@@ -34,5 +34,7 @@ This repository implements the **Starter Stone** design system documented in [`D
 
 ## Storybook & Storybook MCP
 
+- The Storybook application and configuration live in `apps/storybook`; it collects UI kit stories from `packages/ui` and app component stories from `apps/storybook/stories/web`.
 - Run `pnpm run storybook` (`portless storybook`, e.g. `https://storybook.<worktree>.localhost`) or `pnpm run storybook:direct` (`http://localhost:6006`), or `pnpm run storybook:build`.
+- The `Resources/Base UI` entry links to Base UI's official component docs and demos because the upstream project does not publish its own Storybook.
 - `@storybook/addon-mcp` serves component manifests and story docs at `/mcp` (registered in `.mcp.json` and `.agents/mcp_config.json`).

@@ -121,8 +121,10 @@ Built with tokenized primitives in `@starter/ui/email` (`Document`, `Card`, `Eye
 
 ### Storybook & Storybook MCP
 
-- Run `pnpm run storybook` (served via `portless storybook`) or `pnpm run storybook:direct` (`http://localhost:6006`), or `pnpm run storybook:build` to build static docs.
-- `@storybook/addon-mcp` exposes component manifests and stories at `/mcp` (configured in `.mcp.json`).
+- The shared Storybook app lives in [`apps/storybook`](./apps/storybook). It loads web and email UI kit stories from `packages/ui`, plus stories for `apps/web` components maintained in `apps/storybook/stories/web`.
+- Run `pnpm run storybook` (served via Portless; use `pnpm --silent run portless-cli get storybook` to print its URL), or `pnpm run storybook:build` to build the static catalog.
+- The `Resources/Base UI` entry links to the upstream [Base UI component documentation and demos](https://base-ui.com/react/overview/quick-start). Base UI does not publish a separate Storybook.
+- `@storybook/addon-mcp` exposes component manifests and stories at `/mcp` on the active Storybook URL.
 
 ## Do's and Don'ts
 
