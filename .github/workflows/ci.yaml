@@ -34,8 +34,19 @@ jobs:
       - name: Build workspace packages and web app
         run: pnpm run build
 
+      - name: Build Storybook UI catalog
+        run: pnpm run storybook:build
+
+      - name: Verify OpenAPI spec and Orval SDK freshness
+        run: |
+          pnpm run api:sync
+          git diff --exit-code apps/api/openapi.json apps/web/src/lib/api/generated
+
       - name: Validate React JSX email templates (dry-run)
         run: pnpm run email:templates:dry-run
+
+      - name: Filename convention check (ls-lint)
+        run: pnpm run lint:ls
 
       - name: Format and lint check
         run: pnpm run check

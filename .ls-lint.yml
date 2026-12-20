@@ -45,6 +45,8 @@ ignore:
   - apps/web/.output
   - apps/worker/node_modules
   - apps/worker/dist
+  - packages/cli/node_modules
+  - packages/cli/dist
   - packages/contracts/node_modules
   - packages/contracts/dist
   - packages/db/node_modules

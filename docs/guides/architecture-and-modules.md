@@ -35,9 +35,11 @@ Application code in `apps/api` and `apps/worker` never imports `node:http` or `B
 
 Every opt-in capability can be turned off with an environment variable or deleted by removing its vertical slice directory.
 
-### 1. Billing (`FEATURE_BILLING_ENABLED`)
+### 1. Payments & Billing (`FEATURE_BILLING_ENABLED`, `PAYMENT_MODE`)
 
-To disable Stripe checkout and store subscriptions without deleting code, set these variables in `.env`:
+By default (`PAYMENT_MODE=fake`), checkout sessions, plan upgrades, and webhook simulation run against a zero-config in-memory payment processor with no external Stripe account required. To test against a local Stripe HTTP emulator (`vercel-labs/emulate`), set `PAYMENT_MODE=emulate` and start `pnpm run dev:emulators`.
+
+To disable billing endpoints without deleting code, set:
 
 ```bash
 FEATURE_BILLING_ENABLED=false
@@ -92,7 +94,7 @@ When disabled, the `/ws` endpoint is not mounted and the web storefront uses sta
 To scale WebSocket notifications across multiple API instances when enabled, switch the broker from in-memory to PostgreSQL `LISTEN` and `NOTIFY`:
 
 ```bash
-REALTIME_BROKER=pg-notify
+REALTIME_BROKER=postgres
 ```
 
 To delete the realtime module completely:

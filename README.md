@@ -1,176 +1,114 @@
-# ts-blueprint
+# typescript-blueprint
 
-![CI](https://github.com/danielfsousa/ts-blueprint/actions/workflows/ci.yaml/badge.svg?branch=main)
-![Release](https://github.com/danielfsousa/ts-blueprint/actions/workflows/release.yaml/badge.svg?branch=main)
+A production-ready, full-stack TypeScript monorepo starter built with **Hono 5**, **TanStack Start**, **Drizzle ORM** (PostgreSQL 17 Row-Level Security), **Better Auth**, **Tailwind CSS v4 + Base UI**, **Storybook 10**, and **Vite+**.
 
-`ts-blueprint` is a full-stack TypeScript monorepo starter built around a multi-tenant bookstore domain (`Store`, `Merchant`, `Customer`, `Book`, `Order`, `Subscription`). Every subsystem outside the core catalog and checkout loop is gated behind an environment flag and lives in its own directory so you can disable or delete what your application does not use.
+## Highlights
 
-## Stack overview
+- **Type-Safe API & Auto-Generated SDK:** Hono 5 + `@hono/zod-openapi` exports an OpenAPI 3.1 spec (`apps/api/openapi.json`), serves interactive **Scalar** API docs at `/docs`, and generates typed TanStack Query hooks and fetch clients via **Orval** (`pnpm run api:sync`).
+- **Modern Web Stack:** TanStack Start (SSR + file-based routing), React 19, TanStack Query, TanStack Form, TanStack Store, and Paraglide i18n (`en`, `pt-BR`).
+- **Starter Stone Design System:** Tailwind CSS v4 + `@base-ui/react` primitives in `@starter/ui`, documented in [DESIGN.md](./DESIGN.md), browsable in Storybook 10 (`pnpm run storybook`), and shared as zero-dependency tokens with React Email templates (`@starter/email`).
+- **Multi-Tenant PostgreSQL with RLS:** Drizzle ORM 1.0 + UUIDv7 keys + Row-Level Security enforced on `app_user` (`NOSUPERUSER NOBYPASSRLS`) via `withStoreContext` / `withStoreTransaction`.
+- **Complete Auth & Security Baseline:** Better Auth (email/password, reset password, email verification, optional GitHub/Google OAuth, organizations, RBAC, admin impersonation), global error handling, `secureHeaders`, `bodyLimit`, sliding-window rate limiting, and optional Cloudflare Turnstile verification.
+- **Zero-Config Local Emulation:** Local PostgreSQL 17 + Floci S3 (`compose.yml`), Console/Resend/Bird email adapters (`EMAIL_PROVIDER=console` default), fake/emulated payment backend (`PAYMENT_MODE=fake` default or `vercel-labs/emulate`), and friendly HTTPS local domains via **Portless**.
+- **Unified Fast Tooling:** Node.js 26 + pnpm 12 (`mise.toml`), Vite+ (`vp fmt`, `vp lint`, `vp check`, `vp test`), Oxlint (`@cloudflare/oxlint-config` with package-scoped plugins), `ls-lint` kebab-case filename enforcement, **Varlock** typed `.env.schema` + secret scanning, and **Lefthook** parallel pre-commit hooks.
 
-- **Runtime and package manager.** Node.js 26 (native TypeScript execution) or Bun via `@starter/runtime` conditional exports, managed by `mise` and `pnpm` 12 workspaces.
-- **Toolchain.** Vite+ (`vp`), Oxlint (`--type-aware --type-check` with `@cloudflare/oxlint-config`), Oxfmt, TypeScript 7 native preview (`tsrs`), and Lefthook.
-- **API (`apps/api`).** Hono with `@hono/zod-openapi` and Scalar API Reference at `/docs`, `better-auth` (Organization plugin for multi-tenant stores and Stripe plugin for billing), Pino structured logging, and OpenTelemetry OTLP export.
-- **Web (`apps/web`).** React 19, TanStack Start, TanStack Router, TanStack Query, TanStack Form, TanStack Store, Tailwind CSS v4, Astryx editorial components, and Paraglide JS (`en` and `pt`).
-- **Worker (`apps/worker`).** Standalone `pg-boss` background job consumer for transactional emails, Stripe webhook processing, and S3 or R2 CSV exports.
-- **Database (`packages/db`).** PostgreSQL 18, Drizzle ORM 1.0, `better-drizzle`, and database-enforced Row-Level Security (RLS) on tenant tables (`books`, `orders`, `order_items`, `subscriptions`).
-- **Cloud and emulators.** Floci (local S3 and Cloudflare R2 emulator), `vercel-labs/emulate` (local Stripe API and webhook emulator), and a built-in Bird.com HTTP email emulator.
-
-## Repository layout
+## Workspace Layout
 
 ```text
-├── apps
-│   ├── api          # Hono OpenAPI server, better-auth, WebSockets, and feature slices
-│   ├── web          # TanStack Start frontend, Astryx UI primitives, and Paraglide i18n
-│   └── worker       # Standalone pg-boss consumer for email, webhooks, and CSV exports
-├── packages
-│   ├── contracts    # Shared Zod schemas, feature flags, and typed API client
-│   ├── db           # Drizzle ORM 1.0 schema, PostgreSQL RLS helper, migrations, and seed
-│   ├── email        # React Email templates, Bird.com client, and local email emulator
-│   ├── i18n         # Paraglide JS message catalogs (en, pt) and compiler output
-│   ├── jobs         # JobQueue interface, pg-boss adapter, and inline test queue
-│   └── runtime      # Node.js 26, Bun, and Cloudflare free-tier runtime adapters
-├── infra
-│   └── terraform    # HCP Terraform configuration for Neon, Cloudflare R2 and Workers, and Render
-├── docs
-│   ├── adr          # Architecture Decision Records (ADR-0001 through ADR-0009)
-│   ├── guides       # Style guide, module removal guide, and deployment cutover runbook
-│   ├── intents      # Project intent
-│   └── specs        # Full v2 build specification
-├── e2e              # Playwright browser suite
-├── scripts          # Local Stripe and Bird.com emulator runner
-├── compose.yaml     # Local Postgres 18, Floci S3 emulator, and opt-in grafana/otel-lgtm
-└── Dockerfile       # Multi-stage platformatic/node-caged:26-slim build for api and worker
+apps/
+  api/        Hono 5 REST + OpenAPI 3.1 + Scalar /docs + WebSockets + Better Auth
+  web/        TanStack Start + React 19 + Orval TanStack Query SDK + Starter Stone UI
+  worker/     pg-boss background job worker (emails, CSV exports)
+packages/
+  cli/        create-typescript-blueprint project scaffolding CLI
+  contracts/  Shared Zod schemas and domain types
+  db/         Drizzle ORM 1.0 schema, migrations, RLS helpers, repositories, Testcontainers harness
+  email/      React Email templates + Console, Resend, Bird, and Noop mailers
+  i18n/       Paraglide i18n messages (en, pt-BR)
+  jobs/       pg-boss and inline job queue adapters
+  runtime/    Runtime isolation adapters (Node.js, Bun, Cloudflare R2/KV/Turnstile, S3, Pino, OTel)
+  ui/         Starter Stone UI kit (Tailwind CSS v4 + Base UI + Storybook 10 + Email primitives)
+infra/
+  terraform/  Cloudflare + Neon + Render infrastructure-as-code
+docs/
+  adr/        Architecture Decision Records (ADR-0001 through ADR-0007)
+  guides/     Developer guides (style guide, adding a feature, architecture, deployment)
 ```
 
 ## Quickstart
 
-1. Install the pinned Node.js 26 and `pnpm` 12 toolchain with `mise`, then install dependencies.
+### Prerequisites
+
+- **Node.js 26** and **pnpm 12** (run `mise install` to install exact versions from `mise.toml`)
+- **Docker** or **OrbStack** (for local PostgreSQL 17, Floci S3, and Testcontainers integration tests)
+
+### 1. Bootstrap Everything
 
 ```bash
-mise install
-pnpm install
-cp .env.example .env
+pnpm run setup
 ```
 
-2. Start PostgreSQL 18 and the Floci S3 emulator.
+This installs dependencies, validates Varlock `.env.schema` files and generates typed `env.d.ts`, starts local PostgreSQL and Floci S3 containers, and runs migrations and seeds.
+
+### 2. Start Local Development
 
 ```bash
-docker compose up -d
+pnpm run dev:all
 ```
 
-3. Apply the Drizzle schema and seed the demo store (`acme-books`), sample books, and demo accounts.
+Or run services individually:
+
+| Service         | Command                  | Local URL                                |
+| --------------- | ------------------------ | ---------------------------------------- |
+| Web App         | `pnpm run dev:web`       | `http://127.0.0.1:3000`                  |
+| API Server      | `pnpm run dev:api`       | `http://127.0.0.1:3001`                  |
+| API Docs        | (served by API)          | `http://127.0.0.1:3001/docs`             |
+| OpenAPI 3.1     | (served by API)          | `http://127.0.0.1:3001/openapi.json`     |
+| Worker          | `pnpm run dev:worker`    | Background `pg-boss` consumer            |
+| Storybook       | `pnpm run storybook`     | `https://storybook.<worktree>.localhost` |
+| Local Emulators | `pnpm run dev:emulators` | Stripe (`4009`) + Bird email (`4010`)    |
+
+## Key Commands
+
+| Command                    | Purpose                                                               |
+| -------------------------- | --------------------------------------------------------------------- |
+| `pnpm run setup`           | First-time workspace bootstrap (deps, env codegen, infra, migrations) |
+| `pnpm run dev:all`         | Start Docker Compose infra + API + Web + Worker via Portless          |
+| `pnpm run api:sync`        | Export `openapi.json` and regenerate Orval TanStack Query SDK         |
+| `pnpm run check`           | Format + type-aware Oxlint + TypeScript check (cached via Vite Task)  |
+| `pnpm run check:fix`       | Auto-format and check the entire monorepo                             |
+| `pnpm run lint:ls`         | Enforce kebab-case filename and directory conventions (`ls-lint`)     |
+| `pnpm run env:scan`        | Scan repository for leaked secrets via Varlock                        |
+| `pnpm run test`            | Run unit, component, and Testcontainers integration tests             |
+| `pnpm run test:cov`        | Run full test suite with V8 coverage thresholds                       |
+| `pnpm run build`           | Build all workspace packages and `apps/web`                           |
+| `pnpm run storybook:build` | Build static Storybook documentation for `@starter/ui`                |
+
+## Configuration & Environment Schemas
+
+Environment configuration is managed by **Varlock** using typed `.env.schema` files (zero `.env.example` drift):
+
+- Root [`.env.schema`](./.env.schema): shared database, S3, email (`EMAIL_PROVIDER=console|resend|bird|noop`), telemetry, and feature flags.
+- [`apps/api/.env.schema`](./apps/api/.env.schema): API port, Better Auth secret, payment mode (`PAYMENT_MODE=fake|emulate`), optional OAuth, optional Turnstile, and Scalar docs toggle.
+- [`apps/web/.env.schema`](./apps/web/.env.schema): browser-safe `VITE_*` variables only.
+- [`apps/worker/.env.schema`](./apps/worker/.env.schema) & [`packages/email/.env.schema`](./packages/email/.env.schema): scoped imports from root.
+
+Validate configuration safely without printing secrets:
 
 ```bash
-pnpm --filter @starter/db db:push
-pnpm --filter @starter/db db:seed
+pnpm exec varlock load --agent
 ```
 
-4. Start the local Stripe and Bird.com emulators in one terminal, and run the API, Web, and Worker apps in another.
+## Documentation
 
-```bash
-pnpm run dev:emulators
-```
+- [DESIGN.md](./DESIGN.md) — Starter Stone design system, tokens, and component guidelines
+- [AGENTS.md](./AGENTS.md) & [CLAUDE.md](./CLAUDE.md) — Architecture guardrails and AI coding agent instructions
+- [docs/guides/adding-a-feature.md](./docs/guides/adding-a-feature.md) — End-to-end vertical slice walkthrough
+- [docs/guides/style-guide.md](./docs/guides/style-guide.md) — TypeScript, Oxlint, React, and low-mock testing conventions
+- [docs/guides/architecture-and-modules.md](./docs/guides/architecture-and-modules.md) — Swapping runtimes and toggling opt-in modules
+- [docs/guides/deployment-and-cutover.md](./docs/guides/deployment-and-cutover.md) — Production deployment guide
+- [docs/adr/](./docs/adr/) — Architecture Decision Records (`ADR-0001` through `ADR-0007`)
 
-```bash
-pnpm run dev:api
-pnpm run dev:web
-pnpm run dev:worker
-```
+## License
 
-If you use `portless`, start the entire stack under named `.localhost` subdomains instead:
-
-```bash
-portless compose up -d
-pnpm run dev
-```
-
-Once running, open these endpoints:
-
-- Storefront and Merchant dashboard: `http://127.0.0.1:3000`
-- Scalar OpenAPI documentation: `http://127.0.0.1:3001/docs`
-- OpenAPI 3.1 JSON specification: `http://127.0.0.1:3001/openapi.json`
-- Bird.com email emulator inbox: `http://127.0.0.1:4010/messages`
-- Stripe emulator server: `http://127.0.0.1:4009`
-
-## Local observability (`--profile o11y`)
-
-To inspect distributed traces, metrics, and trace-correlated Pino logs locally, enable OpenTelemetry in `.env` and start the `o11y` Compose profile (`grafana/otel-lgtm`).
-
-```bash
-OTEL_ENABLED=true
-LOG_FORMAT=json
-OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
-```
-
-```bash
-docker compose --profile o11y up -d
-```
-
-Open Grafana at `http://127.0.0.1:3005` (`admin` and `admin`) to query Loki logs, Tempo traces, and Prometheus metrics.
-
-## Scripts
-
-| Command                  | Description                                                            |
-| ------------------------ | ---------------------------------------------------------------------- |
-| `pnpm run dev`           | Start development processes through `portless`                         |
-| `pnpm run dev:api`       | Start the Hono API server (`apps/api`) in watch mode                   |
-| `pnpm run dev:web`       | Start the TanStack Start web app (`apps/web`) on port `3000`           |
-| `pnpm run dev:worker`    | Start the `pg-boss` worker (`apps/worker`) in watch mode               |
-| `pnpm run dev:emulators` | Start the local Stripe (`:4009`) and Bird.com (`:4010`) emulators      |
-| `pnpm run build`         | Build every workspace package and application                          |
-| `pnpm run check`         | Run Vite+ format, lint, and type verification (`vp check`)             |
-| `pnpm run check:fix`     | Format and autofix workspace files (`vp check --fix`)                  |
-| `pnpm run lint`          | Run type-aware Oxlint (`TSRS_FAST=1 oxlint --type-aware --type-check`) |
-| `pnpm run typecheck`     | Run TypeScript native preview checker (`tsrs --noEmit --fast`)         |
-| `pnpm run test`          | Run unit, component, and Testcontainers Postgres RLS integration tests |
-| `pnpm run test:cov`      | Run the test suite and enforce the 80% V8 coverage threshold           |
-| `pnpm run test:e2e`      | Run the Playwright end-to-end browser suite                            |
-
-## Environment variables
-
-| Variable                        | Default                                            | Description                                                                              |
-| ------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `NODE_ENV`                      | `development`                                      | Runtime environment (`development`, `test`, or `production`)                             |
-| `HOST`                          | `127.0.0.1`                                        | Bind address for the API HTTP and WebSocket server                                       |
-| `PORT`                          | `3001`                                             | Listen port for the API server                                                           |
-| `LOG_LEVEL`                     | `info`                                             | Pino minimum log level (`trace`, `debug`, `info`, `warn`, `error`, `fatal`)              |
-| `LOG_FORMAT`                    | `pretty`                                           | Log output format (`pretty` or `json`)                                                   |
-| `OTEL_ENABLED`                  | `false`                                            | Export OpenTelemetry traces and metrics to `OTEL_EXPORTER_OTLP_ENDPOINT`                 |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`   | `http://127.0.0.1:4318`                            | Base URL for the OTLP HTTP collector (`otel-lgtm` or Grafana Cloud)                      |
-| `OTEL_EXPORTER_OTLP_HEADERS`    | empty                                              | Optional comma-separated `key=value` headers for Grafana Cloud OTLP auth                 |
-| `DATABASE_URL`                  | `postgres://app_user:...@127.0.0.1:5432/bookstore` | Application connection string (`NOSUPERUSER NOBYPASSRLS`)                                |
-| `DATABASE_DIRECT_URL`           | `postgres://app_user:...@127.0.0.1:5432/bookstore` | Non-pooled connection string for PostgreSQL `LISTEN` and `NOTIFY`                        |
-| `DATABASE_ADMIN_URL`            | `postgres://postgres:...@127.0.0.1:5432/bookstore` | Schema owner connection string for Drizzle migrations                                    |
-| `WORKER_INLINE`                 | `false`                                            | Run background jobs in-process inside the API instead of a separate worker               |
-| `BETTER_AUTH_SECRET`            | dev secret                                         | Signing secret for `better-auth` sessions (minimum 32 characters)                        |
-| `BETTER_AUTH_URL`               | `http://127.0.0.1:3001`                            | Public base URL of the authentication server                                             |
-| `WEB_ORIGIN`                    | `http://127.0.0.1:3000`                            | Allowed CORS origin and redirect target for the web app                                  |
-| `S3_ENDPOINT`                   | `http://127.0.0.1:4566`                            | S3 or Cloudflare R2 endpoint URL (Floci locally)                                         |
-| `S3_REGION`                     | `us-east-1`                                        | S3 region (`auto` on Cloudflare R2)                                                      |
-| `S3_ACCESS_KEY_ID`              | `test`                                             | S3 or R2 access key ID                                                                   |
-| `S3_SECRET_ACCESS_KEY`          | `test`                                             | S3 or R2 secret access key                                                               |
-| `S3_BUCKET`                     | `bookstore-media`                                  | Bucket name for book cover uploads and CSV exports                                       |
-| `BIRD_API_BASE_URL`             | `http://127.0.0.1:4010`                            | Bird.com API base URL (points to local emulator in development)                          |
-| `BIRD_API_KEY`                  | `local-bird-dev-key`                               | Bird.com API bearer token                                                                |
-| `BIRD_FROM_EMAIL`               | `noreply@bookstore.local`                          | Sender address for transactional emails                                                  |
-| `STRIPE_SECRET_KEY`             | `sk_test_local_emulate`                            | Stripe secret key                                                                        |
-| `STRIPE_WEBHOOK_SECRET`         | `whsec_local_emulate`                              | Stripe webhook signing secret                                                            |
-| `STRIPE_API_HOST`               | `127.0.0.1`                                        | Optional Stripe API host override for `vercel-labs/emulate`                              |
-| `STRIPE_API_PORT`               | `4009`                                             | Optional Stripe API port override for `vercel-labs/emulate`                              |
-| `STRIPE_API_PROTOCOL`           | `http`                                             | Protocol for the Stripe API host (`http` or `https`)                                     |
-| `STRIPE_PRO_PRICE_ID`           | `price_pro_monthly`                                | Stripe recurring Price ID for the Pro store subscription plan                            |
-| `FEATURE_MULTI_TENANCY_ENABLED` | `true`                                             | Enable multi-store creation and store switching                                          |
-| `FEATURE_ADMIN_ENABLED`         | `true`                                             | Enable the SaaS platform admin API, store plan overrides, and user impersonation         |
-| `FEATURE_BILLING_ENABLED`       | `true`                                             | Enable Stripe checkout sessions, subscriptions, and webhooks                             |
-| `FEATURE_JOBS_ENABLED`          | `true`                                             | Enable `pg-boss` queues and `/api/stores/:storeId/exports` endpoints                     |
-| `FEATURE_REALTIME_ENABLED`      | `true`                                             | Enable `/ws` WebSocket push notifications for stock and order state                      |
-| `REALTIME_BROKER`               | `memory`                                           | Realtime event broker (`memory` or `pg-notify` for multi-instance `LISTEN` and `NOTIFY`) |
-| `FEATURE_I18N_ENABLED`          | `true`                                             | Enable Paraglide locale switching (`en` and `pt`)                                        |
-
-## Guides and architecture documentation
-
-- [Domain glossary](./GLOSSARY.md)
-- [Engineering style guide](./docs/guides/style-guide.md)
-- [How to swap runtimes and remove opt-in modules](./docs/guides/architecture-and-modules.md)
-- [How to deploy with Terraform and cut over from v1](./docs/guides/deployment-and-cutover.md)
-- [Architecture Decision Records](./docs/adr/)
+[MIT](./LICENSE)

@@ -1,0 +1,22 @@
+{
+  "name": "create-typescript-blueprint",
+  "version": "2.0.0",
+  "description": "Scaffold a new full-stack TypeScript monorepo from typescript-blueprint",
+  "license": "MIT",
+  "bin": {
+    "create-typescript-blueprint": "./src/index.ts"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0"
+  },
+  "engines": {
+    "node": ">=26.0.0"
+  }
+}

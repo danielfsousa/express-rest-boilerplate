@@ -537,6 +537,12 @@ importers:
         specifier: 'catalog:'
         version: 12.2.2(bare-buffer@3.7.3)
 
+  packages/cli:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.5
+
   packages/contracts:
     dependencies:
       zod:
