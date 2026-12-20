@@ -9,12 +9,14 @@ import {
   uploadBookCover,
   useGetBook,
   useListBooks,
-} from '#/lib/api/generated/books/books.ts';
-import type { GetBook200 } from '#/lib/api/generated/model/getBook200.ts';
-import type { ListBooks200 } from '#/lib/api/generated/model/listBooks200.ts';
-import type { ListBooksParams } from '#/lib/api/generated/model/listBooksParams.ts';
-import type { UpdateBookBody } from '#/lib/api/generated/model/updateBookBody.ts';
-import type { ApiError } from '#/lib/api-mutator.ts';
+} from '#/lib/api.ts';
+import type {
+  ApiError,
+  GetBook200,
+  ListBooks200,
+  ListBooksParams,
+  UpdateBookBody,
+} from '#/lib/api.ts';
 
 function toListBooksParams(query?: Partial<ListBooksQuery>): ListBooksParams | undefined {
   if (!query) {

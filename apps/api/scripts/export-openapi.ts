@@ -39,7 +39,7 @@ import {
 import { OPENAPI_DOCUMENT_CONFIG } from '../src/openapi.ts';
 
 const currentDir = import.meta.dirname;
-const outputPath = resolve(currentDir, '../openapi.json');
+const outputPath = resolve(currentDir, '../../../packages/contracts/openapi.json');
 
 const ROUTE_GROUPS = [
   { prefix: '/health', routes: [healthLiveRoute, healthReadyRoute] },

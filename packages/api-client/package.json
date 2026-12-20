@@ -1,0 +1,32 @@
+{
+  "name": "@starter/api-client",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Orval-generated TypeScript models, TanStack Query v5 hooks, and MSW handlers for the typescript-blueprint API",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./msw": {
+      "types": "./src/generated/index.msw.ts",
+      "default": "./src/generated/index.msw.ts"
+    }
+  },
+  "dependencies": {
+    "@starter/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "msw": "catalog:",
+    "react": "catalog:"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "catalog:",
+    "react": "catalog:"
+  }
+}

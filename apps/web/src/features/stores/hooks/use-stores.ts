@@ -1,8 +1,5 @@
 import type { CreateStoreInput } from '@starter/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { GetStore200 } from '#/lib/api/generated/model/getStore200.ts';
-import type { ListStores200 } from '#/lib/api/generated/model/listStores200.ts';
-import type { UpdateStoreBody } from '#/lib/api/generated/model/updateStoreBody.ts';
 import {
   createStore,
   getGetStoreQueryKey,
@@ -10,8 +7,8 @@ import {
   updateStore,
   useGetStore,
   useListStores,
-} from '#/lib/api/generated/stores/stores.ts';
-import type { ApiError } from '#/lib/api-mutator.ts';
+} from '#/lib/api.ts';
+import type { ApiError, GetStore200, ListStores200, UpdateStoreBody } from '#/lib/api.ts';
 
 export function useStores(enabled = true) {
   return useListStores<ListStores200, ApiError>({ query: { enabled } });

@@ -29,7 +29,7 @@
     "email:templates:dry-run": "vp run @starter/email#templates:dry-run",
     "build": "vp run --cache -r build",
     "api:generate": "orval --config orval.config.ts",
-    "api:sync": "pnpm --filter @starter/api openapi:export && pnpm exec vp fmt apps/api/openapi.json && pnpm run api:generate",
+    "api:sync": "pnpm --filter @starter/api openapi:export && pnpm exec vp fmt packages/contracts/openapi.json && pnpm run api:generate",
     "storybook": "portless storybook vp run @starter/ui#storybook",
     "storybook:direct": "vp run @starter/ui#storybook",
     "storybook:build": "vp run --cache @starter/ui#storybook:build",

@@ -1,11 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  createBooksExport,
-  getListStoreExportsQueryKey,
-  useListStoreExports,
-} from '#/lib/api/generated/exports/exports.ts';
-import type { ListStoreExports200 } from '#/lib/api/generated/model/listStoreExports200.ts';
-import type { ApiError } from '#/lib/api-mutator.ts';
+import { createBooksExport, getListStoreExportsQueryKey, useListStoreExports } from '#/lib/api.ts';
+import type { ApiError, ListStoreExports200 } from '#/lib/api.ts';
 
 export function useStoreExports(storeSlug: string) {
   return useListStoreExports<ListStoreExports200, ApiError>(storeSlug, {

@@ -8,6 +8,7 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./openapi.json": "./openapi.json",
     "./generated": {
       "types": "./src/generated/index.zod.ts",
       "default": "./src/generated/index.zod.ts"

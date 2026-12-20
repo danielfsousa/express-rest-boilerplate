@@ -51,9 +51,11 @@ function main(): void {
 }
 
 function printRoutesTable(): void {
-  const specPath = resolve(ROOT_DIR, 'apps/api/openapi.json');
+  const specPath = resolve(ROOT_DIR, 'packages/contracts/openapi.json');
   if (!existsSync(specPath)) {
-    process.stderr.write('Missing apps/api/openapi.json. Run `pnpm run api:sync` first.\n');
+    process.stderr.write(
+      'Missing packages/contracts/openapi.json. Run `pnpm run api:sync` first.\n',
+    );
     process.exitCode = 1;
     return;
   }

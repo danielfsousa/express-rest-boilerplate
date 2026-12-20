@@ -1,12 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getGetStoreBillingQueryKey,
+  getListBooksQueryKey,
   upgradeStoreBilling,
   useGetStoreBilling,
-} from '#/lib/api/generated/billing/billing.ts';
-import { getListBooksQueryKey } from '#/lib/api/generated/books/books.ts';
-import type { GetStoreBilling200 } from '#/lib/api/generated/model/getStoreBilling200.ts';
-import type { ApiError } from '#/lib/api-mutator.ts';
+} from '#/lib/api.ts';
+import type { ApiError, GetStoreBilling200 } from '#/lib/api.ts';
 
 export function useStoreBilling(storeSlug: string) {
   return useGetStoreBilling<GetStoreBilling200, ApiError>(storeSlug);

@@ -43,7 +43,7 @@ jobs:
       - name: Verify OpenAPI spec and Orval SDK freshness
         run: |
           pnpm run api:sync
-          git diff --exit-code apps/api/openapi.json apps/web/src/lib/api/generated packages/contracts/src/generated
+          git diff --exit-code packages/contracts/openapi.json packages/contracts/src/generated packages/api-client/src/generated
 
       - name: Validate React JSX email templates (dry-run)
         run: pnpm run email:templates:dry-run

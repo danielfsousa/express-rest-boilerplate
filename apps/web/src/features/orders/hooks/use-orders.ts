@@ -1,17 +1,15 @@
 import type { CreateOrderInput, UpdateOrderStatusInput } from '@starter/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getListBooksQueryKey } from '#/lib/api/generated/books/books.ts';
 import {
   createOrder,
   getGetOrderQueryKey,
+  getListBooksQueryKey,
   getListOrdersQueryKey,
   updateOrderStatus,
   useGetOrder,
   useListOrders,
-} from '#/lib/api/generated/orders/orders.ts';
-import type { GetOrder200 } from '#/lib/api/generated/model/getOrder200.ts';
-import type { ListOrders200 } from '#/lib/api/generated/model/listOrders200.ts';
-import type { ApiError } from '#/lib/api-mutator.ts';
+} from '#/lib/api.ts';
+import type { ApiError, GetOrder200, ListOrders200 } from '#/lib/api.ts';
 
 export function useOrders(storeSlug: string) {
   return useListOrders<ListOrders200, ApiError>(storeSlug);

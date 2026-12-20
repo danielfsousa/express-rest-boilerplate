@@ -5,10 +5,8 @@ import {
   updateAdminStorePlan,
   updateAdminUser,
   useGetAdminOverview,
-} from '#/lib/api/generated/admin/admin.ts';
-import type { GetAdminOverview200 } from '#/lib/api/generated/model/getAdminOverview200.ts';
-import type { UpdateAdminUserBody } from '#/lib/api/generated/model/updateAdminUserBody.ts';
-import type { ApiError } from '#/lib/api-mutator.ts';
+} from '#/lib/api.ts';
+import type { ApiError, GetAdminOverview200, UpdateAdminUserBody } from '#/lib/api.ts';
 import { authClient } from '#/lib/auth-client.ts';
 
 export const adminKeys = {

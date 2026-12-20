@@ -35,7 +35,7 @@ import type {
   GetHealthReady503
 } from '../model';
 
-import { customFetch } from '../../../api-mutator.ts';
+import { customFetch } from '../../mutator.ts';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];

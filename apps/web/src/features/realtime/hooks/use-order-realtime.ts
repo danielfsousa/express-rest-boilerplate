@@ -2,7 +2,7 @@ import { realtimeEventSchema } from '@starter/contracts';
 import type { Order } from '@starter/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { getGetOrderQueryKey, getListOrdersQueryKey } from '#/lib/api/generated/orders/orders.ts';
+import { getGetOrderQueryKey, getListOrdersQueryKey } from '#/lib/api.ts';
 import { getApiBaseUrl, isRealtimeEnabled } from '#/lib/env.ts';
 import { realtimeStore } from '../realtime-store.ts';
 

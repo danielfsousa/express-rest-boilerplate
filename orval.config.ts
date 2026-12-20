@@ -1,15 +1,15 @@
 import { defineConfig } from 'orval';
 
 export default defineConfig({
-  web: {
+  apiClient: {
     input: {
-      target: './apps/api/openapi.json',
+      target: './packages/contracts/openapi.json',
     },
     output: {
       mode: 'tags-split',
-      target: './apps/web/src/lib/api/generated',
-      schemas: './apps/web/src/lib/api/generated/model',
-      packageJson: './apps/web/package.json',
+      target: './packages/api-client/src/generated',
+      schemas: './packages/api-client/src/generated/model',
+      packageJson: './packages/api-client/package.json',
       client: 'react-query',
       httpClient: 'fetch',
       clean: true,
@@ -28,7 +28,7 @@ export default defineConfig({
           exactOptional: true,
         },
         mutator: {
-          path: './apps/web/src/lib/api-mutator.ts',
+          path: './packages/api-client/src/mutator.ts',
           name: 'customFetch',
         },
         query: {
@@ -43,7 +43,7 @@ export default defineConfig({
   },
   contractsZod: {
     input: {
-      target: './apps/api/openapi.json',
+      target: './packages/contracts/openapi.json',
     },
     output: {
       mode: 'tags-split',

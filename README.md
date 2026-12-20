@@ -4,7 +4,7 @@ A production-ready, full-stack TypeScript monorepo starter built with **Hono 5**
 
 ## Highlights
 
-- **Type-Safe API & Auto-Generated SDK:** Hono 5 + `@hono/zod-openapi` exports an OpenAPI 3.1 spec (`apps/api/openapi.json`), serves interactive **Scalar** API docs at `/docs`, and generates typed TanStack Query hooks and fetch clients via **Orval** (`pnpm run api:sync`).
+- **Type-Safe API & Auto-Generated SDK:** Hono 5 + `@hono/zod-openapi` exports an OpenAPI 3.1 spec (`packages/contracts/openapi.json`), serves interactive **Scalar** API docs at `/docs`, and generates the `@starter/api-client` package (typed TanStack Query hooks, models, MSW handlers) and `@starter/contracts/generated` Zod schemas via **Orval** (`pnpm run api:sync`).
 - **Modern Web Stack:** TanStack Start (SSR + file-based routing), React 19, TanStack Query, TanStack Form, TanStack Store, and Paraglide i18n (`en`, `pt-BR`).
 - **Starter Stone Design System:** Tailwind CSS v4 + `@base-ui/react` primitives in `@starter/ui`, documented in [DESIGN.md](./DESIGN.md), browsable in Storybook 10 (`pnpm run storybook`), and shared as zero-dependency tokens with React Email templates (`@starter/email`).
 - **Multi-Tenant PostgreSQL with RLS:** Drizzle ORM 1.0 + UUIDv7 keys + Row-Level Security enforced on `app_user` (`NOSUPERUSER NOBYPASSRLS`) via `withStoreContext` / `withStoreTransaction`.
