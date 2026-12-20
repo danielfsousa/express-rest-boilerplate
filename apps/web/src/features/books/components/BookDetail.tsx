@@ -2,7 +2,7 @@ import { Banner, Button, Card, Heading, HStack, Spinner, Text, VStack } from '@s
 import { Link } from '@tanstack/react-router';
 import { getApiBaseUrl } from '#/lib/env.ts';
 import { formatCurrency } from '#/lib/format.ts';
-import { useBook } from '../hooks/useBooks.ts';
+import { useBook } from '../hooks/use-books.ts';
 
 export function BookDetail({ storeSlug, bookId }: { storeSlug: string; bookId: string }) {
   const { data: book, isLoading, error } = useBook(storeSlug, bookId);

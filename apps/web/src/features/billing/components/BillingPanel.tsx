@@ -1,6 +1,6 @@
 import { Banner, Button, Card, Heading, HStack, Spinner, Text, VStack } from '@starter/ui';
 import { useState } from 'react';
-import { useStoreBilling, useUpgradeStore } from '../hooks/useBilling.ts';
+import { useStoreBilling, useUpgradeStore } from '../hooks/use-billing.ts';
 
 export function BillingPanel({ storeSlug }: { storeSlug: string }) {
   const { data: billing, isLoading, error } = useStoreBilling(storeSlug);

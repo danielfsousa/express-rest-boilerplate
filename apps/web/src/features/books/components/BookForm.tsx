@@ -1,6 +1,6 @@
 import { Banner, Button, Card, Heading, Switch, TextInput, VStack } from '@starter/ui';
 import { useForm } from '@tanstack/react-form';
-import { useCreateBook } from '../hooks/useBooks.ts';
+import { useCreateBook } from '../hooks/use-books.ts';
 
 export function BookForm({ storeSlug }: { storeSlug: string }) {
   const createBook = useCreateBook(storeSlug);

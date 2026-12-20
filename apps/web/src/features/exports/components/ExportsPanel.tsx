@@ -1,6 +1,6 @@
 import { Banner, Button, Card, Heading, HStack, Spinner, Text, VStack } from '@starter/ui';
 import { getApiBaseUrl } from '#/lib/env.ts';
-import { useCreateBooksExport, useStoreExports } from '../hooks/useExports.ts';
+import { useCreateBooksExport, useStoreExports } from '../hooks/use-exports.ts';
 
 export function ExportsPanel({ storeSlug }: { storeSlug: string }) {
   const { data, isLoading, error } = useStoreExports(storeSlug);

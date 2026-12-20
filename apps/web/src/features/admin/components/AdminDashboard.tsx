@@ -7,7 +7,7 @@ import {
   useImpersonateUser,
   useUpdateAdminStorePlan,
   useUpdateAdminUser,
-} from '../hooks/useAdmin.ts';
+} from '../hooks/use-admin.ts';
 
 export interface AdminDashboardProps {
   onImpersonated?: ((userId: string) => void) | undefined;

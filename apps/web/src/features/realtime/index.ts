@@ -1,4 +1,4 @@
-export { useOrderRealtime, type UseOrderRealtimeParams } from './hooks/useOrderRealtime.ts';
+export { useOrderRealtime, type UseOrderRealtimeParams } from './hooks/use-order-realtime.ts';
 export {
   realtimeStore,
   setRealtimeStatus,

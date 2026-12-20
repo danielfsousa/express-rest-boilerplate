@@ -1,6 +1,6 @@
 import { Text } from '@starter/ui';
 import type { ChangeEvent } from 'react';
-import { useUploadBookCover } from '../hooks/useBooks.ts';
+import { useUploadBookCover } from '../hooks/use-books.ts';
 
 export function CoverUpload({ storeSlug, bookId }: { storeSlug: string; bookId: string }) {
   const uploadCover = useUploadBookCover(storeSlug);

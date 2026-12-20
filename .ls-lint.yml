@@ -1,0 +1,55 @@
+ls:
+  .dir: kebab-case
+  .ts: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
+  .mjs: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
+  .js: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
+  .css: kebab-case
+  .tsx: regex:^([A-Z][a-zA-Z0-9]*|[a-z0-9]+(-[a-z0-9]+)*)$
+  .stories.tsx: regex:^[A-Z][a-zA-Z0-9]*$
+  .test.ts: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
+  .integration.test.ts: regex:^[a-z0-9]+(-[a-z0-9]+)*$
+  .test.tsx: regex:^([A-Z][a-zA-Z0-9]*|[a-z0-9]+(-[a-z0-9]+)*)$
+  .d.ts: regex:^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*$
+  .tf: snake_case
+  .sql: kebab-case | snake_case
+
+  apps/web/src/routes:
+    .dir: regex:^(\$?[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*|__root)$
+    .tsx: regex:^(\$?[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*|__root)$
+
+  packages/db/drizzle:
+    .dir: regex:^(drizzle|[0-9]+_[a-z0-9_]+)$
+    .sql: regex:^migration$
+
+  packages/ui/.storybook:
+    .ts: kebab-case
+    .tsx: kebab-case
+
+ignore:
+  - .git
+  - .config
+  - .vscode
+  - .agents
+  - .claude
+  - .zed
+  - .vite-hooks
+  - .github
+  - '**/.tanstack'
+  - '**/.storybook'
+  - '**/.terraform'
+  - '**/node_modules'
+  - '**/dist'
+  - '**/.output'
+  - '**/coverage'
+  - '**/storybook-static'
+  - packages/i18n/project.inlang
+  - packages/i18n/src/paraglide
+  - apps/web/src/routeTree.gen.ts
+  - packages/db/drizzle/meta
+  - docs
+  - schemas
+  - AGENTS.md
+  - CLAUDE.md
+  - DESIGN.md
+  - README.md
+  - Dockerfile

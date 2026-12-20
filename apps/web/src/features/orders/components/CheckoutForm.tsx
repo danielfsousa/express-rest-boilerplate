@@ -3,7 +3,7 @@ import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useLocale } from '#/features/i18n/index.ts';
-import { useCreateOrder } from '../hooks/useOrders.ts';
+import { useCreateOrder } from '../hooks/use-orders.ts';
 
 export function CheckoutForm({ storeSlug, bookId }: { storeSlug: string; bookId: string }) {
   const navigate = useNavigate();

@@ -5,4 +5,4 @@ export {
   useImpersonateUser,
   useUpdateAdminStorePlan,
   useUpdateAdminUser,
-} from './hooks/useAdmin.ts';
+} from './hooks/use-admin.ts';

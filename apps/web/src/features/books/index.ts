@@ -10,4 +10,4 @@ export {
   useDeleteBook,
   useUpdateBook,
   useUploadBookCover,
-} from './hooks/useBooks.ts';
+} from './hooks/use-books.ts';

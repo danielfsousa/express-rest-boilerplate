@@ -12,7 +12,7 @@ import {
 import { Link } from '@tanstack/react-router';
 import { formatCurrency } from '#/lib/format.ts';
 import { useOrderRealtime } from '#/features/realtime/index.ts';
-import { useOrder } from '../hooks/useOrders.ts';
+import { useOrder } from '../hooks/use-orders.ts';
 
 function orderTone(status: string): 'neutral' | 'info' | 'success' | 'warning' | 'error' {
   if (status === 'fulfilled') {

@@ -13,7 +13,7 @@ import { Link } from '@tanstack/react-router';
 import { useReducer } from 'react';
 import { getApiBaseUrl } from '#/lib/env.ts';
 import { formatCurrency } from '#/lib/format.ts';
-import { useBooks } from '../hooks/useBooks.ts';
+import { useBooks } from '../hooks/use-books.ts';
 
 interface CatalogLocalState {
   search: string;

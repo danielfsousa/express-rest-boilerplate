@@ -9,7 +9,7 @@ import {
 } from '@starter/ui';
 import { formatCurrency } from '#/lib/format.ts';
 import { useOrderRealtime } from '#/features/realtime/index.ts';
-import { useOrders, useUpdateOrderStatus } from '../hooks/useOrders.ts';
+import { useOrders, useUpdateOrderStatus } from '../hooks/use-orders.ts';
 
 function orderTone(status: string): 'neutral' | 'info' | 'success' | 'warning' | 'error' {
   if (status === 'fulfilled') {

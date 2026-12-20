@@ -8,7 +8,7 @@ import {
   StatusPill,
 } from '@starter/ui';
 import { formatCurrency } from '#/lib/format.ts';
-import { useBooks, useDeleteBook, useUpdateBook } from '../hooks/useBooks.ts';
+import { useBooks, useDeleteBook, useUpdateBook } from '../hooks/use-books.ts';
 import { CoverUpload } from './CoverUpload.tsx';
 
 export function MerchantBooksTable({ storeSlug }: { storeSlug: string }) {

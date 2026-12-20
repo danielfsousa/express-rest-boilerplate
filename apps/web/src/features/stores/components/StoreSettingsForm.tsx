@@ -1,6 +1,6 @@
 import { Banner, Button, Card, Heading, TextInput, VStack } from '@starter/ui';
 import { useForm } from '@tanstack/react-form';
-import { useUpdateStore } from '../hooks/useStores.ts';
+import { useUpdateStore } from '../hooks/use-stores.ts';
 
 export function StoreSettingsForm({
   storeSlug,
