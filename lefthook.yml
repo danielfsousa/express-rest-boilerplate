@@ -1,0 +1,25 @@
+pre-commit:
+  parallel: true
+  commands:
+    fmt:
+      glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,yml,yaml,css,md}'
+      exclude: 'pnpm-lock.yaml'
+      run: pnpm exec vp fmt --check {staged_files}
+    lint:
+      glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
+      run: pnpm exec vp lint {staged_files}
+    typecheck:
+      glob: '*.{ts,tsx,mts,cts}'
+      run: pnpm run typecheck
+    ls-lint:
+      run: pnpm exec ls-lint
+    unit-tests:
+      glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
+      run: pnpm exec vp test related --run --passWithNoTests --exclude '**/*.integration.test.ts' {staged_files}
+    env-scan:
+      run: pnpm exec varlock scan --staged
+
+pre-push:
+  commands:
+    typecheck:
+      run: pnpm run typecheck

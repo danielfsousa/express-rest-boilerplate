@@ -40,7 +40,7 @@
     "test": "vp test run",
     "test:cov": "vp test run --coverage",
     "test:e2e": "playwright test",
-    "prepare": "vp config"
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.1.0",
@@ -51,6 +51,7 @@
     "@types/node": "^22.10.0",
     "@vitest/coverage-v8": "catalog:",
     "emulate": "catalog:",
+    "lefthook": "^2.3.3",
     "typescript": "^5.8.0",
     "varlock": "catalog:",
     "vite-plus": "catalog:"

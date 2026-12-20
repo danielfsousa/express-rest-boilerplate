@@ -57,6 +57,7 @@ allowBuilds:
   '@astryxdesign/core': true
   cpu-features: false
   esbuild: true
+  lefthook: true
   msw: false
   protobufjs: false
   ssh2: false
