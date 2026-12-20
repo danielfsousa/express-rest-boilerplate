@@ -21,13 +21,13 @@ export const OPENAPI_DOCUMENT_CONFIG = {
     { url: 'https://api.typescript-blueprint.localhost', description: 'Portless local HTTPS' },
   ],
   tags: [
-    { name: 'Health', description: 'Liveness and database readiness probes' },
-    { name: 'Stores', description: 'Multi-tenant workspace & store management' },
-    { name: 'Books', description: 'Tenant-scoped catalog CRUD and cover uploads' },
-    { name: 'Orders', description: 'Customer checkout, order tracking, and fulfillment' },
-    { name: 'Exports', description: 'Asynchronous CSV exports via pg-boss and S3' },
-    { name: 'Billing', description: 'Fake / emulated payment checkout and plan management' },
-    { name: 'Admin', description: 'Platform administration and user impersonation' },
+    { name: 'health', description: 'Liveness and database readiness probes' },
+    { name: 'stores', description: 'Multi-tenant workspace & store management' },
+    { name: 'books', description: 'Tenant-scoped catalog CRUD and cover uploads' },
+    { name: 'orders', description: 'Customer checkout, order tracking, and fulfillment' },
+    { name: 'exports', description: 'Asynchronous CSV exports via pg-boss and S3' },
+    { name: 'billing', description: 'Fake / emulated payment checkout and plan management' },
+    { name: 'admin', description: 'Platform administration and user impersonation' },
   ],
 };
 

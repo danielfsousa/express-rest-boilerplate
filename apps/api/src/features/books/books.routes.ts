@@ -23,7 +23,7 @@ export const listBooksRoute = createRoute({
   operationId: 'listBooks',
   method: 'get',
   path: '/',
-  tags: ['Books'],
+  tags: ['books'],
   summary: 'List books for a store',
   request: {
     params: storeParamSchema,
@@ -45,7 +45,7 @@ export const createBookRoute = createRoute({
   operationId: 'createBook',
   method: 'post',
   path: '/',
-  tags: ['Books'],
+  tags: ['books'],
   summary: 'Create a book in a store',
   request: {
     params: storeParamSchema,
@@ -86,7 +86,7 @@ export const getBookRoute = createRoute({
   operationId: 'getBook',
   method: 'get',
   path: '/{bookId}',
-  tags: ['Books'],
+  tags: ['books'],
   summary: 'Get a single book by id',
   request: {
     params: bookParamSchema,
@@ -107,7 +107,7 @@ export const updateBookRoute = createRoute({
   operationId: 'updateBook',
   method: 'patch',
   path: '/{bookId}',
-  tags: ['Books'],
+  tags: ['books'],
   summary: 'Update a book in a store',
   request: {
     params: bookParamSchema,
@@ -148,7 +148,7 @@ export const deleteBookRoute = createRoute({
   operationId: 'deleteBook',
   method: 'delete',
   path: '/{bookId}',
-  tags: ['Books'],
+  tags: ['books'],
   summary: 'Delete a book from a store',
   request: {
     params: bookParamSchema,
@@ -177,7 +177,7 @@ export const uploadBookCoverRoute = createRoute({
   operationId: 'uploadBookCover',
   method: 'post',
   path: '/{bookId}/cover',
-  tags: ['Books'],
+  tags: ['books'],
   summary: 'Upload a book cover image',
   request: {
     params: bookParamSchema,

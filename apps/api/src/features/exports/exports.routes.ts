@@ -19,7 +19,7 @@ export const createBooksExportRoute = createRoute({
   operationId: 'createBooksExport',
   method: 'post',
   path: '/books',
-  tags: ['Exports'],
+  tags: ['exports'],
   request: {
     params: storeExportParamsSchema,
   },
@@ -47,7 +47,7 @@ export const listExportsRoute = createRoute({
   operationId: 'listStoreExports',
   method: 'get',
   path: '/',
-  tags: ['Exports'],
+  tags: ['exports'],
   request: {
     params: storeExportParamsSchema,
   },
@@ -75,7 +75,7 @@ export const getExportRoute = createRoute({
   operationId: 'getStoreExport',
   method: 'get',
   path: '/{exportId}',
-  tags: ['Exports'],
+  tags: ['exports'],
   request: {
     params: exportItemParamsSchema,
   },

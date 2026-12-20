@@ -15,7 +15,7 @@ export const listStoresRoute = createRoute({
   operationId: 'listStores',
   method: 'get',
   path: '/',
-  tags: ['Stores'],
+  tags: ['stores'],
   summary: 'List stores for the authenticated merchant',
   responses: {
     200: {
@@ -33,7 +33,7 @@ export const createStoreRoute = createRoute({
   operationId: 'createStore',
   method: 'post',
   path: '/',
-  tags: ['Stores'],
+  tags: ['stores'],
   summary: 'Create a store',
   request: {
     body: {
@@ -65,7 +65,7 @@ export const getStoreRoute = createRoute({
   operationId: 'getStore',
   method: 'get',
   path: '/{storeSlug}',
-  tags: ['Stores'],
+  tags: ['stores'],
   summary: 'Get public store details by slug',
   request: {
     params: storeSlugParamSchema,
@@ -86,7 +86,7 @@ export const updateStoreRoute = createRoute({
   operationId: 'updateStore',
   method: 'patch',
   path: '/{storeSlug}',
-  tags: ['Stores'],
+  tags: ['stores'],
   summary: 'Update store settings (owner only)',
   request: {
     params: storeSlugParamSchema,

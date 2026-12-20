@@ -5,7 +5,7 @@ export const healthLiveRoute = createRoute({
   operationId: 'getHealthLive',
   method: 'get',
   path: '/live',
-  tags: ['Health'],
+  tags: ['health'],
   summary: 'Liveness probe',
   responses: {
     200: {
@@ -23,7 +23,7 @@ export const healthReadyRoute = createRoute({
   operationId: 'getHealthReady',
   method: 'get',
   path: '/ready',
-  tags: ['Health'],
+  tags: ['health'],
   summary: 'Readiness probe',
   responses: {
     200: {

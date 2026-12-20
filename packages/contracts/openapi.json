@@ -17,31 +17,31 @@
   ],
   "tags": [
     {
-      "name": "Health",
+      "name": "health",
       "description": "Liveness and database readiness probes"
     },
     {
-      "name": "Stores",
+      "name": "stores",
       "description": "Multi-tenant workspace & store management"
     },
     {
-      "name": "Books",
+      "name": "books",
       "description": "Tenant-scoped catalog CRUD and cover uploads"
     },
     {
-      "name": "Orders",
+      "name": "orders",
       "description": "Customer checkout, order tracking, and fulfillment"
     },
     {
-      "name": "Exports",
+      "name": "exports",
       "description": "Asynchronous CSV exports via pg-boss and S3"
     },
     {
-      "name": "Billing",
+      "name": "billing",
       "description": "Fake / emulated payment checkout and plan management"
     },
     {
-      "name": "Admin",
+      "name": "admin",
       "description": "Platform administration and user impersonation"
     }
   ],
@@ -53,7 +53,7 @@
     "/health/live": {
       "get": {
         "operationId": "getHealthLive",
-        "tags": ["Health"],
+        "tags": ["health"],
         "summary": "Liveness probe",
         "responses": {
           "200": {
@@ -79,7 +79,7 @@
     "/health/ready": {
       "get": {
         "operationId": "getHealthReady",
-        "tags": ["Health"],
+        "tags": ["health"],
         "summary": "Readiness probe",
         "responses": {
           "200": {
@@ -142,7 +142,7 @@
     "/api/v1/admin/overview": {
       "get": {
         "operationId": "getAdminOverview",
-        "tags": ["Admin"],
+        "tags": ["admin"],
         "summary": "Get SaaS platform overview across all tenant stores, subscriptions, and users",
         "responses": {
           "200": {
@@ -324,7 +324,7 @@
     "/api/v1/admin/stores/{storeSlug}/plan": {
       "patch": {
         "operationId": "updateAdminStorePlan",
-        "tags": ["Admin"],
+        "tags": ["admin"],
         "summary": "Override a tenant store subscription plan and status",
         "parameters": [
           {
@@ -474,7 +474,7 @@
     "/api/v1/admin/users/{userId}": {
       "patch": {
         "operationId": "updateAdminUser",
-        "tags": ["Admin"],
+        "tags": ["admin"],
         "summary": "Update a user platform role or ban status",
         "parameters": [
           {
@@ -629,7 +629,7 @@
     "/api/v1/stores/{storeSlug}": {
       "get": {
         "operationId": "getStore",
-        "tags": ["Stores"],
+        "tags": ["stores"],
         "summary": "Get public store details by slug",
         "parameters": [
           {
@@ -696,7 +696,7 @@
       },
       "patch": {
         "operationId": "updateStore",
-        "tags": ["Stores"],
+        "tags": ["stores"],
         "summary": "Update store settings (owner only)",
         "parameters": [
           {
@@ -819,7 +819,7 @@
     "/api/v1/stores": {
       "get": {
         "operationId": "listStores",
-        "tags": ["Stores"],
+        "tags": ["stores"],
         "summary": "List stores for the authenticated merchant",
         "responses": {
           "200": {
@@ -884,7 +884,7 @@
       },
       "post": {
         "operationId": "createStore",
-        "tags": ["Stores"],
+        "tags": ["stores"],
         "summary": "Create a store",
         "requestBody": {
           "required": true,
@@ -1004,7 +1004,7 @@
     "/api/v1/stores/{storeSlug}/books": {
       "get": {
         "operationId": "listBooks",
-        "tags": ["Books"],
+        "tags": ["books"],
         "summary": "List books for a store",
         "parameters": [
           {
@@ -1171,7 +1171,7 @@
       },
       "post": {
         "operationId": "createBook",
-        "tags": ["Books"],
+        "tags": ["books"],
         "summary": "Create a book in a store",
         "parameters": [
           {
@@ -1397,7 +1397,7 @@
     "/api/v1/stores/{storeSlug}/books/{bookId}": {
       "get": {
         "operationId": "getBook",
-        "tags": ["Books"],
+        "tags": ["books"],
         "summary": "Get a single book by id",
         "parameters": [
           {
@@ -1514,7 +1514,7 @@
       },
       "patch": {
         "operationId": "updateBook",
-        "tags": ["Books"],
+        "tags": ["books"],
         "summary": "Update a book in a store",
         "parameters": [
           {
@@ -1742,7 +1742,7 @@
       },
       "delete": {
         "operationId": "deleteBook",
-        "tags": ["Books"],
+        "tags": ["books"],
         "summary": "Delete a book from a store",
         "parameters": [
           {
@@ -1836,7 +1836,7 @@
     "/api/v1/stores/{storeSlug}/books/{bookId}/cover": {
       "post": {
         "operationId": "uploadBookCover",
-        "tags": ["Books"],
+        "tags": ["books"],
         "summary": "Upload a book cover image",
         "parameters": [
           {
@@ -1996,7 +1996,7 @@
     "/api/v1/stores/{storeSlug}/orders": {
       "post": {
         "operationId": "createOrder",
-        "tags": ["Orders"],
+        "tags": ["orders"],
         "summary": "Place an order for one or more books",
         "parameters": [
           {
@@ -2189,7 +2189,7 @@
       },
       "get": {
         "operationId": "listOrders",
-        "tags": ["Orders"],
+        "tags": ["orders"],
         "summary": "List orders for a store (merchant only)",
         "parameters": [
           {
@@ -2375,7 +2375,7 @@
     "/api/v1/stores/{storeSlug}/orders/{orderId}": {
       "get": {
         "operationId": "getOrder",
-        "tags": ["Orders"],
+        "tags": ["orders"],
         "summary": "Get order details by id",
         "parameters": [
           {
@@ -2516,7 +2516,7 @@
     "/api/v1/stores/{storeSlug}/orders/{orderId}/status": {
       "patch": {
         "operationId": "updateOrderStatus",
-        "tags": ["Orders"],
+        "tags": ["orders"],
         "summary": "Transition order status (merchant only)",
         "parameters": [
           {
@@ -2722,7 +2722,7 @@
     "/api/v1/stores/{storeSlug}/exports/books": {
       "post": {
         "operationId": "createBooksExport",
-        "tags": ["Exports"],
+        "tags": ["exports"],
         "parameters": [
           {
             "schema": {
@@ -2839,7 +2839,7 @@
     "/api/v1/stores/{storeSlug}/exports": {
       "get": {
         "operationId": "listStoreExports",
-        "tags": ["Exports"],
+        "tags": ["exports"],
         "parameters": [
           {
             "schema": {
@@ -2965,7 +2965,7 @@
     "/api/v1/stores/{storeSlug}/exports/{exportId}": {
       "get": {
         "operationId": "getStoreExport",
-        "tags": ["Exports"],
+        "tags": ["exports"],
         "parameters": [
           {
             "schema": {
@@ -3091,7 +3091,7 @@
     "/api/v1/stores/{storeSlug}/billing": {
       "get": {
         "operationId": "getStoreBilling",
-        "tags": ["Billing"],
+        "tags": ["billing"],
         "summary": "Get store subscription plan and published-book usage",
         "parameters": [
           {
@@ -3199,7 +3199,7 @@
     "/api/v1/stores/{storeSlug}/billing/upgrade": {
       "post": {
         "operationId": "upgradeStoreBilling",
-        "tags": ["Billing"],
+        "tags": ["billing"],
         "summary": "Upgrade store subscription to Pro",
         "parameters": [
           {

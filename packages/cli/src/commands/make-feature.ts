@@ -33,7 +33,7 @@ export const list${pascalName}Route = createRoute({
   method: 'get',
   path: '/',
   operationId: 'list${pascalName}',
-  tags: ['${pascalName}'],
+  tags: ['${featureName}'],
   summary: 'List ${featureName} items',
   responses: {
     200: {

@@ -21,7 +21,7 @@ export const getAdminOverviewRoute = createRoute({
   operationId: 'getAdminOverview',
   method: 'get',
   path: '/overview',
-  tags: ['Admin'],
+  tags: ['admin'],
   summary: 'Get SaaS platform overview across all tenant stores, subscriptions, and users',
   responses: {
     200: {
@@ -43,7 +43,7 @@ export const updateAdminStorePlanRoute = createRoute({
   operationId: 'updateAdminStorePlan',
   method: 'patch',
   path: '/stores/{storeSlug}/plan',
-  tags: ['Admin'],
+  tags: ['admin'],
   summary: 'Override a tenant store subscription plan and status',
   request: {
     params: storeParamSchema,
@@ -75,7 +75,7 @@ export const updateAdminUserRoute = createRoute({
   operationId: 'updateAdminUser',
   method: 'patch',
   path: '/users/{userId}',
-  tags: ['Admin'],
+  tags: ['admin'],
   summary: 'Update a user platform role or ban status',
   request: {
     params: userParamSchema,

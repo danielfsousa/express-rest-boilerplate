@@ -20,7 +20,7 @@ export const createOrderRoute = createRoute({
   operationId: 'createOrder',
   method: 'post',
   path: '/',
-  tags: ['Orders'],
+  tags: ['orders'],
   summary: 'Place an order for one or more books',
   request: {
     params: storeParamSchema,
@@ -49,7 +49,7 @@ export const listOrdersRoute = createRoute({
   operationId: 'listOrders',
   method: 'get',
   path: '/',
-  tags: ['Orders'],
+  tags: ['orders'],
   summary: 'List orders for a store (merchant only)',
   request: {
     params: storeParamSchema,
@@ -78,7 +78,7 @@ export const getOrderRoute = createRoute({
   operationId: 'getOrder',
   method: 'get',
   path: '/{orderId}',
-  tags: ['Orders'],
+  tags: ['orders'],
   summary: 'Get order details by id',
   request: {
     params: orderParamSchema,
@@ -99,7 +99,7 @@ export const updateOrderStatusRoute = createRoute({
   operationId: 'updateOrderStatus',
   method: 'patch',
   path: '/{orderId}/status',
-  tags: ['Orders'],
+  tags: ['orders'],
   summary: 'Transition order status (merchant only)',
   request: {
     params: orderParamSchema,
