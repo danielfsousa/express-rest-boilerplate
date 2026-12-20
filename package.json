@@ -60,6 +60,7 @@
     "test:cov": "vp test run --coverage",
     "test:e2e": "playwright test --project=journeys",
     "test:e2e:smoke": "playwright test --project=smoke",
+    "test:bench": "k6 run load-tests/api-benchmark.k6.js",
     "test:load:smoke": "k6 run load-tests/api-smoke.k6.js",
     "test:load": "k6 run load-tests/storefront-load.k6.js",
     "prepare": "lefthook install"

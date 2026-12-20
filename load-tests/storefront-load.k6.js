@@ -3,9 +3,6 @@ import http from 'k6/http';
 import { Rate, Trend } from 'k6/metrics';
 
 const BASE_URL = (__ENV.BASE_URL || '').replace(/\/+$/, '');
-if (!BASE_URL) {
-  throw new Error('Set BASE_URL to the API URL returned by pnpm --silent run portless-cli get api.');
-}
 const STORE_SLUG = __ENV.STORE_SLUG || 'default';
 
 const catalogLatency = new Trend('catalog_duration', true);
@@ -26,6 +23,14 @@ export const options = {
     load_errors: ['rate<0.01'],
   },
 };
+
+export function setup() {
+  if (!BASE_URL) {
+    throw new Error(
+      'Set BASE_URL to the API URL returned by pnpm --silent run portless-cli get api.',
+    );
+  }
+}
 
 export default function storefrontLoad() {
   group('Storefront catalog browse', () => {

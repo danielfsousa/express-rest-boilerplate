@@ -43,7 +43,7 @@ jobs:
       - name: Verify OpenAPI spec and Orval SDK freshness
         run: |
           pnpm run api:sync
-          git diff --exit-code packages/contracts/openapi.json packages/contracts/src/generated packages/api-client/src/generated
+          git diff --exit-code packages/contracts/openapi.json packages/contracts/src/generated packages/apikit/src/generated
 
       - name: Validate React JSX email templates (dry-run)
         run: pnpm run email:templates:dry-run
@@ -219,7 +219,8 @@ jobs:
       - name: Setup mise (k6)
         uses: jdx/mise-action@v2
 
-      - name: Validate k6 load test scripts
+      - name: Validate k6 benchmark and load test scripts
         run: |
+          k6 inspect load-tests/api-benchmark.k6.js
           k6 inspect load-tests/api-smoke.k6.js
           k6 inspect load-tests/storefront-load.k6.js
