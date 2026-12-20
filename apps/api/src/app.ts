@@ -16,7 +16,10 @@ import { createRateLimitMiddleware } from '#/middleware/rate-limit.ts';
 import { createTurnstileMiddleware } from '#/middleware/turnstile.ts';
 import { createAdminRouter } from './features/admin/admin.handlers.ts';
 import type { AuthInstance } from './features/auth/auth.service.ts';
-import { createBillingRouter } from './features/billing/billing.handlers.ts';
+import {
+  createBillingRouter,
+  createBillingWebhookRouter,
+} from './features/billing/billing.handlers.ts';
 import {
   createMemoryPaymentGateway,
   createStripePaymentGateway,
@@ -133,7 +136,7 @@ export function createApp({
     app.use('/api/auth/request-password-reset', turnstile);
   }
 
-  app.route('/', createHealthRouter(dbHealth));
+  app.route('/health', createHealthRouter(dbHealth));
 
   if (auth) {
     app.on(['POST', 'GET'], '/api/auth/*', (c) => auth.handler(c.req.raw));
@@ -141,11 +144,11 @@ export function createApp({
 
   if (db && auth) {
     if (adminEnabled) {
-      app.route('/', createAdminRouter({ db, auth }));
+      app.route('/api/v1/admin', createAdminRouter({ db, auth }));
     }
-    app.route('/', createStoresRouter({ db, auth, multiTenancyEnabled }));
+    app.route('/api/v1/stores', createStoresRouter({ db, auth, multiTenancyEnabled }));
     app.route(
-      '/',
+      '/api/v1/stores/:storeSlug/books',
       createBooksRouter({
         db,
         auth,
@@ -163,7 +166,7 @@ export function createApp({
       : undefined;
 
     app.route(
-      '/',
+      '/api/v1/stores/:storeSlug/orders',
       createOrdersRouter({
         db,
         auth,
@@ -176,7 +179,7 @@ export function createApp({
     );
 
     app.route(
-      '/',
+      '/api/v1/stores/:storeSlug/exports',
       createExportsRouter({
         db,
         auth,
@@ -201,7 +204,7 @@ export function createApp({
 
     if (billingEnabled) {
       app.route(
-        '/',
+        '/api/v1/stores/:storeSlug/billing',
         createBillingRouter({
           db,
           auth,
@@ -210,6 +213,16 @@ export function createApp({
           proPriceId: stripeProPriceId,
           webOrigin,
           multiTenancyEnabled,
+          jobQueue,
+          realtimeBroker,
+        }),
+      );
+      app.route(
+        '/api/v1/webhooks',
+        createBillingWebhookRouter({
+          db,
+          stripe: stripeClient,
+          webhookSecret: stripeWebhookSecret,
           jobQueue,
           realtimeBroker,
         }),
@@ -241,10 +254,10 @@ function createAppRoutesType(options: {
   webOrigin: string;
 }) {
   return new OpenAPIHono()
-    .route('/', createHealthRouter(options.dbHealth))
-    .route('/', createAdminRouter({ db: options.db, auth: options.auth }))
+    .route('/health', createHealthRouter(options.dbHealth))
+    .route('/api/v1/admin', createAdminRouter({ db: options.db, auth: options.auth }))
     .route(
-      '/',
+      '/api/v1/stores',
       createStoresRouter({
         db: options.db,
         auth: options.auth,
@@ -252,7 +265,7 @@ function createAppRoutesType(options: {
       }),
     )
     .route(
-      '/',
+      '/api/v1/stores/:storeSlug/books',
       createBooksRouter({
         db: options.db,
         auth: options.auth,
@@ -262,7 +275,7 @@ function createAppRoutesType(options: {
       }),
     )
     .route(
-      '/',
+      '/api/v1/stores/:storeSlug/orders',
       createOrdersRouter({
         db: options.db,
         auth: options.auth,
@@ -273,7 +286,7 @@ function createAppRoutesType(options: {
       }),
     )
     .route(
-      '/',
+      '/api/v1/stores/:storeSlug/exports',
       createExportsRouter({
         db: options.db,
         auth: options.auth,
@@ -283,7 +296,7 @@ function createAppRoutesType(options: {
       }),
     )
     .route(
-      '/',
+      '/api/v1/stores/:storeSlug/billing',
       createBillingRouter({
         db: options.db,
         auth: options.auth,
@@ -292,6 +305,16 @@ function createAppRoutesType(options: {
         proPriceId: options.stripeProPriceId,
         webOrigin: options.webOrigin,
         multiTenancyEnabled: options.multiTenancyEnabled,
+        jobQueue: options.jobQueue,
+        realtimeBroker: options.realtimeBroker,
+      }),
+    )
+    .route(
+      '/api/v1/webhooks',
+      createBillingWebhookRouter({
+        db: options.db,
+        stripe: options.stripe,
+        webhookSecret: options.stripeWebhookSecret,
         jobQueue: options.jobQueue,
         realtimeBroker: options.realtimeBroker,
       }),

@@ -27,7 +27,15 @@ Workspace instructions for AI agents and contributors working in `typescript-blu
   - `pnpm run env:codegen` (`varlock codegen` — regenerates `env.d.ts` from `.env.schema`)
   - `pnpm exec varlock load --agent` (validates config with `@sensitive` values redacted)
   - `pnpm run env:scan` (`varlock scan` — scans for leaked secrets)
-- **Tests:** `pnpm run test` (`vp test run`) and `pnpm run test:cov` (`vp test run --coverage`)
+- **Tests (see `/writing-tests` skill and `node_modules/@anomaly/tear/skills/tear/SKILL.md`):**
+  - `pnpm run test:fast` (fast agent-turn check: unit + Tear PBT + Tear MBT + EveryState TLA+, no Docker)
+  - `pnpm run test:unit` (Vitest unit, component, and Tear PBT tests)
+  - `pnpm run test:integration` (Testcontainers PostgreSQL + Floci S3 + Stripe `emulate` integration tests)
+  - `pnpm run test:mbt` (Tear model-based concurrency tests via Bun)
+  - `pnpm run test:formal` (EveryState TLA+ formal verification of `specs/OrderSettlement.tla`)
+  - `pnpm run test:e2e` (parallel hermetic Playwright E2E journeys backed by shared MSW factories)
+  - `pnpm run test:e2e:smoke` (thin live `@smoke` E2E check against a running stack)
+  - `pnpm run test:cov` (full Vitest suite with V8 coverage thresholds)
 - **Git hooks:** Managed by Lefthook in `lefthook.yml` (`pnpm exec lefthook run pre-commit`).
 - **Web build (regenerates `apps/web/src/routeTree.gen.ts`):** Run `pnpm --filter @starter/web build` BEFORE `vp check` whenever adding or renaming files under `apps/web/src/routes/`.
 

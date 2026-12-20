@@ -20,7 +20,7 @@ const userParamSchema = z.object({
 export const getAdminOverviewRoute = createRoute({
   operationId: 'getAdminOverview',
   method: 'get',
-  path: '/api/v1/admin/overview',
+  path: '/overview',
   tags: ['Admin'],
   summary: 'Get SaaS platform overview across all tenant stores, subscriptions, and users',
   responses: {
@@ -42,7 +42,7 @@ export const getAdminOverviewRoute = createRoute({
 export const updateAdminStorePlanRoute = createRoute({
   operationId: 'updateAdminStorePlan',
   method: 'patch',
-  path: '/api/v1/admin/stores/{storeSlug}/plan',
+  path: '/stores/{storeSlug}/plan',
   tags: ['Admin'],
   summary: 'Override a tenant store subscription plan and status',
   request: {
@@ -74,7 +74,7 @@ export const updateAdminStorePlanRoute = createRoute({
 export const updateAdminUserRoute = createRoute({
   operationId: 'updateAdminUser',
   method: 'patch',
-  path: '/api/v1/admin/users/{userId}',
+  path: '/users/{userId}',
   tags: ['Admin'],
   summary: 'Update a user platform role or ban status',
   request: {

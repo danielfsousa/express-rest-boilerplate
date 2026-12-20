@@ -18,7 +18,7 @@ export interface CreateAdminRouterOptions {
 export function createAdminRouter({ db, auth }: CreateAdminRouterOptions) {
   const requireAdmin = createRequireAdminMiddleware(auth);
   const router = new OpenAPIHono<{ Variables: AuthVariables }>();
-  router.use('/api/v1/admin/*', requireAdmin);
+  router.use('*', requireAdmin);
 
   return router
     .openapi(getAdminOverviewRoute, async (c) => {

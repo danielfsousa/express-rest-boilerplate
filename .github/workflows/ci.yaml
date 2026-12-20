@@ -6,8 +6,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verify:
+  static-checks:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,8 +32,10 @@ jobs:
           restore-keys: |
             vite-task-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Validate Varlock environment schema
-        run: pnpm exec varlock load --agent
+      - name: Validate Varlock environment schema & scan secrets
+        run: |
+          pnpm exec varlock load --agent
+          pnpm run env:scan
 
       - name: Build workspace packages and web app
         run: pnpm run build
@@ -48,17 +54,11 @@ jobs:
       - name: Filename convention check (ls-lint)
         run: pnpm run lint:ls
 
-      - name: Format and lint check
-        run: pnpm run check
-
-      - name: Type-aware lint
-        run: pnpm run lint
-
-      - name: Typecheck
-        run: pnpm run typecheck
-
-      - name: Unit, component, and integration tests with coverage
-        run: pnpm run test:cov
+      - name: Format, type-aware lint, and typecheck
+        run: |
+          pnpm run check
+          pnpm run lint
+          pnpm run typecheck
 
       - name: Save Vite Task cache
         if: success()
@@ -67,10 +67,12 @@ jobs:
           path: node_modules/.vite/task-cache
           key: ${{ steps.vite-task-cache.outputs.cache-primary-key }}
 
-  upload-email-templates:
+  unit-and-pbt:
     runs-on: ubuntu-latest
-    needs: verify
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v2' || github.ref == 'refs/heads/fullstack') || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -81,41 +83,83 @@ jobs:
           node-version: '26'
           cache: true
 
-      - name: Compile i18n and email templates
-        run: pnpm exec vp run --cache -t @starter/email#build && pnpm --filter @starter/i18n build
+      - name: Run sharded unit, component, and Tear PBT tests (${{ matrix.shard }}/2)
+        run: pnpm exec vp test run --exclude '**/*.integration.test.ts' --shard=${{ matrix.shard }}/2
 
-      - name: Upload email templates to Bird
+  integration:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Vite+ and Node
+        uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version: '26'
+          cache: true
+
+      - name: Run sharded Testcontainers integration tests (${{ matrix.shard }}/2)
         env:
-          BIRD_API_KEY: ${{ secrets.BIRD_API_KEY }}
-        run: |
-          if [ -n "$BIRD_API_KEY" ]; then
-            APP_ENV=prod pnpm run email:templates:upload
-          else
-            echo "::notice::BIRD_API_KEY secret is not configured; running template compilation dry-run instead."
-            pnpm run email:templates:dry-run
-          fi
+          TESTCONTAINERS_RYUK_DISABLED: 'true'
+        run: pnpm exec vp test run '**/*.integration.test.ts' --shard=${{ matrix.shard }}/2 --maxWorkers=2
 
-  terraform:
+  mbt-and-formal:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup mise
+      - name: Setup mise (Node, pnpm, Bun)
         uses: jdx/mise-action@v2
 
-      - name: Terraform format check
-        run: terraform fmt -check -recursive infra/terraform
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Terraform validate
-        working-directory: infra/terraform
-        run: |
-          terraform init -backend=false
-          terraform validate
+      - name: Run Tear model-based tests
+        run: pnpm run test:mbt
 
-  e2e:
+      - name: Run EveryState TLA+ formal verification
+        run: pnpm run test:formal
+
+  e2e-msw:
     runs-on: ubuntu-latest
-    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Vite+ and Node
+        uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version: '26'
+          cache: true
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build i18n and web routes
+        run: pnpm --filter @starter/i18n build
+
+      - name: Run sharded Playwright MSW journeys (${{ matrix.shard }}/2)
+        run: pnpm exec playwright test --project=journeys --shard=${{ matrix.shard }}/2
+
+  e2e-smoke:
+    runs-on: ubuntu-latest
+    needs: [static-checks, integration]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -140,7 +184,7 @@ jobs:
           DATABASE_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/bookstore
         run: pnpm --filter @starter/db db:migrate
 
-      - name: Start emulators, upload email templates, start API and Web, and run Playwright E2E
+      - name: Run live @smoke E2E test
         env:
           DATABASE_URL: postgres://app_user:app_password@127.0.0.1:5432/bookstore
           DATABASE_DIRECT_URL: postgres://app_user:app_password@127.0.0.1:5432/bookstore
@@ -148,19 +192,29 @@ jobs:
           FEATURE_BILLING_ENABLED: 'false'
           E2E_WEB_URL: http://127.0.0.1:3000
           E2E_API_URL: http://127.0.0.1:3001
-          E2E_BIRD_URL: http://127.0.0.1:4010
         run: |
-          pnpm run dev:emulators &
-          for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:4010/__messages >/dev/null; then break; fi
-            sleep 1
-          done
-          pnpm run email:templates:upload
-          curl -sf http://127.0.0.1:4010/__templates >/dev/null
           pnpm --filter @starter/api start &
           pnpm --filter @starter/web dev -- --host 127.0.0.1 --port 3000 &
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:3001/health/live && curl -sf http://127.0.0.1:3000; then break; fi
             sleep 1
           done
-          pnpm run test:e2e
+          pnpm run test:e2e:smoke
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup mise
+        uses: jdx/mise-action@v2
+
+      - name: Terraform format check
+        run: terraform fmt -check -recursive infra/terraform
+
+      - name: Terraform validate
+        working-directory: infra/terraform
+        run: |
+          terraform init -backend=false
+          terraform validate

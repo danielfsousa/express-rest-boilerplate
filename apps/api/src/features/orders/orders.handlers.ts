@@ -44,8 +44,8 @@ export function createOrdersRouter({
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
 
   const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
-  merchantRouter.get('/api/v1/stores/:storeSlug/orders', requireStore);
-  merchantRouter.patch('/api/v1/stores/:storeSlug/orders/:orderId/status', requireStore);
+  merchantRouter.get('/', requireStore);
+  merchantRouter.patch('/:orderId/status', requireStore);
 
   const merchantRoutes = merchantRouter
     .openapi(listOrdersRoute, async (c) => {

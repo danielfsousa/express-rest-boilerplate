@@ -56,10 +56,10 @@ export function createBooksRouter({
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
 
   const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
-  merchantRouter.post('/api/v1/stores/:storeSlug/books', requireStore);
-  merchantRouter.patch('/api/v1/stores/:storeSlug/books/:bookId', requireStore);
-  merchantRouter.delete('/api/v1/stores/:storeSlug/books/:bookId', requireStore);
-  merchantRouter.post('/api/v1/stores/:storeSlug/books/:bookId/cover', requireStore);
+  merchantRouter.post('/', requireStore);
+  merchantRouter.patch('/:bookId', requireStore);
+  merchantRouter.delete('/:bookId', requireStore);
+  merchantRouter.post('/:bookId/cover', requireStore);
 
   const merchantRoutes = merchantRouter
     .openapi(createBookRoute, async (c) => {

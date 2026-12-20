@@ -18,7 +18,7 @@ const exportItemParamsSchema = z.object({
 export const createBooksExportRoute = createRoute({
   operationId: 'createBooksExport',
   method: 'post',
-  path: '/api/v1/stores/{storeSlug}/exports/books',
+  path: '/books',
   tags: ['Exports'],
   request: {
     params: storeExportParamsSchema,
@@ -46,7 +46,7 @@ export const createBooksExportRoute = createRoute({
 export const listExportsRoute = createRoute({
   operationId: 'listStoreExports',
   method: 'get',
-  path: '/api/v1/stores/{storeSlug}/exports',
+  path: '/',
   tags: ['Exports'],
   request: {
     params: storeExportParamsSchema,
@@ -74,7 +74,7 @@ export const listExportsRoute = createRoute({
 export const getExportRoute = createRoute({
   operationId: 'getStoreExport',
   method: 'get',
-  path: '/api/v1/stores/{storeSlug}/exports/{exportId}',
+  path: '/{exportId}',
   tags: ['Exports'],
   request: {
     params: exportItemParamsSchema,

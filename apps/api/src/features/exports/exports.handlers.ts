@@ -29,8 +29,7 @@ export function createExportsRouter({
 }: CreateExportsRouterOptions) {
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
   const router = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
-  router.use('/api/v1/stores/:storeSlug/exports', requireStore);
-  router.use('/api/v1/stores/:storeSlug/exports/*', requireStore);
+  router.use('*', requireStore);
 
   return router
     .openapi(createBooksExportRoute, async (c) => {

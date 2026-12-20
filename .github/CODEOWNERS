@@ -1,0 +1,4 @@
+# Require explicit human review on E2E contracts and formal TLA+ specifications
+# so automated changes cannot weaken verification gates.
+/e2e/ @danielfsousa
+/specs/ @danielfsousa

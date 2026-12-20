@@ -19,7 +19,7 @@ const orderParamSchema = z.object({
 export const createOrderRoute = createRoute({
   operationId: 'createOrder',
   method: 'post',
-  path: '/api/v1/stores/{storeSlug}/orders',
+  path: '/',
   tags: ['Orders'],
   summary: 'Place an order for one or more books',
   request: {
@@ -48,7 +48,7 @@ export const createOrderRoute = createRoute({
 export const listOrdersRoute = createRoute({
   operationId: 'listOrders',
   method: 'get',
-  path: '/api/v1/stores/{storeSlug}/orders',
+  path: '/',
   tags: ['Orders'],
   summary: 'List orders for a store (merchant only)',
   request: {
@@ -77,7 +77,7 @@ export const listOrdersRoute = createRoute({
 export const getOrderRoute = createRoute({
   operationId: 'getOrder',
   method: 'get',
-  path: '/api/v1/stores/{storeSlug}/orders/{orderId}',
+  path: '/{orderId}',
   tags: ['Orders'],
   summary: 'Get order details by id',
   request: {
@@ -98,7 +98,7 @@ export const getOrderRoute = createRoute({
 export const updateOrderStatusRoute = createRoute({
   operationId: 'updateOrderStatus',
   method: 'patch',
-  path: '/api/v1/stores/{storeSlug}/orders/{orderId}/status',
+  path: '/{orderId}/status',
   tags: ['Orders'],
   summary: 'Transition order status (merchant only)',
   request: {

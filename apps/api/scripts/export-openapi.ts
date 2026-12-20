@@ -41,36 +41,56 @@ import { OPENAPI_DOCUMENT_CONFIG } from '../src/openapi.ts';
 const currentDir = import.meta.dirname;
 const outputPath = resolve(currentDir, '../openapi.json');
 
-const routes = [
-  healthLiveRoute,
-  healthReadyRoute,
-  getAdminOverviewRoute,
-  updateAdminStorePlanRoute,
-  updateAdminUserRoute,
-  listStoresRoute,
-  createStoreRoute,
-  getStoreRoute,
-  updateStoreRoute,
-  listBooksRoute,
-  createBookRoute,
-  getBookRoute,
-  updateBookRoute,
-  deleteBookRoute,
-  uploadBookCoverRoute,
-  createOrderRoute,
-  listOrdersRoute,
-  getOrderRoute,
-  updateOrderStatusRoute,
-  createBooksExportRoute,
-  listExportsRoute,
-  getExportRoute,
-  getStoreBillingRoute,
-  upgradeStoreBillingRoute,
-];
+const ROUTE_GROUPS = [
+  { prefix: '/health', routes: [healthLiveRoute, healthReadyRoute] },
+  {
+    prefix: '/api/v1/admin',
+    routes: [getAdminOverviewRoute, updateAdminStorePlanRoute, updateAdminUserRoute],
+  },
+  {
+    prefix: '/api/v1/stores',
+    routes: [listStoresRoute, createStoreRoute, getStoreRoute, updateStoreRoute],
+  },
+  {
+    prefix: '/api/v1/stores/{storeSlug}/books',
+    routes: [
+      listBooksRoute,
+      createBookRoute,
+      getBookRoute,
+      updateBookRoute,
+      deleteBookRoute,
+      uploadBookCoverRoute,
+    ],
+  },
+  {
+    prefix: '/api/v1/stores/{storeSlug}/orders',
+    routes: [createOrderRoute, listOrdersRoute, getOrderRoute, updateOrderStatusRoute],
+  },
+  {
+    prefix: '/api/v1/stores/{storeSlug}/exports',
+    routes: [createBooksExportRoute, listExportsRoute, getExportRoute],
+  },
+  {
+    prefix: '/api/v1/stores/{storeSlug}/billing',
+    routes: [getStoreBillingRoute, upgradeStoreBillingRoute],
+  },
+] as const;
+
+function joinOpenApiPath(prefix: string, routePath: string): string {
+  if (routePath === '/') {
+    return prefix;
+  }
+  return `${prefix}${routePath}`;
+}
 
 const app = new OpenAPIHono();
-for (const route of routes) {
-  app.openAPIRegistry.registerPath(route);
+for (const group of ROUTE_GROUPS) {
+  for (const route of group.routes) {
+    app.openAPIRegistry.registerPath({
+      ...route,
+      path: joinOpenApiPath(group.prefix, route.path),
+    });
+  }
 }
 
 const document = app.getOpenAPI31Document(OPENAPI_DOCUMENT_CONFIG);

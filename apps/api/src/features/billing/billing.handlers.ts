@@ -40,10 +40,9 @@ export function createBillingRouter({
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
 
   const storeRoutes = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
-  storeRoutes.use('/api/v1/stores/:storeSlug/billing', requireStore);
-  storeRoutes.use('/api/v1/stores/:storeSlug/billing/*', requireStore);
+  storeRoutes.use('*', requireStore);
 
-  const chainedStoreRoutes = storeRoutes
+  return storeRoutes
     .openapi(getStoreBillingRoute, async (c) => {
       const summary = await getStoreBillingSummary(db, c.get('store').id);
       return c.json(summary, 200);
@@ -61,9 +60,25 @@ export function createBillingRouter({
       });
       return c.json(result, 200);
     });
+}
 
-  return new OpenAPIHono().route('/', chainedStoreRoutes).post(
-    '/api/v1/webhooks/stripe',
+export interface CreateBillingWebhookRouterOptions {
+  db: Database;
+  stripe?: Stripe | undefined;
+  webhookSecret: string;
+  jobQueue?: JobQueue | undefined;
+  realtimeBroker?: RealtimeBroker | undefined;
+}
+
+export function createBillingWebhookRouter({
+  db,
+  stripe,
+  webhookSecret,
+  jobQueue,
+  realtimeBroker,
+}: CreateBillingWebhookRouterOptions) {
+  return new OpenAPIHono().post(
+    '/stripe',
     defineHandler(async (c) => {
       const rawBody = await c.req.text();
       const signature = c.req.header('stripe-signature');

@@ -22,7 +22,7 @@ const bookParamSchema = z.object({
 export const listBooksRoute = createRoute({
   operationId: 'listBooks',
   method: 'get',
-  path: '/api/v1/stores/{storeSlug}/books',
+  path: '/',
   tags: ['Books'],
   summary: 'List books for a store',
   request: {
@@ -44,7 +44,7 @@ export const listBooksRoute = createRoute({
 export const createBookRoute = createRoute({
   operationId: 'createBook',
   method: 'post',
-  path: '/api/v1/stores/{storeSlug}/books',
+  path: '/',
   tags: ['Books'],
   summary: 'Create a book in a store',
   request: {
@@ -85,7 +85,7 @@ export const createBookRoute = createRoute({
 export const getBookRoute = createRoute({
   operationId: 'getBook',
   method: 'get',
-  path: '/api/v1/stores/{storeSlug}/books/{bookId}',
+  path: '/{bookId}',
   tags: ['Books'],
   summary: 'Get a single book by id',
   request: {
@@ -106,7 +106,7 @@ export const getBookRoute = createRoute({
 export const updateBookRoute = createRoute({
   operationId: 'updateBook',
   method: 'patch',
-  path: '/api/v1/stores/{storeSlug}/books/{bookId}',
+  path: '/{bookId}',
   tags: ['Books'],
   summary: 'Update a book in a store',
   request: {
@@ -147,7 +147,7 @@ export const updateBookRoute = createRoute({
 export const deleteBookRoute = createRoute({
   operationId: 'deleteBook',
   method: 'delete',
-  path: '/api/v1/stores/{storeSlug}/books/{bookId}',
+  path: '/{bookId}',
   tags: ['Books'],
   summary: 'Delete a book from a store',
   request: {
@@ -176,7 +176,7 @@ export const deleteBookRoute = createRoute({
 export const uploadBookCoverRoute = createRoute({
   operationId: 'uploadBookCover',
   method: 'post',
-  path: '/api/v1/stores/{storeSlug}/books/{bookId}/cover',
+  path: '/{bookId}/cover',
   tags: ['Books'],
   summary: 'Upload a book cover image',
   request: {

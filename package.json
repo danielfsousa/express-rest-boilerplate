@@ -43,8 +43,14 @@
     "env:codegen": "varlock codegen",
     "env:scan": "varlock scan",
     "test": "vp test run",
+    "test:unit": "vp test run --exclude '**/*.integration.test.ts'",
+    "test:integration": "vp test run '**/*.integration.test.ts'",
+    "test:mbt": "tear test apps/api/test/tear/rate-limit.tear.ts --runs 100 && tear test packages/runtime/test/tear/realtime-broker.tear.ts --runs 100",
+    "test:formal": "everystate specs/OrderSettlement.tla",
+    "test:fast": "pnpm run test:unit && pnpm run test:mbt && pnpm run test:formal",
     "test:cov": "vp test run --coverage",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=journeys",
+    "test:e2e:smoke": "playwright test --project=smoke",
     "prepare": "lefthook install"
   },
   "devDependencies": {

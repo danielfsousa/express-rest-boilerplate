@@ -4,7 +4,7 @@ import { healthLiveResponseSchema, healthReadyResponseSchema } from '@starter/co
 export const healthLiveRoute = createRoute({
   operationId: 'getHealthLive',
   method: 'get',
-  path: '/health/live',
+  path: '/live',
   tags: ['Health'],
   summary: 'Liveness probe',
   responses: {
@@ -22,7 +22,7 @@ export const healthLiveRoute = createRoute({
 export const healthReadyRoute = createRoute({
   operationId: 'getHealthReady',
   method: 'get',
-  path: '/health/ready',
+  path: '/ready',
   tags: ['Health'],
   summary: 'Readiness probe',
   responses: {

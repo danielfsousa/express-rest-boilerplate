@@ -26,8 +26,8 @@ export function createStoresRouter({ db, auth, multiTenancyEnabled }: CreateStor
   const requireAuth = createRequireAuthMiddleware(auth);
 
   const authedRouter = new OpenAPIHono<{ Variables: AuthVariables }>();
-  authedRouter.use('/api/v1/stores', requireAuth);
-  authedRouter.patch('/api/v1/stores/:storeSlug', requireAuth);
+  authedRouter.use('/', requireAuth);
+  authedRouter.patch('/:storeSlug', requireAuth);
 
   const authedRoutes = authedRouter
     .openapi(listStoresRoute, async (c) => {
