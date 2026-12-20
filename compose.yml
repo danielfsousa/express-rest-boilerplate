@@ -7,6 +7,8 @@ services:
       POSTGRES_DB: bookstore
     ports:
       - '127.0.0.1:${POSTGRES_HOST_PORT:-0}:5432'
+    labels:
+      portless.enable: 'false'
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/docker/postgres/init-app-user.sql:/docker-entrypoint-initdb.d/01-init-app-user.sql:ro
@@ -20,12 +22,17 @@ services:
     image: floci/floci:latest
     ports:
       - '127.0.0.1:${FLOCI_HOST_PORT:-4566}:4566'
+    labels:
+      portless.name: s3
+      portless.ports: '4566'
 
   floci-init:
     image: curlimages/curl:latest
     depends_on:
       - floci
     restart: 'no'
+    labels:
+      portless.enable: 'false'
     entrypoint:
       - /bin/sh
       - -c
@@ -40,6 +47,9 @@ services:
     ports:
       - '127.0.0.1:${GRAFANA_HOST_PORT:-0}:3000'
       - '127.0.0.1:${OTLP_HTTP_HOST_PORT:-0}:4318'
+    labels:
+      portless.name: grafana
+      portless.ports: '3000'
 
 volumes:
   postgres_data:

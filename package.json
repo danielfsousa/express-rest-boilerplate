@@ -15,6 +15,9 @@
   "type": "module",
   "scripts": {
     "dev": "portless",
+    "dev:all": "portless compose up -d && portless",
+    "infra:up": "portless compose up -d",
+    "infra:down": "portless compose down",
     "dev:api": "vp run @starter/api#dev",
     "dev:web": "vp run @starter/web#dev",
     "dev:worker": "vp run @starter/worker#dev",
