@@ -218,3 +218,17 @@ jobs:
         run: |
           terraform init -backend=false
           terraform validate
+
+  load-test-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup mise (k6)
+        uses: jdx/mise-action@v2
+
+      - name: Validate k6 load test scripts
+        run: |
+          k6 inspect load-tests/api-smoke.k6.js
+          k6 inspect load-tests/storefront-load.k6.js

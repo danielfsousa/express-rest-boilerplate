@@ -18,6 +18,7 @@ Follow this layer decision matrix and repository contract whenever adding or upd
 | Multi-actor state-machine protocols (checkout, webhook idempotency, locking) | **EveryState (TLA+)** | `pnpm run test:formal` |
 | Golden-path user journeys & cross-page browser failures (`401`, `404`, `409`, `500`, reload persistence) | **Playwright E2E + Shared MSW** | `pnpm run test:e2e` |
 | Unmocked live stack contract smoke check | **Playwright `@smoke`** | `pnpm run test:e2e:smoke` |
+| API latency, throughput, and SLO regression checks | **Grafana k6 (`load-tests/*.k6.js`)** | `pnpm run test:load:smoke` / `pnpm run test:load` |
 
 ## 2. Single-Line Commands
 

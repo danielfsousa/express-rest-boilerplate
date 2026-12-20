@@ -35,6 +35,7 @@ Workspace instructions for AI agents and contributors working in `typescript-blu
   - `pnpm run test:formal` (EveryState TLA+ formal verification of `specs/OrderSettlement.tla`)
   - `pnpm run test:e2e` (parallel hermetic Playwright E2E journeys backed by shared MSW factories)
   - `pnpm run test:e2e:smoke` (thin live `@smoke` E2E check against a running stack)
+  - `pnpm run test:load:smoke` / `pnpm run test:load` (k6 performance & load tests under `load-tests/`)
   - `pnpm run test:cov` (full Vitest suite with V8 coverage thresholds)
 - **Git hooks:** Managed by Lefthook in `lefthook.yml` (`pnpm exec lefthook run pre-commit`).
 - **Web build (regenerates `apps/web/src/routeTree.gen.ts`):** Run `pnpm --filter @starter/web build` BEFORE `vp check` whenever adding or renaming files under `apps/web/src/routes/`.
