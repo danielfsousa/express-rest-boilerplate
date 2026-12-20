@@ -34,14 +34,34 @@ ignore:
   - .zed
   - .vite-hooks
   - .github
-  - '**/.tanstack'
-  - '**/.storybook'
-  - '**/.terraform'
-  - '**/node_modules'
-  - '**/dist'
-  - '**/.output'
-  - '**/coverage'
-  - '**/storybook-static'
+  - node_modules
+  - coverage
+  - dist
+  - apps/api/node_modules
+  - apps/api/dist
+  - apps/web/node_modules
+  - apps/web/dist
+  - apps/web/.tanstack
+  - apps/web/.output
+  - apps/worker/node_modules
+  - apps/worker/dist
+  - packages/contracts/node_modules
+  - packages/contracts/dist
+  - packages/db/node_modules
+  - packages/db/dist
+  - packages/email/node_modules
+  - packages/email/dist
+  - packages/i18n/node_modules
+  - packages/i18n/dist
+  - packages/jobs/node_modules
+  - packages/jobs/dist
+  - packages/runtime/node_modules
+  - packages/runtime/dist
+  - packages/ui/node_modules
+  - packages/ui/dist
+  - packages/ui/.storybook
+  - packages/ui/storybook-static
+  - infra/terraform/.terraform
   - packages/i18n/project.inlang
   - packages/i18n/src/paraglide
   - apps/web/src/lib/api/generated
@@ -53,4 +73,5 @@ ignore:
   - CLAUDE.md
   - DESIGN.md
   - README.md
+  - SECURITY.md
   - Dockerfile
