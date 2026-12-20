@@ -20,53 +20,72 @@ import type { Database } from '@starter/db';
 import type { ObjectStorage } from '@starter/runtime/storage';
 import type { ResolvedStoreContext } from '#/middleware/store-context.ts';
 import { assertCanPublishBook } from '../billing/billing.service.ts';
-
-const ALLOWED_COVER_TYPES = new Map<string, string>([
-  ['image/jpeg', 'jpg'],
-  ['image/png', 'png'],
-  ['image/webp', 'webp'],
-]);
-
-const MAX_COVER_BYTES = 5 * 1024 * 1024;
-
-function toBook(row: typeof books.$inferSelect, storeSlug: string): Book {
-  return {
-    id: row.id,
-    storeId: row.storeId,
-    sku: row.sku,
-    title: row.title,
-    author: row.author,
-    description: row.description,
-    priceCents: row.priceCents,
-    currency: row.currency,
-    stock: row.stock,
-    coverKey: row.coverKey,
-    coverUrl: row.coverKey
-      ? `/api/v1/stores/${encodeURIComponent(storeSlug)}/books/${encodeURIComponent(row.id)}/cover`
-      : null,
-    published: row.published,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  };
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) {
-    return false;
-  }
-  if ('code' in error && error.code === '23505') {
-    return true;
-  }
-  if ('cause' in error) {
-    return isUniqueViolation(error.cause);
-  }
-  return false;
-}
+import {
+  ALLOWED_COVER_TYPES,
+  MAX_COVER_BYTES,
+  buildBookCoverUrl,
+  buildBookUpdatePatch,
+  isUniqueViolation,
+  toBook,
+} from './books.mapper.ts';
 
 export interface ListBooksParams {
   db: Database;
   store: ResolvedStoreContext;
   query: ListBooksQuery;
+}
+
+export type CreateBookResult =
+  | { ok: true; book: Book }
+  | { ok: false; status: 402 | 409; error: string };
+
+export interface CreateBookParams {
+  db: Database;
+  store: ResolvedStoreContext;
+  input: CreateBookInput;
+}
+
+export interface GetBookParams {
+  db: Database;
+  store: ResolvedStoreContext;
+  bookId: string;
+}
+
+export type UpdateBookResult =
+  | { ok: true; book: Book }
+  | { ok: false; status: 402 | 404 | 409; error: string };
+
+export interface UpdateBookParams {
+  db: Database;
+  store: ResolvedStoreContext;
+  bookId: string;
+  input: UpdateBookInput;
+}
+
+export interface DeleteBookParams {
+  db: Database;
+  store: ResolvedStoreContext;
+  bookId: string;
+  storage?: ObjectStorage | undefined;
+}
+
+export type UploadCoverResult =
+  | { ok: true; coverKey: string; coverUrl: string }
+  | { ok: false; status: 400 | 404 | 413 | 503; error: string };
+
+export interface UploadBookCoverParams {
+  db: Database;
+  store: ResolvedStoreContext;
+  bookId: string;
+  file: File;
+  storage?: ObjectStorage | undefined;
+}
+
+export interface GetBookCoverParams {
+  db: Database;
+  store: ResolvedStoreContext;
+  bookId: string;
+  storage?: ObjectStorage | undefined;
 }
 
 export async function listBooksForStore({
@@ -90,7 +109,6 @@ export async function listBooksForStore({
     }
 
     const whereClause = and(...conditions);
-
     const [rows, countRows] = await Promise.all([
       tx
         .select()
@@ -112,16 +130,6 @@ export async function listBooksForStore({
       offset: query.offset,
     };
   });
-}
-
-export type CreateBookResult =
-  | { ok: true; book: Book }
-  | { ok: false; status: 402 | 409; error: string };
-
-export interface CreateBookParams {
-  db: Database;
-  store: ResolvedStoreContext;
-  input: CreateBookInput;
 }
 
 export async function createBookForStore({
@@ -160,42 +168,18 @@ export async function createBookForStore({
     });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return {
-        ok: false,
-        status: 409,
-        error: 'A book with this SKU already exists in this store',
-      };
+      return { ok: false, status: 409, error: 'A book with this SKU already exists in this store' };
     }
     throw error;
   }
 }
 
-export interface GetBookParams {
-  db: Database;
-  store: ResolvedStoreContext;
-  bookId: string;
-}
-
 export async function getBookForStore({ db, store, bookId }: GetBookParams): Promise<Book | null> {
-  const booksRepo = createBooksRepository(db, store.id);
-  const row = await booksRepo.findById(bookId);
-
+  const row = await createBooksRepository(db, store.id).findById(bookId);
   if (!row || (!store.isMember && !row.published)) {
     return null;
   }
-
   return toBook(row, store.slug);
-}
-
-export type UpdateBookResult =
-  | { ok: true; book: Book }
-  | { ok: false; status: 402 | 404 | 409; error: string };
-
-export interface UpdateBookParams {
-  db: Database;
-  store: ResolvedStoreContext;
-  bookId: string;
-  input: UpdateBookInput;
 }
 
 export async function updateBookForStore({
@@ -204,33 +188,7 @@ export async function updateBookForStore({
   bookId,
   input,
 }: UpdateBookParams): Promise<UpdateBookResult> {
-  const patch: Partial<typeof books.$inferInsert> = {
-    updatedAt: new Date(),
-  };
-  if (input.sku !== undefined) {
-    patch.sku = input.sku;
-  }
-  if (input.title !== undefined) {
-    patch.title = input.title;
-  }
-  if (input.author !== undefined) {
-    patch.author = input.author;
-  }
-  if (input.description !== undefined) {
-    patch.description = input.description;
-  }
-  if (input.priceCents !== undefined) {
-    patch.priceCents = input.priceCents;
-  }
-  if (input.currency !== undefined) {
-    patch.currency = input.currency;
-  }
-  if (input.stock !== undefined) {
-    patch.stock = input.stock;
-  }
-  if (input.published !== undefined) {
-    patch.published = input.published;
-  }
+  const patch = buildBookUpdatePatch(input);
 
   try {
     return await withStoreTransaction(db, store.id, async (repos) => {
@@ -256,21 +214,10 @@ export async function updateBookForStore({
     });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return {
-        ok: false,
-        status: 409,
-        error: 'A book with this SKU already exists in this store',
-      };
+      return { ok: false, status: 409, error: 'A book with this SKU already exists in this store' };
     }
     throw error;
   }
-}
-
-export interface DeleteBookParams {
-  db: Database;
-  store: ResolvedStoreContext;
-  bookId: string;
-  storage?: ObjectStorage | undefined;
 }
 
 export async function deleteBookForStore({
@@ -279,30 +226,14 @@ export async function deleteBookForStore({
   bookId,
   storage,
 }: DeleteBookParams): Promise<boolean> {
-  const booksRepo = createBooksRepository(db, store.id);
-  const deleted = await booksRepo.deleteById(bookId);
-
+  const deleted = await createBooksRepository(db, store.id).deleteById(bookId);
   if (!deleted) {
     return false;
   }
-
   if (deleted.coverKey && storage) {
     await storage.deleteObject(deleted.coverKey);
   }
-
   return true;
-}
-
-export type UploadCoverResult =
-  | { ok: true; coverKey: string; coverUrl: string }
-  | { ok: false; status: 400 | 404 | 413 | 503; error: string };
-
-export interface UploadBookCoverParams {
-  db: Database;
-  store: ResolvedStoreContext;
-  bookId: string;
-  file: File;
-  storage?: ObjectStorage | undefined;
 }
 
 export async function uploadBookCover({
@@ -318,19 +249,10 @@ export async function uploadBookCover({
 
   const ext = ALLOWED_COVER_TYPES.get(file.type);
   if (!ext) {
-    return {
-      ok: false,
-      status: 400,
-      error: 'Cover must be image/jpeg, image/png, or image/webp',
-    };
+    return { ok: false, status: 400, error: 'Cover must be image/jpeg, image/png, or image/webp' };
   }
-
   if (file.size > MAX_COVER_BYTES) {
-    return {
-      ok: false,
-      status: 413,
-      error: 'Cover image exceeds 5 MB limit',
-    };
+    return { ok: false, status: 413, error: 'Cover image exceeds 5 MB limit' };
   }
 
   const existing = await getBookForStore({ db, store, bookId });
@@ -338,34 +260,20 @@ export async function uploadBookCover({
     return { ok: false, status: 404, error: 'Book not found' };
   }
 
-  const bytes = new Uint8Array(await file.arrayBuffer());
   const coverKey = `stores/${store.id}/books/${bookId}/cover.${ext}`;
-
   await storage.putObject({
     key: coverKey,
-    body: bytes,
+    body: new Uint8Array(await file.arrayBuffer()),
     contentType: file.type,
   });
 
-  const booksRepo = createBooksRepository(db, store.id);
-  await booksRepo.updateById(bookId, { coverKey, updatedAt: new Date() });
+  await createBooksRepository(db, store.id).updateById(bookId, { coverKey, updatedAt: new Date() });
 
   if (existing.coverKey && existing.coverKey !== coverKey) {
     await storage.deleteObject(existing.coverKey);
   }
 
-  return {
-    ok: true,
-    coverKey,
-    coverUrl: `/api/v1/stores/${encodeURIComponent(store.slug)}/books/${encodeURIComponent(bookId)}/cover`,
-  };
-}
-
-export interface GetBookCoverParams {
-  db: Database;
-  store: ResolvedStoreContext;
-  bookId: string;
-  storage?: ObjectStorage | undefined;
+  return { ok: true, coverKey, coverUrl: buildBookCoverUrl(store.slug, bookId) };
 }
 
 export async function getBookCover({
@@ -377,11 +285,9 @@ export async function getBookCover({
   if (!storage) {
     return null;
   }
-
   const book = await getBookForStore({ db, store, bookId });
   if (!book?.coverKey) {
     return null;
   }
-
   return await storage.getObject(book.coverKey);
 }

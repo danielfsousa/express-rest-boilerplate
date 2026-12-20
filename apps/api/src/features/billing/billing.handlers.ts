@@ -4,6 +4,7 @@ import type { JobQueue } from '@starter/jobs';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
 import { defineHandler } from 'hono/handler';
 import type Stripe from 'stripe';
+import type { DomainEventBus } from '#/events.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
 import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
 import type { AuthInstance } from '../auth/auth.service.ts';
@@ -23,6 +24,7 @@ export interface CreateBillingRouterOptions {
   webOrigin: string;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
+  events?: DomainEventBus | undefined;
 }
 
 export function createBillingRouter({
@@ -34,6 +36,7 @@ export function createBillingRouter({
   webOrigin,
   jobQueue,
   realtimeBroker,
+  events,
 }: CreateBillingRouterOptions) {
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 
@@ -55,6 +58,7 @@ export function createBillingRouter({
         proPriceId,
         webOrigin,
         storeSlug: store.slug,
+        events,
       });
       return c.json(result, 200);
     });
@@ -66,6 +70,7 @@ export interface CreateBillingWebhookRouterOptions {
   webhookSecret: string;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
+  events?: DomainEventBus | undefined;
 }
 
 export function createBillingWebhookRouter({
@@ -74,6 +79,7 @@ export function createBillingWebhookRouter({
   webhookSecret,
   jobQueue,
   realtimeBroker,
+  events,
 }: CreateBillingWebhookRouterOptions) {
   return new OpenAPIHono().post(
     '/stripe',
@@ -88,6 +94,7 @@ export function createBillingWebhookRouter({
         db,
         jobQueue,
         realtimeBroker,
+        events,
       });
       if (!result.ok) {
         c.status(result.status);

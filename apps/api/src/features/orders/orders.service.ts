@@ -1,13 +1,14 @@
 import type { CreateOrderInput, Order, OrderItem, OrderStatus } from '@starter/contracts';
 import { orderStatusSchema } from '@starter/contracts';
 import { createOrdersRepository, createStoresRepository, withStoreTransaction } from '@starter/db';
-import type { Database, orderItems, orders } from '@starter/db';
-import type { Locale } from '@starter/i18n';
+import type { Database } from '@starter/db';
 import { JOB_NAMES } from '@starter/jobs';
 import type { JobQueue } from '@starter/jobs';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
+import { conflict, isHttpError, notFound } from '#/errors.ts';
+import type { DomainEventBus } from '#/events.ts';
 import type { ResolvedStoreContext } from '#/middleware/store-context.ts';
-import type { PaymentGateway } from '../billing/billing.service.ts';
+import type { PaymentGateway } from '../billing/billing.gateway.ts';
 import {
   publishOrderCreatedEvent,
   publishOrderStatusChangedEvent,
@@ -17,65 +18,7 @@ import {
   canTransitionOrderStatus,
   shouldRestoreStockOnTransition,
 } from './orders.domain.ts';
-
-class OrderTxAbort extends Error {
-  readonly status: 404 | 409;
-
-  constructor(status: 404 | 409, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
-
-function isOrderTxAbort(error: unknown): error is OrderTxAbort {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'status' in error &&
-    (error.status === 404 || error.status === 409) &&
-    'message' in error &&
-    typeof error.message === 'string'
-  );
-}
-
-function toOrderItem(
-  row: typeof orderItems.$inferSelect,
-  book: { title: string; sku: string },
-): OrderItem {
-  return {
-    id: row.id,
-    bookId: row.bookId,
-    title: book.title,
-    sku: book.sku,
-    quantity: row.quantity,
-    unitPriceCents: row.unitPriceCents,
-  };
-}
-
-function toOrder(
-  orderRow: typeof orders.$inferSelect,
-  customerRow: { email: string; name: string },
-  items: Array<OrderItem>,
-): Order {
-  return {
-    id: orderRow.id,
-    storeId: orderRow.storeId,
-    customerId: orderRow.customerId,
-    customerEmail: customerRow.email,
-    customerName: customerRow.name,
-    status: orderStatusSchema.parse(orderRow.status),
-    totalCents: orderRow.totalCents,
-    currency: orderRow.currency,
-    stripeCheckoutSessionId: orderRow.stripeCheckoutSessionId,
-    items,
-    createdAt: orderRow.createdAt.toISOString(),
-    updatedAt: orderRow.updatedAt.toISOString(),
-  };
-}
-
-function normalizeLocale(value: string | undefined): Locale {
-  return value === 'pt-BR' ? 'pt-BR' : 'en';
-}
+import { normalizeLocale, toOrder, toOrderItem } from './orders.mapper.ts';
 
 export type CreateOrderResult =
   | { ok: true; order: Order }
@@ -93,6 +36,35 @@ export interface CreateOrderParams {
   billing: OrderBillingContext;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
+  events?: DomainEventBus | undefined;
+}
+
+export interface SettlePaidOrderParams {
+  db: Database;
+  storeId: string;
+  orderId: string;
+  jobQueue?: JobQueue | undefined;
+  realtimeBroker?: RealtimeBroker | undefined;
+  events?: DomainEventBus | undefined;
+}
+
+export interface GetOrderParams {
+  db: Database;
+  store: ResolvedStoreContext;
+  orderId: string;
+}
+
+export type UpdateOrderStatusResult =
+  | { ok: true; order: Order }
+  | { ok: false; status: 404 | 409; error: string };
+
+export interface UpdateOrderStatusParams {
+  db: Database;
+  store: ResolvedStoreContext;
+  orderId: string;
+  nextStatus: OrderStatus;
+  realtimeBroker?: RealtimeBroker | undefined;
+  events?: DomainEventBus | undefined;
 }
 
 interface ResolvedOrderLine {
@@ -112,163 +84,52 @@ export async function createOrderForStore({
   billing,
   jobQueue,
   realtimeBroker,
+  events,
 }: CreateOrderParams): Promise<CreateOrderResult> {
-  const aggregated = new Map<string, number>();
-  for (const item of input.items) {
-    aggregated.set(item.bookId, (aggregated.get(item.bookId) ?? 0) + item.quantity);
-  }
-  const sortedItems = [...aggregated.entries()].toSorted(([a], [b]) => a.localeCompare(b));
+  const sortedItems = aggregateOrderItems(input.items);
 
-  let result:
-    | { ok: true; order: Order; resolvedLines: Array<ResolvedOrderLine> }
-    | { ok: false; status: 404 | 409; error: string };
-
+  let created: { order: Order; resolvedLines: Array<ResolvedOrderLine> };
   try {
-    result = await withStoreTransaction(db, store.id, async (repos) => {
-      const resolvedLines: Array<ResolvedOrderLine> = [];
-
-      for (const [bookId, quantity] of sortedItems) {
-        const decremented = await repos.books.decrementPublishedStock(bookId, quantity);
-
-        if (!decremented) {
-          const existing = await repos.books.findById(bookId);
-
-          if (!existing || !existing.published) {
-            throw new OrderTxAbort(404, `Book ${bookId} not found`);
-          }
-          throw new OrderTxAbort(409, `Insufficient stock for "${existing.title}"`);
-        }
-
-        resolvedLines.push({
-          bookId: decremented.id,
-          title: decremented.title,
-          sku: decremented.sku,
-          currency: decremented.currency,
-          quantity,
-          unitPriceCents: decremented.priceCents,
-          newStock: decremented.stock,
-        });
-      }
-
-      const customerRow = await repos.orders.upsertCustomer({
-        email: input.customerEmail,
-        name: input.customerName,
-        locale: input.customerLocale,
-      });
-
-      if (!customerRow) {
-        throw new OrderTxAbort(409, 'Unable to record customer');
-      }
-
-      const distinctCurrencies = new Set(resolvedLines.map((line) => line.currency));
-      if (distinctCurrencies.size > 1) {
-        throw new OrderTxAbort(409, 'All items in an order must share the same currency');
-      }
-
-      const totalCents = calculateOrderTotalCents(resolvedLines);
-      const currency = resolvedLines[0]?.currency ?? 'USD';
-
-      const orderRow = await repos.orders.create({
-        customerId: customerRow.id,
-        status: 'pending_payment',
-        totalCents,
-        currency,
-      });
-
-      if (!orderRow) {
-        throw new OrderTxAbort(409, 'Unable to create order');
-      }
-
-      const insertedItemRows = await repos.orders.insertItems(
-        resolvedLines.map((line) => ({
-          orderId: orderRow.id,
-          bookId: line.bookId,
-          quantity: line.quantity,
-          unitPriceCents: line.unitPriceCents,
-        })),
-      );
-
-      const lineMetaByBookId = new Map(
-        resolvedLines.map((line) => [line.bookId, { title: line.title, sku: line.sku }]),
-      );
-      const insertedItems = insertedItemRows.map((row) =>
-        toOrderItem(row, lineMetaByBookId.get(row.bookId) ?? { title: '', sku: '' }),
-      );
-
-      return {
-        ok: true as const,
-        order: toOrder(orderRow, customerRow, insertedItems),
-        resolvedLines,
-      };
-    });
+    created = await reserveStockAndInsertOrder({ db, store, input, sortedItems });
   } catch (error: unknown) {
-    if (isOrderTxAbort(error)) {
+    if (isHttpError(error) && (error.status === 404 || error.status === 409)) {
       return { ok: false, status: error.status, error: error.message };
     }
     throw error;
   }
 
-  if (result.ok) {
-    const session = await billing.paymentGateway.createOrderCheckoutSession({
-      storeSlug: store.slug,
-      order: result.order,
-      webOrigin: billing.webOrigin,
+  const session = await billing.paymentGateway.createOrderCheckoutSession({
+    storeSlug: store.slug,
+    order: created.order,
+    webOrigin: billing.webOrigin,
+  });
+  const ordersRepo = createOrdersRepository(db, store.id);
+  await ordersRepo.updateCheckoutSession(created.order.id, session.sessionId);
+  created.order.stripeCheckoutSessionId = session.sessionId;
+  created.order.checkoutUrl = session.url;
+
+  await notifyLowStockLines({
+    db,
+    store,
+    resolvedLines: created.resolvedLines,
+    customerLocale: input.customerLocale,
+    jobQueue,
+    events,
+  });
+
+  if (events) {
+    await events.emit('order.placed', {
+      storeId: created.order.storeId,
+      orderId: created.order.id,
+      status: created.order.status,
+      totalCents: created.order.totalCents,
+      currency: created.order.currency,
     });
-    const ordersRepo = createOrdersRepository(db, store.id);
-    await ordersRepo.updateCheckoutSession(result.order.id, session.sessionId);
-    result.order.stripeCheckoutSessionId = session.sessionId;
-    result.order.checkoutUrl = session.url;
+  } else {
+    await publishOrderCreatedEvent({ broker: realtimeBroker, order: created.order });
   }
 
-  if (result.ok && jobQueue) {
-    const locale = normalizeLocale(input.customerLocale);
-    const jobsToEnqueue: Array<Promise<string | null>> = [];
-
-    const lowStockLines = result.resolvedLines.filter(
-      (line) => line.newStock <= store.lowStockThreshold,
-    );
-    if (lowStockLines.length > 0) {
-      const storesRepo = createStoresRepository(db);
-      const owners = await storesRepo.listOwnerEmails(store.id);
-
-      for (const line of lowStockLines) {
-        for (const owner of owners) {
-          jobsToEnqueue.push(
-            jobQueue.enqueue({
-              name: JOB_NAMES.LOW_STOCK_ALERT,
-              payload: {
-                storeId: store.id,
-                storeName: store.name,
-                ownerEmail: owner.email,
-                bookId: line.bookId,
-                bookTitle: line.title,
-                sku: line.sku,
-                stock: line.newStock,
-                threshold: store.lowStockThreshold,
-                locale,
-              },
-            }),
-          );
-        }
-      }
-    }
-
-    await Promise.all(jobsToEnqueue);
-  }
-
-  if (result.ok) {
-    await publishOrderCreatedEvent({ broker: realtimeBroker, order: result.order });
-  }
-
-  return result.ok ? { ok: true, order: result.order } : result;
-}
-
-export interface SettlePaidOrderParams {
-  db: Database;
-  storeId: string;
-  orderId: string;
-  jobQueue?: JobQueue | undefined;
-  realtimeBroker?: RealtimeBroker | undefined;
+  return { ok: true, order: created.order };
 }
 
 export async function settlePaidOrder({
@@ -277,6 +138,7 @@ export async function settlePaidOrder({
   orderId,
   jobQueue,
   realtimeBroker,
+  events,
 }: SettlePaidOrderParams): Promise<boolean> {
   const settled = await withStoreTransaction(db, storeId, async (repos) => {
     const existing = await repos.orders.findWithCustomerById(orderId);
@@ -284,8 +146,8 @@ export async function settlePaidOrder({
       return null;
     }
 
-    const currentStatus = orderStatusSchema.parse(existing.order.status);
-    if (!canTransitionOrderStatus(currentStatus, 'paid')) {
+    const previousStatus = orderStatusSchema.parse(existing.order.status);
+    if (!canTransitionOrderStatus(previousStatus, 'paid')) {
       return null;
     }
 
@@ -296,6 +158,7 @@ export async function settlePaidOrder({
     ]);
 
     return {
+      previousStatus,
       orderRow: existing.order,
       customerEmail: existing.customerEmail,
       customerName: existing.customerName,
@@ -330,12 +193,21 @@ export async function settlePaidOrder({
     });
   }
 
-  await publishOrderStatusChangedEvent({
-    broker: realtimeBroker,
-    storeId,
-    orderId,
-    status: 'paid',
-  });
+  if (events) {
+    await events.emit('order.status_changed', {
+      storeId,
+      orderId,
+      previousStatus: settled.previousStatus,
+      nextStatus: 'paid',
+    });
+  } else {
+    await publishOrderStatusChangedEvent({
+      broker: realtimeBroker,
+      storeId,
+      orderId,
+      status: 'paid',
+    });
+  }
 
   return true;
 }
@@ -346,14 +218,13 @@ export async function listOrdersForStore(
 ): Promise<Array<Order>> {
   return await withStoreTransaction(db, store.id, async (repos) => {
     const orderRows = await repos.orders.listWithCustomer();
-
     if (orderRows.length === 0) {
       return [];
     }
 
-    const orderIds = orderRows.map((row) => row.order.id);
-    const allItemRows = await repos.orders.listItemsWithBooksForOrders(orderIds);
-
+    const allItemRows = await repos.orders.listItemsWithBooksForOrders(
+      orderRows.map((row) => row.order.id),
+    );
     const itemsByOrderId = new Map<string, Array<OrderItem>>();
     for (const entry of allItemRows) {
       const list = itemsByOrderId.get(entry.item.orderId) ?? [];
@@ -371,12 +242,6 @@ export async function listOrdersForStore(
   });
 }
 
-export interface GetOrderParams {
-  db: Database;
-  store: ResolvedStoreContext;
-  orderId: string;
-}
-
 export async function getOrderForStore({
   db,
   store,
@@ -389,7 +254,6 @@ export async function getOrderForStore({
     }
 
     const itemRows = await repos.orders.listItemsWithBooks(row.order.id);
-
     return toOrder(
       row.order,
       { email: row.customerEmail, name: row.customerName },
@@ -398,65 +262,61 @@ export async function getOrderForStore({
   });
 }
 
-export type UpdateOrderStatusResult =
-  | { ok: true; order: Order }
-  | { ok: false; status: 404 | 409; error: string };
-
-export interface UpdateOrderStatusParams {
-  db: Database;
-  store: ResolvedStoreContext;
-  orderId: string;
-  nextStatus: OrderStatus;
-  realtimeBroker?: RealtimeBroker | undefined;
-}
-
 export async function updateOrderStatusForStore({
   db,
   store,
   orderId,
   nextStatus,
   realtimeBroker,
+  events,
 }: UpdateOrderStatusParams): Promise<UpdateOrderStatusResult> {
-  const result: UpdateOrderStatusResult = await withStoreTransaction(
-    db,
-    store.id,
-    async (repos) => {
-      const existing = await repos.orders.findWithCustomerById(orderId);
-      if (!existing) {
-        return { ok: false, status: 404, error: 'Order not found' };
-      }
+  const result = await withStoreTransaction(db, store.id, async (repos) => {
+    const existing = await repos.orders.findWithCustomerById(orderId);
+    if (!existing) {
+      return { ok: false as const, status: 404 as const, error: 'Order not found' };
+    }
 
-      const prevStatus = orderStatusSchema.parse(existing.order.status);
-      if (!canTransitionOrderStatus(prevStatus, nextStatus)) {
-        return {
-          ok: false,
-          status: 409,
-          error: `Cannot transition order from ${prevStatus} to ${nextStatus}`,
-        };
-      }
-
-      const updated = await repos.orders.updateStatus(orderId, nextStatus);
-      const itemRows = await repos.orders.listItemsWithBooks(orderId);
-
-      if (shouldRestoreStockOnTransition(prevStatus, nextStatus)) {
-        for (const entry of itemRows) {
-          await repos.books.incrementStock(entry.item.bookId, entry.item.quantity);
-        }
-      }
-
-      const finalRow = updated ?? existing.order;
+    const prevStatus = orderStatusSchema.parse(existing.order.status);
+    if (!canTransitionOrderStatus(prevStatus, nextStatus)) {
       return {
-        ok: true as const,
-        order: toOrder(
-          finalRow,
-          { email: existing.customerEmail, name: existing.customerName },
-          itemRows.map((entry) => toOrderItem(entry.item, { title: entry.title, sku: entry.sku })),
-        ),
+        ok: false as const,
+        status: 409 as const,
+        error: `Cannot transition order from ${prevStatus} to ${nextStatus}`,
       };
-    },
-  );
+    }
 
-  if (result.ok) {
+    const updated = await repos.orders.updateStatus(orderId, nextStatus);
+    const itemRows = await repos.orders.listItemsWithBooks(orderId);
+
+    if (shouldRestoreStockOnTransition(prevStatus, nextStatus)) {
+      for (const entry of itemRows) {
+        await repos.books.incrementStock(entry.item.bookId, entry.item.quantity);
+      }
+    }
+
+    return {
+      ok: true as const,
+      prevStatus,
+      order: toOrder(
+        updated ?? existing.order,
+        { email: existing.customerEmail, name: existing.customerName },
+        itemRows.map((entry) => toOrderItem(entry.item, { title: entry.title, sku: entry.sku })),
+      ),
+    };
+  });
+
+  if (!result.ok) {
+    return result;
+  }
+
+  if (events) {
+    await events.emit('order.status_changed', {
+      storeId: store.id,
+      orderId,
+      previousStatus: result.prevStatus,
+      nextStatus: result.order.status,
+    });
+  } else {
     await publishOrderStatusChangedEvent({
       broker: realtimeBroker,
       storeId: store.id,
@@ -465,5 +325,147 @@ export async function updateOrderStatusForStore({
     });
   }
 
-  return result;
+  return { ok: true, order: result.order };
+}
+
+function aggregateOrderItems(items: CreateOrderInput['items']): Array<[string, number]> {
+  const aggregated = new Map<string, number>();
+  for (const item of items) {
+    aggregated.set(item.bookId, (aggregated.get(item.bookId) ?? 0) + item.quantity);
+  }
+  return [...aggregated.entries()].toSorted(([a], [b]) => a.localeCompare(b));
+}
+
+async function reserveStockAndInsertOrder(params: {
+  db: Database;
+  store: ResolvedStoreContext;
+  input: CreateOrderInput;
+  sortedItems: Array<[string, number]>;
+}): Promise<{ order: Order; resolvedLines: Array<ResolvedOrderLine> }> {
+  return await withStoreTransaction(params.db, params.store.id, async (repos) => {
+    const resolvedLines: Array<ResolvedOrderLine> = [];
+
+    for (const [bookId, quantity] of params.sortedItems) {
+      const decremented = await repos.books.decrementPublishedStock(bookId, quantity);
+      if (!decremented) {
+        const existing = await repos.books.findById(bookId);
+        if (!existing || !existing.published) {
+          throw notFound(`Book ${bookId} not found`);
+        }
+        throw conflict(`Insufficient stock for "${existing.title}"`);
+      }
+
+      resolvedLines.push({
+        bookId: decremented.id,
+        title: decremented.title,
+        sku: decremented.sku,
+        currency: decremented.currency,
+        quantity,
+        unitPriceCents: decremented.priceCents,
+        newStock: decremented.stock,
+      });
+    }
+
+    const customerRow = await repos.orders.upsertCustomer({
+      email: params.input.customerEmail,
+      name: params.input.customerName,
+      locale: params.input.customerLocale,
+    });
+    if (!customerRow) {
+      throw conflict('Unable to record customer');
+    }
+
+    const distinctCurrencies = new Set(resolvedLines.map((line) => line.currency));
+    if (distinctCurrencies.size > 1) {
+      throw conflict('All items in an order must share the same currency');
+    }
+
+    const orderRow = await repos.orders.create({
+      customerId: customerRow.id,
+      status: 'pending_payment',
+      totalCents: calculateOrderTotalCents(resolvedLines),
+      currency: resolvedLines[0]?.currency ?? 'USD',
+    });
+    if (!orderRow) {
+      throw conflict('Unable to create order');
+    }
+
+    const insertedItemRows = await repos.orders.insertItems(
+      resolvedLines.map((line) => ({
+        orderId: orderRow.id,
+        bookId: line.bookId,
+        quantity: line.quantity,
+        unitPriceCents: line.unitPriceCents,
+      })),
+    );
+    const lineMetaByBookId = new Map(
+      resolvedLines.map((line) => [line.bookId, { title: line.title, sku: line.sku }]),
+    );
+    const insertedItems = insertedItemRows.map((row) =>
+      toOrderItem(row, lineMetaByBookId.get(row.bookId) ?? { title: '', sku: '' }),
+    );
+
+    return {
+      order: toOrder(orderRow, customerRow, insertedItems),
+      resolvedLines,
+    };
+  });
+}
+
+async function notifyLowStockLines(params: {
+  db: Database;
+  store: ResolvedStoreContext;
+  resolvedLines: Array<ResolvedOrderLine>;
+  customerLocale: string | undefined;
+  jobQueue?: JobQueue | undefined;
+  events?: DomainEventBus | undefined;
+}): Promise<void> {
+  const lowStockLines = params.resolvedLines.filter(
+    (line) => line.newStock <= params.store.lowStockThreshold,
+  );
+  if (lowStockLines.length === 0) {
+    return;
+  }
+
+  if (params.events) {
+    for (const line of lowStockLines) {
+      await params.events.emit('book.low_stock', {
+        storeId: params.store.id,
+        bookId: line.bookId,
+        sku: line.sku,
+        stock: line.newStock,
+      });
+    }
+  }
+
+  if (!params.jobQueue) {
+    return;
+  }
+
+  const locale = normalizeLocale(params.customerLocale);
+  const owners = await createStoresRepository(params.db).listOwnerEmails(params.store.id);
+  const jobsToEnqueue: Array<Promise<string | null>> = [];
+
+  for (const line of lowStockLines) {
+    for (const owner of owners) {
+      jobsToEnqueue.push(
+        params.jobQueue.enqueue({
+          name: JOB_NAMES.LOW_STOCK_ALERT,
+          payload: {
+            storeId: params.store.id,
+            storeName: params.store.name,
+            ownerEmail: owner.email,
+            bookId: line.bookId,
+            bookTitle: line.title,
+            sku: line.sku,
+            stock: line.newStock,
+            threshold: params.store.lowStockThreshold,
+            locale,
+          },
+        }),
+      );
+    }
+  }
+
+  await Promise.all(jobsToEnqueue);
 }

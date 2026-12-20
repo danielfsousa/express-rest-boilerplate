@@ -2,6 +2,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import type { Database } from '@starter/db';
 import type { JobQueue } from '@starter/jobs';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
+import type { DomainEventBus } from '#/events.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
@@ -28,6 +29,7 @@ export interface CreateOrdersRouterOptions {
   billing: OrderBillingContext;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
+  events?: DomainEventBus | undefined;
 }
 
 export function createOrdersRouter({
@@ -36,6 +38,7 @@ export function createOrdersRouter({
   billing,
   jobQueue,
   realtimeBroker,
+  events,
 }: CreateOrdersRouterOptions) {
   const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 
@@ -57,6 +60,7 @@ export function createOrdersRouter({
         orderId,
         nextStatus: status,
         realtimeBroker,
+        events,
       });
       if (!result.ok) {
         return c.json({ error: result.error }, result.status);
@@ -84,6 +88,7 @@ export function createOrdersRouter({
         billing,
         jobQueue,
         realtimeBroker,
+        events,
       });
       if (!result.ok) {
         return c.json({ error: result.error }, result.status);

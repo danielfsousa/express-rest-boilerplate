@@ -18,7 +18,7 @@ export function orderChannel(orderId: string): string {
 
 export async function publishOrderCreatedEvent(params: {
   broker: RealtimeBroker | undefined;
-  order: Order;
+  order: Pick<Order, 'id' | 'storeId' | 'status' | 'totalCents' | 'currency'>;
 }): Promise<void> {
   if (!params.broker) {
     return;

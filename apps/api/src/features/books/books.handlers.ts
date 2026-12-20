@@ -25,19 +25,6 @@ import {
   uploadBookCover,
 } from './books.service.ts';
 
-function isUploadedFile(value: unknown): value is File {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'arrayBuffer' in value &&
-    typeof value.arrayBuffer === 'function' &&
-    'type' in value &&
-    typeof value.type === 'string' &&
-    'size' in value &&
-    typeof value.size === 'number'
-  );
-}
-
 export interface CreateBooksRouterOptions {
   db: Database;
   auth: AuthInstance;
@@ -180,4 +167,17 @@ export function createBooksRouter({ db, auth, storage }: CreateBooksRouterOption
       });
     })
     .route('/', merchantRoutes);
+}
+
+function isUploadedFile(value: unknown): value is File {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'arrayBuffer' in value &&
+    typeof value.arrayBuffer === 'function' &&
+    'type' in value &&
+    typeof value.type === 'string' &&
+    'size' in value &&
+    typeof value.size === 'number'
+  );
 }

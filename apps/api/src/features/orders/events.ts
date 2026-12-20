@@ -1,7 +1,10 @@
+import type { OrderStatus } from '@starter/contracts';
+
 export interface OrderEventMap {
   'order.placed': {
     storeId: string;
     orderId: string;
+    status?: OrderStatus | undefined;
     totalCents: number;
     currency: string;
   };
