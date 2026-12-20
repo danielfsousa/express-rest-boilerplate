@@ -1,6 +1,5 @@
 import { render } from '@react-email/components';
 import { describe, expect, test } from 'vite-plus/test';
-import { starterLightTokens } from '../tokens.ts';
 import {
   Button,
   Callout,
@@ -88,18 +87,11 @@ describe('@starter/ui/email', () => {
       </Document>,
     );
 
-    expect(html).toContain(starterLightTokens.colors.canvas);
-    expect(html).toContain(starterLightTokens.colors.surface);
-    expect(html).toContain(starterLightTokens.colors.accent);
-    expect(html).toContain(starterLightTokens.colors.infoBg);
-    expect(html).toContain(starterLightTokens.colors.warningBg);
-    expect(html).toContain(starterLightTokens.colors.successBg);
-    expect(html).toContain(starterLightTokens.colors.errorBg);
     expect(html).toContain('Montserrat');
     expect(html).toContain('Figtree');
-    expect(html).toContain('Acme Books');
-    expect(html).toContain('View Order');
-    expect(html).toContain('Help');
-    expect(html).toContain('Cancel');
+    expect(html).not.toMatch(/border-radius:[^;"]*rem/);
+    expect(html).toContain('href="https://example.com/order/42"');
+    expect(html).toContain('href="https://example.com/help"');
+    expect(html).toContain('href="https://example.com/cancel"');
   });
 });

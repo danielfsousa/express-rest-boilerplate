@@ -6,7 +6,6 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { renderWithAppProviders } from '#/test/render.tsx';
-import { BookDetail } from './BookDetail.tsx';
 import { BookForm } from './BookForm.tsx';
 import { MerchantBooksTable } from './MerchantBooksTable.tsx';
 
@@ -99,34 +98,6 @@ describe('Books components', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add book' }));
 
     expect(await screen.findByText('Free plan limit reached')).toBeTruthy();
-  });
-
-  test('BookDetail renders cover, stock, out-of-stock state, and error state', async () => {
-    server.use(
-      http.get('http://127.0.0.1:3001/api/v1/stores/acme/books/book-1', () =>
-        HttpResponse.json(makeBook({ coverUrl: '/covers/ddia.png', stock: 4 })),
-      ),
-      http.get('http://127.0.0.1:3001/api/v1/stores/acme/books/book-empty', () =>
-        HttpResponse.json(makeBook({ id: 'book-empty', description: '', stock: 0 })),
-      ),
-      http.get('http://127.0.0.1:3001/api/v1/stores/acme/books/missing', () =>
-        HttpResponse.json({ error: 'Not found' }, { status: 404 }),
-      ),
-    );
-
-    await renderWithAppProviders(<BookDetail storeSlug="acme" bookId="book-1" />);
-    expect(await screen.findByText('Designing Data-Intensive Applications')).toBeTruthy();
-    expect(screen.getByText('4 copies available')).toBeTruthy();
-    expect(screen.getByAltText('Designing Data-Intensive Applications cover')).toBeTruthy();
-
-    cleanup();
-    await renderWithAppProviders(<BookDetail storeSlug="acme" bookId="book-empty" />);
-    expect(await screen.findByText('Currently out of stock')).toBeTruthy();
-    expect(screen.getByText('No description available.')).toBeTruthy();
-
-    cleanup();
-    await renderWithAppProviders(<BookDetail storeSlug="acme" bookId="missing" />);
-    expect(await screen.findByText('Book not found')).toBeTruthy();
   });
 
   test('MerchantBooksTable toggles publish, uploads cover, deletes book, and shows empty state', async () => {

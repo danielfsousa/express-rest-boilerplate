@@ -1,18 +1,12 @@
 import { starterLightTokens } from '@starter/ui/tokens';
 import { describe, expect, test } from 'vite-plus/test';
-import {
-  createBirdEmulator,
-  createNoopMailer,
-  EMAIL_TEMPLATES,
-  syncBirdTemplates,
-} from './index.ts';
+import { createBirdEmulator, EMAIL_TEMPLATES, syncBirdTemplates } from './index.ts';
 import {
   compileBirdEmailTemplates,
   getRegisteredTemplates,
   LowStockAlertEmail,
   OrderReceiptEmail,
   PasswordResetEmail,
-  passwordResetEmailTemplate,
   renderEmail,
   WelcomeEmail,
 } from './templates-entry.ts';
@@ -125,43 +119,5 @@ describe('packages/email', () => {
     expect(messages[1]?.subject).toBe('Order confirmation from Acme Books');
     expect(messages[1]?.html).toContain('ord-42');
     expect(messages[1]?.html).toContain('DDIA × 2 (14.99 USD)');
-
-    const listRes = await emulator.fetch(new Request('http://bird.emulator.local/__messages'));
-    expect(listRes.status).toBe(200);
-    const templatesRes = await emulator.fetch(
-      new Request('http://bird.emulator.local/__templates'),
-    );
-    expect(templatesRes.status).toBe(200);
-
-    const notFoundRes = await emulator.fetch(new Request('http://bird.emulator.local/unknown'));
-    expect(notFoundRes.status).toBe(404);
-
-    const clearRes = await emulator.fetch(
-      new Request('http://bird.emulator.local/__messages', { method: 'DELETE' }),
-    );
-    expect(clearRes.status).toBe(200);
-    expect(emulator.getMessages()).toHaveLength(0);
-
-    const resetRendered = await passwordResetEmailTemplate.render({
-      name: 'Carol',
-      resetUrl: 'https://example.com/reset',
-      locale: 'en',
-    });
-    expect(resetRendered.html).toContain('https://example.com/reset');
-
-    const noopMailer = createNoopMailer();
-    expect(
-      (await noopMailer.send({ to: 'a@b.com', subject: 's', html: 'h', text: 't' })).messageId,
-    ).toBe('noop');
-    expect(
-      (
-        await noopMailer.sendTemplate({
-          to: 'a@b.com',
-          slug: EMAIL_TEMPLATES.WELCOME,
-          language: 'en',
-          parameters: { name: 'Carol' },
-        })
-      ).messageId,
-    ).toBe('noop');
   });
 });

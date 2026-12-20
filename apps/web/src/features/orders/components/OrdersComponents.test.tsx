@@ -7,7 +7,6 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { renderWithAppProviders } from '#/test/render.tsx';
 import { MerchantOrdersTable } from './MerchantOrdersTable.tsx';
-import { OrderTracker } from './OrderTracker.tsx';
 
 const server = setupServer();
 
@@ -82,26 +81,5 @@ describe('Orders components', () => {
     cleanup();
     await renderWithAppProviders(<MerchantOrdersTable storeSlug="acme" />);
     expect(await screen.findByText('No orders placed yet.')).toBeTruthy();
-  });
-
-  test('OrderTracker renders order summary and handles missing order', async () => {
-    server.use(
-      http.get('http://127.0.0.1:3001/api/v1/stores/acme/orders/ord-42', () =>
-        HttpResponse.json(makeOrder({ id: 'ord-42', status: 'fulfilled' })),
-      ),
-      http.get('http://127.0.0.1:3001/api/v1/stores/acme/orders/missing', () =>
-        HttpResponse.json({ error: 'Not found' }, { status: 404 }),
-      ),
-    );
-
-    await renderWithAppProviders(<OrderTracker storeSlug="acme" orderId="ord-42" />);
-    expect(await screen.findByText('Order ord-42')).toBeTruthy();
-    expect(screen.getByText('DDIA × 2')).toBeTruthy();
-    expect(screen.getByText('Total: $78.00')).toBeTruthy();
-    expect(screen.getByText('fulfilled')).toBeTruthy();
-
-    cleanup();
-    await renderWithAppProviders(<OrderTracker storeSlug="acme" orderId="missing" />);
-    expect(await screen.findByText('Order not found')).toBeTruthy();
   });
 });

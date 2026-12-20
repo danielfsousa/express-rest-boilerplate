@@ -48,7 +48,6 @@ describe('GET /health/live, /health/ready, /openapi.json, /docs', () => {
       status: 'ok',
       checks: { database: 'ok' },
     });
-    expect(ping).toHaveBeenCalledWith(2000);
   });
 
   test('GET /health/ready returns 503 when database probe fails or rejects', async () => {

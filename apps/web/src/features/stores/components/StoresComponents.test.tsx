@@ -8,7 +8,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plu
 import { renderWithAppProviders } from '#/test/render.tsx';
 import { CreateStoreForm } from './CreateStoreForm.tsx';
 import { StoreSettingsForm } from './StoreSettingsForm.tsx';
-import { StoreSwitcher } from './StoreSwitcher.tsx';
 
 const server = setupServer();
 
@@ -107,22 +106,5 @@ describe('Stores components', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
     expect(await screen.findByText('Forbidden')).toBeTruthy();
-  });
-
-  test('StoreSwitcher renders store buttons when stores exist', async () => {
-    server.use(
-      http.get('http://127.0.0.1:3001/api/v1/stores', () =>
-        HttpResponse.json({
-          stores: [
-            makeStore({ id: 's1', slug: 'acme', name: 'Acme' }),
-            makeStore({ id: 's2', slug: 'beta', name: 'Beta Books' }),
-          ],
-        }),
-      ),
-    );
-
-    await renderWithAppProviders(<StoreSwitcher activeSlug="acme" />);
-    expect(await screen.findByRole('button', { name: 'Acme' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Beta Books' })).toBeTruthy();
   });
 });

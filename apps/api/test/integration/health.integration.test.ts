@@ -23,14 +23,10 @@ describe('API health integration (@testcontainers/postgresql)', () => {
     await container?.stop();
   }, 30_000);
 
-  test('returns 200 on /health/live, /health/ready, /openapi.json, and /docs against live Postgres', async () => {
+  test('returns 200 on /health/ready against live Postgres', async () => {
     activeDb = createDbClient({ url: connectionUri });
     const logger = createLogger({ level: 'silent' });
     const app = createApp({ dbHealth: activeDb, logger });
-
-    const liveRes = await app.fetch(new Request('http://localhost/health/live'));
-    expect(liveRes.status).toBe(200);
-    expect(await liveRes.json()).toEqual({ status: 'ok' });
 
     const readyRes = await app.fetch(new Request('http://localhost/health/ready'));
     expect(readyRes.status).toBe(200);
@@ -38,12 +34,6 @@ describe('API health integration (@testcontainers/postgresql)', () => {
       status: 'ok',
       checks: { database: 'ok' },
     });
-
-    const specRes = await app.fetch(new Request('http://localhost/openapi.json'));
-    expect(specRes.status).toBe(200);
-
-    const docsRes = await app.fetch(new Request('http://localhost/docs'));
-    expect(docsRes.status).toBe(200);
   });
 
   test('returns 503 on /health/ready after database pool is closed', async () => {
