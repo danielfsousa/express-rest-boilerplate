@@ -35,8 +35,15 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
   const isAdminUser = userRecord?.role === 'admin';
   const apiDocsUrl = `${getApiBaseUrl()}/docs`;
 
+  const isEffectivelyDark =
+    mode === 'dark' ||
+    (mode === 'system' &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
+
   function toggleTheme(): void {
-    setMode(mode === 'dark' ? 'light' : 'dark');
+    setMode(isEffectivelyDark ? 'light' : 'dark');
   }
 
   async function handleSignOut(): Promise<void> {
@@ -96,10 +103,10 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
           <Button
             variant="ghost"
             size="sm"
-            aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={isEffectivelyDark ? 'Switch to light mode' : 'Switch to dark mode'}
             onPress={toggleTheme}
           >
-            {mode === 'dark' ? (
+            {isEffectivelyDark ? (
               <Sun className="h-4 w-4" aria-hidden="true" />
             ) : (
               <Moon className="h-4 w-4" aria-hidden="true" />

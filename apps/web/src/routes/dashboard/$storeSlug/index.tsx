@@ -1,6 +1,7 @@
-import { Banner, Button, HStack, Spinner } from '@starter/ui';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { Banner, Spinner } from '@starter/ui';
+import { createFileRoute } from '@tanstack/react-router';
 import { AppLayout } from '#/components/app-layout.tsx';
+import { MerchantNav } from '#/components/merchant-nav.tsx';
 import { StoreSettingsForm, StoreSwitcher, useStore } from '#/features/stores/index.ts';
 
 export const Route = createFileRoute('/dashboard/$storeSlug/')({
@@ -16,23 +17,7 @@ function MerchantDashboardPage() {
       title={`Console: ${store?.name ?? storeSlug}`}
       headerActions={<StoreSwitcher activeSlug={storeSlug} />}
     >
-      <HStack gap={2}>
-        <Link to="/dashboard/$storeSlug/books" params={{ storeSlug }}>
-          <Button label="Manage Books" variant="primary" size="sm" />
-        </Link>
-        <Link to="/dashboard/$storeSlug/orders" params={{ storeSlug }}>
-          <Button label="Manage Orders" variant="secondary" size="sm" />
-        </Link>
-        <Link to="/dashboard/$storeSlug/billing" params={{ storeSlug }}>
-          <Button label="Billing" variant="secondary" size="sm" />
-        </Link>
-        <Link to="/dashboard/$storeSlug/exports" params={{ storeSlug }}>
-          <Button label="Exports" variant="secondary" size="sm" />
-        </Link>
-        <Link to="/s/$storeSlug" params={{ storeSlug }}>
-          <Button label="View Storefront" variant="ghost" size="sm" />
-        </Link>
-      </HStack>
+      <MerchantNav storeSlug={storeSlug} active="settings" />
       {isLoading ? <Spinner /> : null}
       {error || !store ? (
         <Banner status="error" title="Store not found" />

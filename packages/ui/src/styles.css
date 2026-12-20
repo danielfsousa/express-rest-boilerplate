@@ -3,7 +3,7 @@
 @source '../../../apps/web/src';
 @import './web/base-ui.css';
 
-@theme {
+@theme inline {
   --font-heading:
     'Montserrat', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
     Arial, sans-serif;

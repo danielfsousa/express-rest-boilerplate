@@ -1,6 +1,6 @@
-import { Button, HStack } from '@starter/ui';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { AppLayout } from '#/components/app-layout.tsx';
+import { MerchantNav } from '#/components/merchant-nav.tsx';
 import { MerchantOrdersTable } from '#/features/orders/index.ts';
 import { StoreSwitcher } from '#/features/stores/index.ts';
 
@@ -16,17 +16,7 @@ function MerchantOrdersPage() {
       title={`Orders: ${storeSlug}`}
       headerActions={<StoreSwitcher activeSlug={storeSlug} />}
     >
-      <HStack gap={2}>
-        <Link to="/dashboard/$storeSlug" params={{ storeSlug }}>
-          <Button label="Store Settings" variant="ghost" size="sm" />
-        </Link>
-        <Link to="/dashboard/$storeSlug/books" params={{ storeSlug }}>
-          <Button label="Manage Books" variant="ghost" size="sm" />
-        </Link>
-        <Link to="/s/$storeSlug" params={{ storeSlug }}>
-          <Button label="View Storefront" variant="secondary" size="sm" />
-        </Link>
-      </HStack>
+      <MerchantNav storeSlug={storeSlug} active="orders" />
       <MerchantOrdersTable storeSlug={storeSlug} />
     </AppLayout>
   );

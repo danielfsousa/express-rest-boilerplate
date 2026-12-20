@@ -1,6 +1,6 @@
-import { Button } from '@starter/ui';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { AppLayout } from '#/components/app-layout.tsx';
+import { MerchantNav } from '#/components/merchant-nav.tsx';
 import { ExportsPanel } from '#/features/exports/index.ts';
 import { StoreSwitcher } from '#/features/stores/index.ts';
 
@@ -16,9 +16,7 @@ function ExportsDashboardPage() {
       title={`Exports: ${storeSlug}`}
       headerActions={<StoreSwitcher activeSlug={storeSlug} />}
     >
-      <Link to="/dashboard/$storeSlug" params={{ storeSlug }}>
-        <Button label="Back to console" variant="ghost" size="sm" />
-      </Link>
+      <MerchantNav storeSlug={storeSlug} active="exports" />
       <ExportsPanel storeSlug={storeSlug} />
     </AppLayout>
   );
