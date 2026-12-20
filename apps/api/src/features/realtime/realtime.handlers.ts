@@ -66,7 +66,6 @@ export interface RegisterRealtimeRouteParams {
   app: OpenAPIHono;
   db: Database;
   auth: AuthInstance;
-  multiTenancyEnabled: boolean;
   broker: RealtimeBroker;
   webSocketAdapter: WebSocketAdapter;
 }
@@ -75,7 +74,6 @@ export function registerRealtimeRoute({
   app,
   db,
   auth,
-  multiTenancyEnabled,
   broker,
   webSocketAdapter,
 }: RegisterRealtimeRouteParams): void {
@@ -93,7 +91,6 @@ export function registerRealtimeRoute({
       const store = await resolvePublicStore({
         db,
         storeSlug,
-        multiTenancyEnabled,
       });
       if (!store) {
         return c.json({ error: 'Store not found' }, 404);
@@ -108,7 +105,6 @@ export function registerRealtimeRoute({
         auth,
         headers: c.req.raw.headers,
         storeSlug,
-        multiTenancyEnabled,
       });
       const isOrderOwner = order.customerEmail.toLowerCase() === sessionUser.email.toLowerCase();
       if (!merchantCtx.ok && !isOrderOwner) {
@@ -122,7 +118,6 @@ export function registerRealtimeRoute({
         auth,
         headers: c.req.raw.headers,
         storeSlug,
-        multiTenancyEnabled,
       });
       if (!ctx.ok) {
         return c.json({ error: ctx.error }, ctx.status);

@@ -19,10 +19,9 @@ import {
 export interface CreateStoresRouterOptions {
   db: Database;
   auth: AuthInstance;
-  multiTenancyEnabled: boolean;
 }
 
-export function createStoresRouter({ db, auth, multiTenancyEnabled }: CreateStoresRouterOptions) {
+export function createStoresRouter({ db, auth }: CreateStoresRouterOptions) {
   const requireAuth = createRequireAuthMiddleware(auth);
 
   const authedRouter = new OpenAPIHono<{ Variables: AuthVariables }>();
@@ -34,7 +33,6 @@ export function createStoresRouter({ db, auth, multiTenancyEnabled }: CreateStor
       const stores = await listStoresForUser({
         db,
         userId: c.get('user').id,
-        multiTenancyEnabled,
       });
       return c.json({ stores }, 200);
     })
@@ -44,7 +42,6 @@ export function createStoresRouter({ db, auth, multiTenancyEnabled }: CreateStor
         db,
         userId: c.get('user').id,
         input: body,
-        multiTenancyEnabled,
       });
 
       if (!result.ok) {
@@ -61,7 +58,6 @@ export function createStoresRouter({ db, auth, multiTenancyEnabled }: CreateStor
         userId: c.get('user').id,
         slug: storeSlug,
         input: body,
-        multiTenancyEnabled,
       });
 
       if (!result.ok) {
@@ -77,7 +73,6 @@ export function createStoresRouter({ db, auth, multiTenancyEnabled }: CreateStor
       const store = await getStoreBySlug({
         db,
         slug: storeSlug,
-        multiTenancyEnabled,
       });
       if (!store) {
         return c.json({ error: 'Store not found' }, 404);

@@ -15,19 +15,12 @@ import {
 export interface CreateExportsRouterOptions {
   db: Database;
   auth: AuthInstance;
-  multiTenancyEnabled: boolean;
   storage?: ObjectStorage | undefined;
   jobQueue?: JobQueue | undefined;
 }
 
-export function createExportsRouter({
-  db,
-  auth,
-  multiTenancyEnabled,
-  storage,
-  jobQueue,
-}: CreateExportsRouterOptions) {
-  const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
+export function createExportsRouter({ db, auth, storage, jobQueue }: CreateExportsRouterOptions) {
+  const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
   const router = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
   router.use('*', requireStore);
 

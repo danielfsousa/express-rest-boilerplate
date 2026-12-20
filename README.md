@@ -89,7 +89,7 @@ Or run services individually:
 
 Environment configuration is managed by **Varlock** using typed `.env.schema` files (zero `.env.example` drift):
 
-- Root [`.env.schema`](./.env.schema): shared database, S3, email (`EMAIL_PROVIDER=console|resend|bird|noop`), telemetry, and feature flags.
+- Root [`.env.schema`](./.env.schema): shared database, S3, email (`EMAIL_PROVIDER=console|resend|bird|noop`), telemetry, and background-job settings.
 - [`apps/api/.env.schema`](./apps/api/.env.schema): API port, Better Auth secret, payment mode (`PAYMENT_MODE=fake|emulate`), optional OAuth, optional Turnstile, and Scalar docs toggle.
 - [`apps/web/.env.schema`](./apps/web/.env.schema): browser-safe `VITE_*` variables only.
 - [`apps/worker/.env.schema`](./apps/worker/.env.schema) & [`packages/email/.env.schema`](./packages/email/.env.schema): scoped imports from root.

@@ -3,15 +3,14 @@ import type { Locale } from '@starter/i18n';
 import { createStore, useSelector } from '@tanstack/react-store';
 import { createContext, use } from 'react';
 import type { ReactNode } from 'react';
-import { isI18nEnabled } from '#/lib/env.ts';
 
 export const localeStore = createStore(
   {
     locale: 'en',
   },
   ({ setState }) => ({
-    setLocale: (next: Locale, enabled: boolean = isI18nEnabled()) => {
-      const resolved = resolveLocale(next, enabled);
+    setLocale: (next: Locale) => {
+      const resolved = resolveLocale(next);
       setState((prev) => ({
         ...prev,
         locale: resolved,
@@ -20,33 +19,26 @@ export const localeStore = createStore(
   }),
 );
 
-export function setActiveLocale(next: Locale, enabled = isI18nEnabled()): void {
-  localeStore.actions.setLocale(next, enabled);
+export function setActiveLocale(next: Locale): void {
+  localeStore.actions.setLocale(next);
 }
 
 interface LocaleContextValue {
   locale: Locale;
   setLocale: (next: Locale) => void;
-  enabled: boolean;
 }
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-export function LocaleProvider({
-  children,
-  enabled = isI18nEnabled(),
-}: {
-  children: ReactNode;
-  enabled?: boolean;
-}) {
+export function LocaleProvider({ children }: { children: ReactNode }) {
   const rawLocale = useSelector(localeStore, (state) => state.locale);
-  const locale = resolveLocale(rawLocale, enabled);
+  const locale = resolveLocale(rawLocale);
 
   function setLocale(next: Locale) {
-    localeStore.actions.setLocale(next, enabled);
+    localeStore.actions.setLocale(next);
   }
 
-  return <LocaleContext value={{ locale, setLocale, enabled }}>{children}</LocaleContext>;
+  return <LocaleContext value={{ locale, setLocale }}>{children}</LocaleContext>;
 }
 
 export function useLocale(): LocaleContextValue {
@@ -55,12 +47,10 @@ export function useLocale(): LocaleContextValue {
   if (ctx) {
     return ctx;
   }
-  const enabled = isI18nEnabled();
   return {
-    locale: resolveLocale(rawLocale, enabled),
+    locale: resolveLocale(rawLocale),
     setLocale: (next) => {
-      localeStore.actions.setLocale(next, enabled);
+      localeStore.actions.setLocale(next);
     },
-    enabled,
   };
 }

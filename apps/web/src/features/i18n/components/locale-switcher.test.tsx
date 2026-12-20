@@ -16,10 +16,10 @@ function Probe() {
 }
 
 describe('LocaleSwitcher', () => {
-  test('switches between en and pt-BR when enabled', () => {
+  test('switches between en and pt-BR', () => {
     render(
       <StarterThemeProvider>
-        <LocaleProvider enabled>
+        <LocaleProvider>
           <LocaleSwitcher />
           <Probe />
         </LocaleProvider>
@@ -29,19 +29,5 @@ describe('LocaleSwitcher', () => {
     expect(screen.getByText('Bookstore Platform')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'pt-BR' }));
     expect(screen.getByText('Plataforma de Livraria')).toBeTruthy();
-  });
-
-  test('hides switcher and forces en when disabled', () => {
-    render(
-      <StarterThemeProvider>
-        <LocaleProvider enabled={false}>
-          <LocaleSwitcher />
-          <Probe />
-        </LocaleProvider>
-      </StarterThemeProvider>,
-    );
-
-    expect(screen.getByText('Bookstore Platform')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'pt-BR' })).toBeNull();
   });
 });

@@ -51,7 +51,7 @@ export type CoercedEnvSchema = {
    * Base URL for the OTLP HTTP collector (otel-lgtm or Grafana Cloud)  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M24%2021V9h-2v14h8v-2zm-4-6v-4c0-1.103-.897-2-2-2h-6v14h2v-6h1.48l2.335%206h2.145l-2.333-6H18c1.103%200%202-.897%202-2m-6-4h4v4h-4zM8%2023H4c-1.103%200-2-.897-2-2V9h2v12h4V9h2v12c0%201.103-.897%202-2%202%22%2F%3E%3C%2Fsvg%3E)   
    */
-  OTEL_EXPORTER_OTLP_ENDPOINT: string;
+  OTEL_EXPORTER_OTLP_ENDPOINT?: string;
   
   /**
    * **OTEL_EXPORTER_OTLP_HEADERS** 🔐 _sensitive_  
@@ -166,47 +166,19 @@ export type CoercedEnvSchema = {
   STRIPE_API_PORT?: number;
   
   /**
-   * **FEATURE_MULTI_TENANCY_ENABLED**  
-   * Enable multi-store creation and store switching  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  FEATURE_MULTI_TENANCY_ENABLED: boolean;
-  
-  /**
-   * **FEATURE_BILLING_ENABLED**  
-   * Enable Stripe checkout sessions, subscriptions, and webhooks  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  FEATURE_BILLING_ENABLED: boolean;
-  
-  /**
    * **FEATURE_JOBS_ENABLED**  
    * Enable pg-boss queues and /api/v1/stores/:storeSlug/exports endpoints  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
    */
   FEATURE_JOBS_ENABLED: boolean;
   
-  /**
-   * **FEATURE_REALTIME_ENABLED**  
-   * Enable /api/v1/stores/:storeSlug/ws WebSocket push notifications  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  FEATURE_REALTIME_ENABLED: boolean;
-  
-  /**
-   * **FEATURE_I18N_ENABLED**  
-   * Enable Paraglide locale switching (en and pt-BR)  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  FEATURE_I18N_ENABLED: boolean;
-  
 };
 
-type _CoercedEnvSchema_b78c46cb = CoercedEnvSchema;
+type _CoercedEnvSchema_7653274d = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_b78c46cb> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_b78c46cb, 'APP_ENV' | 'NODE_ENV' | 'LOG_LEVEL' | 'LOG_FORMAT' | 'OTEL_ENABLED' | 'OTEL_SERVICE_NAME' | 'OTEL_EXPORTER_OTLP_ENDPOINT' | 'S3_ENDPOINT' | 'S3_REGION' | 'S3_BUCKET' | 'EMAIL_PROVIDER' | 'BIRD_API_BASE_URL' | 'BIRD_FROM_EMAIL' | 'BIRD_EMULATOR_PORT' | 'STRIPE_API_PORT' | 'FEATURE_MULTI_TENANCY_ENABLED' | 'FEATURE_BILLING_ENABLED' | 'FEATURE_JOBS_ENABLED' | 'FEATURE_REALTIME_ENABLED' | 'FEATURE_I18N_ENABLED'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_7653274d> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_7653274d, 'APP_ENV' | 'NODE_ENV' | 'LOG_LEVEL' | 'LOG_FORMAT' | 'OTEL_ENABLED' | 'OTEL_SERVICE_NAME' | 'OTEL_EXPORTER_OTLP_ENDPOINT' | 'S3_ENDPOINT' | 'S3_REGION' | 'S3_BUCKET' | 'EMAIL_PROVIDER' | 'BIRD_API_BASE_URL' | 'BIRD_FROM_EMAIL' | 'BIRD_EMULATOR_PORT' | 'STRIPE_API_PORT' | 'FEATURE_JOBS_ENABLED'>> {}
 }
 
 
@@ -216,17 +188,17 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_b78c46cb = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_7653274d = EnvSchemaAsStrings;
 declare global {
 
   // add types for global import.meta.env
-  interface ImportMetaEnv extends _EnvSchemaAsStrings_b78c46cb {}
+  interface ImportMetaEnv extends _EnvSchemaAsStrings_7653274d {}
   interface ImportMeta {
     readonly env: ImportMetaEnv;
   }
 
   // add types for global process.env
   namespace NodeJS {
-    interface ProcessEnv extends _EnvSchemaAsStrings_b78c46cb {}
+    interface ProcessEnv extends _EnvSchemaAsStrings_7653274d {}
   }
 }

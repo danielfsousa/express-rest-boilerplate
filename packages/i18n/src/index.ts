@@ -8,10 +8,7 @@ export function isSupportedLocale(value: string | undefined): value is Locale {
   return value === 'en' || value === 'pt-BR';
 }
 
-export function resolveLocale(requested: string | undefined, enabled: boolean): Locale {
-  if (!enabled) {
-    return 'en';
-  }
+export function resolveLocale(requested: string | undefined): Locale {
   return isSupportedLocale(requested) ? requested : 'en';
 }
 

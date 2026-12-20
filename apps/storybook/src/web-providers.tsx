@@ -87,7 +87,7 @@ function WebStoryProviders({ renderStory }: { renderStory: StoryComponent }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LocaleProvider enabled>
+      <LocaleProvider>
         <RouterProvider router={router} />
       </LocaleProvider>
     </QueryClientProvider>

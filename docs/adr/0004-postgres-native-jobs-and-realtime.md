@@ -1,7 +1,7 @@
 ---
 date: 2026-11-22
-status: Accepted
-scope: Fixes the default backing mechanisms for the opt-in background jobs and realtime modules; leaves both swappable behind port interfaces
+status: Accepted (realtime toggle superseded by ADR-0008)
+scope: Backing mechanisms for background jobs and realtime; leaves both swappable behind port interfaces
 ---
 
 # ADR-0004: PostgreSQL-native background jobs and realtime fan-out
@@ -40,3 +40,7 @@ Keep both modules disabled cleanly when `FEATURE_JOBS_ENABLED=false` or `FEATURE
 
 - High-throughput job polling or heavy WebSocket broadcast traffic shares connections with the primary PostgreSQL database.
 - `LISTEN/NOTIFY` requires a dedicated non-pooled session connection on Neon rather than a transaction-pooled endpoint.
+
+## Supersession
+
+[ADR-0008](./0008-always-on-product-modules.md) supersedes the realtime module's opt-in status and `FEATURE_REALTIME_ENABLED` gate. The choice between the in-memory and PostgreSQL realtime brokers remains. Background jobs remain configurable through `FEATURE_JOBS_ENABLED`.

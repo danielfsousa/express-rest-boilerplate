@@ -48,7 +48,6 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
       secret: 'test-secret-with-at-least-32-characters',
       baseURL: 'http://localhost',
       trustedOrigins: ['http://localhost'],
-      billingEnabled: true,
       stripeClient,
       stripeWebhookSecret: webhookSecret,
       proPriceId: 'price_pro_monthly',
@@ -59,8 +58,6 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
       logger,
       db: pg.drizzleHandle.db,
       auth,
-      multiTenancyEnabled: true,
-      billingEnabled: true,
       stripeClient,
       stripeWebhookSecret: webhookSecret,
       stripeProPriceId: 'price_pro_monthly',
@@ -234,32 +231,5 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
       ).json(),
     );
     expect(fetchedOrder.status).toBe('paid');
-  });
-
-  test('FEATURE_BILLING_ENABLED=false marks orders paid immediately and omits webhook route', async () => {
-    const logger = createLogger({ level: 'silent' });
-    const auth = createAuth({
-      db: pg.drizzleHandle.db,
-      secret: 'test-secret-with-at-least-32-characters',
-      baseURL: 'http://localhost',
-      trustedOrigins: ['http://localhost'],
-      billingEnabled: false,
-    });
-    const app = createApp({
-      dbHealth: pg.drizzleHandle,
-      logger,
-      db: pg.drizzleHandle.db,
-      auth,
-      multiTenancyEnabled: true,
-      billingEnabled: false,
-    });
-
-    const webhookRes = await app.fetch(
-      new Request('http://localhost/api/v1/webhooks/stripe', {
-        method: 'POST',
-        body: '{}',
-      }),
-    );
-    expect(webhookRes.status).toBe(404);
   });
 });

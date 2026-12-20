@@ -112,33 +112,12 @@ export async function getStoreBillingSummary(
 export interface AssertCanPublishBookParams {
   db: DbExecutor;
   storeId: string;
-  billingEnabled: boolean;
   inStoreContext?: boolean | undefined;
 }
 
-function isAssertCanPublishParams(
-  value: DbExecutor | AssertCanPublishBookParams,
-): value is AssertCanPublishBookParams {
-  return 'storeId' in value && 'billingEnabled' in value;
-}
-
 export async function assertCanPublishBook(
-  dbOrParams: DbExecutor | AssertCanPublishBookParams,
-  storeId?: string,
-  billingEnabled?: boolean,
+  params: AssertCanPublishBookParams,
 ): Promise<{ allowed: true } | { allowed: false; error: string }> {
-  const params: AssertCanPublishBookParams = isAssertCanPublishParams(dbOrParams)
-    ? dbOrParams
-    : {
-        db: dbOrParams,
-        storeId: storeId ?? '',
-        billingEnabled: billingEnabled ?? false,
-      };
-
-  if (!params.billingEnabled) {
-    return { allowed: true };
-  }
-
   const summary = await getStoreBillingSummary(
     params.db,
     params.storeId,

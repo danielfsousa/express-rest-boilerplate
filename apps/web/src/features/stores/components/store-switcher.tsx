@@ -1,13 +1,11 @@
 import { Button, HStack, Text } from '@starter/ui';
 import { Link } from '@tanstack/react-router';
-import { isMultiTenancyEnabled } from '#/lib/env.ts';
 import { useStores } from '../hooks/use-stores.ts';
 
 export function StoreSwitcher({ activeSlug }: { activeSlug?: string }) {
-  const multiTenancyEnabled = isMultiTenancyEnabled();
-  const { data } = useStores(multiTenancyEnabled);
+  const { data } = useStores();
 
-  if (!multiTenancyEnabled || !data || data.stores.length === 0) {
+  if (!data || data.stores.length === 0) {
     return null;
   }
 

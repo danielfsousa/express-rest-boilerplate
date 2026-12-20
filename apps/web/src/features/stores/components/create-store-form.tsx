@@ -1,7 +1,6 @@
 import { Banner, Button, Card, Heading, TextInput, VStack } from '@starter/ui';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
-import { isMultiTenancyEnabled } from '#/lib/env.ts';
 import { useCreateStore } from '../hooks/use-stores.ts';
 
 export function CreateStoreForm() {
@@ -29,10 +28,6 @@ export function CreateStoreForm() {
       }
     },
   });
-
-  if (!isMultiTenancyEnabled()) {
-    return null;
-  }
 
   return (
     <Card>

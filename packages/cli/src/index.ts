@@ -11,8 +11,6 @@ export interface ScaffoldOptions {
   emailProvider: 'console' | 'resend' | 'bird';
   paymentMode: 'fake' | 'emulate';
   enableJobs: boolean;
-  enableRealtime: boolean;
-  enableI18n: boolean;
   repoUrl: string;
 }
 
@@ -23,8 +21,6 @@ const cliOptionsSchema = z.object({
   email: z.string().default('console'),
   payments: z.string().default('fake'),
   jobs: z.boolean().default(true),
-  realtime: z.boolean().default(true),
-  i18n: z.boolean().default(true),
   repo: z.string().default(DEFAULT_REPO_URL),
 });
 
@@ -40,8 +36,6 @@ export function createCli() {
       default: 'fake',
     })
     .option('--no-jobs', 'Disable background jobs feature flag in .env.local')
-    .option('--no-realtime', 'Disable WebSocket realtime feature flag in .env.local')
-    .option('--no-i18n', 'Disable Paraglide i18n feature flag in .env.local')
     .option('--repo <url>', 'Override template git repository URL', {
       default: DEFAULT_REPO_URL,
     });
@@ -71,8 +65,6 @@ export function parseCliArgs(
       emailProvider: parseEmailProvider(values.email),
       paymentMode: values.payments === 'emulate' ? 'emulate' : 'fake',
       enableJobs: values.jobs,
-      enableRealtime: values.realtime,
-      enableI18n: values.i18n,
       repoUrl: values.repo,
     },
   };
@@ -84,8 +76,6 @@ export function buildLocalEnvOverrides(options: ScaffoldOptions): string {
     `EMAIL_PROVIDER=${options.emailProvider}`,
     `PAYMENT_MODE=${options.paymentMode}`,
     `FEATURE_JOBS_ENABLED=${String(options.enableJobs)}`,
-    `FEATURE_REALTIME_ENABLED=${String(options.enableRealtime)}`,
-    `FEATURE_I18N_ENABLED=${String(options.enableI18n)}`,
   ];
   return `${lines.join('\n')}\n`;
 }

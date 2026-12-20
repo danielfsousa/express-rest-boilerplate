@@ -122,14 +122,12 @@ export interface CreateBookParams {
   db: Database;
   store: ResolvedStoreContext;
   input: CreateBookInput;
-  billingEnabled?: boolean | undefined;
 }
 
 export async function createBookForStore({
   db,
   store,
   input,
-  billingEnabled = false,
 }: CreateBookParams): Promise<CreateBookResult> {
   try {
     return await withStoreTransaction(db, store.id, async (repos) => {
@@ -137,7 +135,6 @@ export async function createBookForStore({
         const check = await assertCanPublishBook({
           db: repos.tx,
           storeId: store.id,
-          billingEnabled,
           inStoreContext: true,
         });
         if (!check.allowed) {
@@ -199,7 +196,6 @@ export interface UpdateBookParams {
   store: ResolvedStoreContext;
   bookId: string;
   input: UpdateBookInput;
-  billingEnabled?: boolean | undefined;
 }
 
 export async function updateBookForStore({
@@ -207,7 +203,6 @@ export async function updateBookForStore({
   store,
   bookId,
   input,
-  billingEnabled = false,
 }: UpdateBookParams): Promise<UpdateBookResult> {
   const patch: Partial<typeof books.$inferInsert> = {
     updatedAt: new Date(),
@@ -245,7 +240,6 @@ export async function updateBookForStore({
           const check = await assertCanPublishBook({
             db: repos.tx,
             storeId: store.id,
-            billingEnabled,
             inStoreContext: true,
           });
           if (!check.allowed) {

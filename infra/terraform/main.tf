@@ -55,6 +55,9 @@ locals {
     WEB_ORIGIN = {
       value = local.web_origin
     }
+    PAYMENT_MODE = {
+      value = var.payment_mode
+    }
     S3_BUCKET = {
       value = cloudflare_r2_bucket.media.name
     }
@@ -81,9 +84,6 @@ locals {
     }
     STRIPE_WEBHOOK_SECRET = {
       value = var.stripe_webhook_secret
-    }
-    FEATURE_BILLING_ENABLED = {
-      value = var.feature_billing_enabled ? "true" : "false"
     }
     WORKER_INLINE = {
       value = var.enable_separate_worker ? "false" : "true"

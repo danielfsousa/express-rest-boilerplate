@@ -34,20 +34,10 @@ function toStore(
 export interface ListStoresParams {
   db: Database;
   userId: string;
-  multiTenancyEnabled: boolean;
 }
 
-export async function listStoresForUser({
-  db,
-  userId,
-  multiTenancyEnabled,
-}: ListStoresParams): Promise<Array<Store>> {
+export async function listStoresForUser({ db, userId }: ListStoresParams): Promise<Array<Store>> {
   const storesRepo = createStoresRepository(db);
-  if (!multiTenancyEnabled) {
-    const row = await storesRepo.findDefaultStore();
-    return row ? [toStore(row, 'owner')] : [];
-  }
-
   const rows = await storesRepo.listForUser(userId);
   return rows.map((item) => toStore(item.store, item.role));
 }
@@ -60,23 +50,13 @@ export interface CreateStoreParams {
   db: Database;
   userId: string;
   input: CreateStoreInput;
-  multiTenancyEnabled: boolean;
 }
 
 export async function createStoreForUser({
   db,
   userId,
   input,
-  multiTenancyEnabled,
 }: CreateStoreParams): Promise<CreateStoreResult> {
-  if (!multiTenancyEnabled) {
-    return {
-      ok: false,
-      status: 403,
-      error: 'Store creation is disabled when multi-tenancy is off',
-    };
-  }
-
   const storesRepo = createStoresRepository(db);
   const existing = await storesRepo.findBySlug(input.slug);
   if (existing) {
@@ -102,18 +82,11 @@ export async function createStoreForUser({
 export interface GetStoreBySlugParams {
   db: Database;
   slug: string;
-  multiTenancyEnabled: boolean;
 }
 
-export async function getStoreBySlug({
-  db,
-  slug,
-  multiTenancyEnabled,
-}: GetStoreBySlugParams): Promise<Store | null> {
+export async function getStoreBySlug({ db, slug }: GetStoreBySlugParams): Promise<Store | null> {
   const storesRepo = createStoresRepository(db);
-  const row = multiTenancyEnabled
-    ? await storesRepo.findBySlug(slug)
-    : await storesRepo.findDefaultStore();
+  const row = await storesRepo.findBySlug(slug);
 
   return row ? toStore(row) : null;
 }
@@ -127,7 +100,6 @@ export interface UpdateStoreParams {
   userId: string;
   slug: string;
   input: UpdateStoreInput;
-  multiTenancyEnabled: boolean;
 }
 
 export async function updateStoreForUser({
@@ -135,22 +107,17 @@ export async function updateStoreForUser({
   userId,
   slug,
   input,
-  multiTenancyEnabled,
 }: UpdateStoreParams): Promise<UpdateStoreResult> {
   const storesRepo = createStoresRepository(db);
-  const target = multiTenancyEnabled
-    ? await storesRepo.findBySlug(slug)
-    : await storesRepo.findDefaultStore();
+  const target = await storesRepo.findBySlug(slug);
 
   if (!target) {
     return { ok: false, status: 404, error: 'Store not found' };
   }
 
-  if (multiTenancyEnabled) {
-    const membership = await storesRepo.findMembership(target.id, userId);
-    if (!membership || membership.role !== 'owner') {
-      return { ok: false, status: 403, error: 'Owner role required' };
-    }
+  const membership = await storesRepo.findMembership(target.id, userId);
+  if (!membership || membership.role !== 'owner') {
+    return { ok: false, status: 403, error: 'Owner role required' };
   }
 
   const currentMeta = parseStoreMetadata(target.metadata);

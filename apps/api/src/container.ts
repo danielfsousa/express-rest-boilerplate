@@ -2,6 +2,7 @@ import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { Database } from '@starter/db';
 import type { JobQueue } from '@starter/jobs';
 import type { BotVerifier } from '@starter/runtime/cloudflare';
+import { createMemoryRealtimeBroker } from '@starter/runtime/realtime';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
 import type { ObjectStorage } from '@starter/runtime/storage';
 import type { DbClient, RuntimeLogger, WebSocketAdapter } from '@starter/runtime/types';
@@ -16,11 +17,6 @@ import {
 import type { PaymentGateway } from './features/billing/billing.service.ts';
 
 export interface AppFeatures {
-  readonly multiTenancy: boolean;
-  readonly admin: boolean;
-  readonly i18n: boolean;
-  readonly billing: boolean;
-  readonly realtime: boolean;
   readonly rateLimit: boolean;
   readonly apiDocs: boolean;
 }
@@ -46,7 +42,7 @@ export interface AppContainer {
   readonly auth?: AuthInstance | undefined;
   readonly storage?: ObjectStorage | undefined;
   readonly jobQueue?: JobQueue | undefined;
-  readonly realtimeBroker?: RealtimeBroker | undefined;
+  readonly realtimeBroker: RealtimeBroker;
   readonly stripeClient?: Stripe | undefined;
   readonly paymentGateway: PaymentGateway;
   readonly botVerifier?: BotVerifier | undefined;
@@ -68,13 +64,8 @@ export interface CreateContainerOptions {
   auth?: AuthInstance;
   storage?: ObjectStorage;
   jobQueue?: JobQueue | undefined;
-  realtimeEnabled?: boolean | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
   onWebSocketAdapter?: ((adapter: WebSocketAdapter) => void) | undefined;
-  multiTenancyEnabled?: boolean;
-  adminEnabled?: boolean;
-  i18nEnabled?: boolean;
-  billingEnabled?: boolean;
   stripeClient?: Stripe | undefined;
   paymentGateway?: PaymentGateway | undefined;
   stripeWebhookSecret?: string;
@@ -102,18 +93,13 @@ export function createContainer(options: CreateContainerOptions): AppContainer {
     auth: options.auth,
     storage: options.storage,
     jobQueue: options.jobQueue,
-    realtimeBroker: options.realtimeBroker,
+    realtimeBroker: options.realtimeBroker ?? createMemoryRealtimeBroker(),
     stripeClient: options.stripeClient,
     paymentGateway,
     botVerifier: options.botVerifier,
     events: options.events ?? createDomainEventBus(),
     onWebSocketAdapter: options.onWebSocketAdapter,
     features: {
-      multiTenancy: options.multiTenancyEnabled ?? true,
-      admin: options.adminEnabled ?? true,
-      i18n: options.i18nEnabled ?? true,
-      billing: options.billingEnabled ?? false,
-      realtime: options.realtimeEnabled ?? false,
       rateLimit: options.rateLimitEnabled ?? false,
       apiDocs: options.apiDocsEnabled ?? true,
     },

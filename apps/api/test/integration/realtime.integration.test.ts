@@ -5,7 +5,6 @@ import type { TestPostgresHarness } from '@starter/db/test-harness';
 import { createLogger, createServer } from '@starter/runtime';
 import {
   createMemoryRealtimeBroker,
-  createNoopRealtimeBroker,
   createPostgresRealtimeBroker,
 } from '@starter/runtime/realtime';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
@@ -14,6 +13,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plu
 import WsClient from 'ws';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
+import { settlePaidOrder } from '../../src/features/orders/orders.service.ts';
 
 function connectWebSocket(url: string, cookie?: string): Promise<WsClient> {
   return new Promise((resolve, reject) => {
@@ -81,13 +81,10 @@ describe('Hono WebSockets and Postgres LISTEN/NOTIFY realtime integration (apps/
       logger,
       db: pg.drizzleHandle.db,
       auth,
-      realtimeEnabled: true,
       realtimeBroker: broker,
       onWebSocketAdapter: (adapter) => {
         webSocketAdapter = adapter;
       },
-      multiTenancyEnabled: true,
-      billingEnabled: false,
     });
 
     const server = await createServer({
@@ -212,6 +209,18 @@ describe('Hono WebSockets and Postgres LISTEN/NOTIFY realtime integration (apps/
     expect(createdEvent.orderId).toBe(orderA.id);
     expect(createdEvent.storeId).toBe(orderA.storeId);
 
+    const paidEventPromise = nextRealtimeEvent(merchantWs);
+    const settled = await settlePaidOrder({
+      db: pg.drizzleHandle.db,
+      storeId: orderA.storeId,
+      orderId: orderA.id,
+      realtimeBroker: broker,
+    });
+    expect(settled).toBe(true);
+    const paidEvent = await paidEventPromise;
+    expect(paidEvent.type).toBe('order.status_changed');
+    expect(paidEvent.status).toBe('paid');
+
     // Authenticated customer/merchant subscribes to order:<orderA.id> and receives order.status_changed when merchant fulfills.
     const customerWs = await connectWebSocket(
       `${wsBase}/api/v1/stores/rt-store-a/ws?orderId=${orderA.id}`,
@@ -256,30 +265,5 @@ describe('Hono WebSockets and Postgres LISTEN/NOTIFY realtime integration (apps/
 
     await brokerA.publish('store:fanout:orders', JSON.stringify({ hello: 'fanout' }));
     expect(await received).toBe(JSON.stringify({ hello: 'fanout' }));
-  });
-
-  test('FEATURE_REALTIME_ENABLED=false omits the WebSocket route (404)', async () => {
-    const logger = createLogger({ level: 'silent' });
-    const broker = createNoopRealtimeBroker();
-    openBrokers.push(broker);
-
-    const auth = createAuth({
-      db: pg.drizzleHandle.db,
-      secret: 'integration-test-secret-32-characters',
-      baseURL: 'http://localhost',
-      trustedOrigins: ['http://localhost'],
-    });
-
-    const app = createApp({
-      dbHealth: pg.drizzleHandle,
-      logger,
-      db: pg.drizzleHandle.db,
-      auth,
-      realtimeEnabled: false,
-      realtimeBroker: broker,
-    });
-
-    const res = await app.request('/api/v1/stores/rt-store-a/ws');
-    expect(res.status).toBe(404);
   });
 });

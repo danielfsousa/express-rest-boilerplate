@@ -74,19 +74,15 @@ export interface ResolveStoreContextParams {
   db: Database;
   storeSlug: string;
   userId: string | null;
-  multiTenancyEnabled: boolean;
 }
 
 export async function resolveStoreContext({
   db,
   storeSlug,
   userId,
-  multiTenancyEnabled,
 }: ResolveStoreContextParams): Promise<ResolvedStoreContext | null> {
   const storesRepo = createStoresRepository(db);
-  const store = multiTenancyEnabled
-    ? await storesRepo.findBySlug(storeSlug)
-    : await storesRepo.findDefaultStore();
+  const store = await storesRepo.findBySlug(storeSlug);
 
   if (!store) {
     return null;
@@ -102,17 +98,6 @@ export async function resolveStoreContext({
       lowStockThreshold: metadata.lowStockThreshold,
       isMember: false,
       memberRole: null,
-    };
-  }
-
-  if (!multiTenancyEnabled) {
-    return {
-      id: store.id,
-      slug: store.slug,
-      name: store.name,
-      lowStockThreshold: metadata.lowStockThreshold,
-      isMember: true,
-      memberRole: 'owner',
     };
   }
 
@@ -133,7 +118,6 @@ export interface ResolveMerchantStoreParams {
   auth: AuthInstance;
   headers: Headers;
   storeSlug: string;
-  multiTenancyEnabled: boolean;
 }
 
 export type ResolveMerchantStoreResult =
@@ -145,7 +129,6 @@ export async function resolveMerchantStore({
   auth,
   headers,
   storeSlug,
-  multiTenancyEnabled,
 }: ResolveMerchantStoreParams): Promise<ResolveMerchantStoreResult> {
   const authResult = await resolveAuthenticatedUser(auth, headers);
   if (!authResult.ok) {
@@ -157,7 +140,6 @@ export async function resolveMerchantStore({
     db,
     storeSlug,
     userId: user.id,
-    multiTenancyEnabled,
   });
   if (!store) {
     return { ok: false, status: 404, error: 'Store not found' };
@@ -174,7 +156,6 @@ export interface ResolvePublicStoreParams {
   auth?: AuthInstance | undefined;
   headers?: Headers | undefined;
   storeSlug: string;
-  multiTenancyEnabled: boolean;
 }
 
 export async function resolvePublicStore({
@@ -182,14 +163,12 @@ export async function resolvePublicStore({
   auth,
   headers,
   storeSlug,
-  multiTenancyEnabled,
 }: ResolvePublicStoreParams): Promise<ResolvedStoreContext | null> {
   const user = auth && headers ? await getSessionUser(auth, headers) : null;
   return resolveStoreContext({
     db,
     storeSlug,
     userId: user?.id ?? null,
-    multiTenancyEnabled,
   });
 }
 
@@ -218,13 +197,11 @@ export function createRequireAdminMiddleware(auth: AuthInstance) {
 export interface CreateRequireMerchantStoreMiddlewareOptions {
   db: Database;
   auth: AuthInstance;
-  multiTenancyEnabled: boolean;
 }
 
 export function createRequireMerchantStoreMiddleware({
   db,
   auth,
-  multiTenancyEnabled,
 }: CreateRequireMerchantStoreMiddlewareOptions) {
   return defineMiddleware<{ Variables: MerchantStoreVariables }>(async (c, next) => {
     const storeSlug = c.req.param('storeSlug');
@@ -236,7 +213,6 @@ export function createRequireMerchantStoreMiddleware({
       auth,
       headers: c.req.raw.headers,
       storeSlug,
-      multiTenancyEnabled,
     });
     if (!ctx.ok) {
       return c.json({ error: ctx.error }, ctx.status);

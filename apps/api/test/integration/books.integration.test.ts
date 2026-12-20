@@ -53,7 +53,6 @@ describe('Books and Floci cover upload integration (apps/api)', () => {
       db: pg.drizzleHandle.db,
       auth,
       storage,
-      multiTenancyEnabled: true,
     });
 
     const signUpA = await app.fetch(

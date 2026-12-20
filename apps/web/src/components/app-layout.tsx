@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { useSession } from '#/features/auth/index.ts';
 import { LocaleSwitcher, useLocale } from '#/features/i18n/index.ts';
 import { authClient } from '#/lib/auth-client.ts';
-import { getApiBaseUrl, isAdminEnabled } from '#/lib/env.ts';
+import { getApiBaseUrl } from '#/lib/env.ts';
 
 export interface AppLayoutProps {
   title?: string;
@@ -67,7 +67,7 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
           <a href={apiDocsUrl} target="_blank" rel="noreferrer">
             <Button label="API Docs" variant="ghost" size="sm" />
           </a>
-          {isAdminEnabled() && (isAdminUser || impersonatedBy) ? (
+          {isAdminUser || impersonatedBy ? (
             <Link to="/admin">
               <Button label="SaaS Admin" variant="secondary" size="sm" />
             </Link>

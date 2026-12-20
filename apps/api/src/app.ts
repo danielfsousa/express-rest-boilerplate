@@ -26,6 +26,7 @@ import { createBooksRouter } from './features/books/books.handlers.ts';
 import { createExportsRouter } from './features/exports/exports.handlers.ts';
 import { createHealthRouter } from './features/health/health.handlers.ts';
 import { createOrdersRouter } from './features/orders/orders.handlers.ts';
+import { createMemoryPaymentGateway } from './features/billing/billing.service.ts';
 import { registerRealtimeRoute } from './features/realtime/realtime.handlers.ts';
 import { createStoresRouter } from './features/stores/stores.handlers.ts';
 import { OPENAPI_DOCUMENT_CONFIG, SCALAR_DOCS_CONFIG } from './openapi.ts';
@@ -88,39 +89,27 @@ const domainRoutesProvider: ServiceProvider = {
     if (!container.db || !container.auth) {
       return;
     }
-    const { db, auth, storage, jobQueue, realtimeBroker, features, config, paymentGateway } =
-      container;
+    const { db, auth, storage, jobQueue, realtimeBroker, config, paymentGateway } = container;
 
-    if (features.admin) {
-      app.route('/api/v1/admin', createAdminRouter({ db, auth }));
-    }
+    app.route('/api/v1/admin', createAdminRouter({ db, auth }));
 
-    app.route(
-      '/api/v1/stores',
-      createStoresRouter({ db, auth, multiTenancyEnabled: features.multiTenancy }),
-    );
+    app.route('/api/v1/stores', createStoresRouter({ db, auth }));
     app.route(
       '/api/v1/stores/:storeSlug/books',
       createBooksRouter({
         db,
         auth,
-        multiTenancyEnabled: features.multiTenancy,
-        billingEnabled: features.billing,
         storage,
       }),
     );
 
-    const billingContext = features.billing
-      ? { enabled: true, paymentGateway, webOrigin: config.webOrigin }
-      : undefined;
+    const billingContext = { paymentGateway, webOrigin: config.webOrigin };
 
     app.route(
       '/api/v1/stores/:storeSlug/orders',
       createOrdersRouter({
         db,
         auth,
-        multiTenancyEnabled: features.multiTenancy,
-        i18nEnabled: features.i18n,
         billing: billingContext,
         jobQueue,
         realtimeBroker,
@@ -131,7 +120,6 @@ const domainRoutesProvider: ServiceProvider = {
       createExportsRouter({
         db,
         auth,
-        multiTenancyEnabled: features.multiTenancy,
         storage,
         jobQueue,
       }),
@@ -142,12 +130,7 @@ const domainRoutesProvider: ServiceProvider = {
 const realtimeProvider: ServiceProvider = {
   name: 'realtime',
   register(app, container) {
-    if (
-      !container.db ||
-      !container.auth ||
-      !container.features.realtime ||
-      !container.realtimeBroker
-    ) {
+    if (!container.db || !container.auth) {
       return;
     }
     const webSocketAdapter = createWebSocketAdapter(app);
@@ -156,7 +139,6 @@ const realtimeProvider: ServiceProvider = {
       app,
       db: container.db,
       auth: container.auth,
-      multiTenancyEnabled: container.features.multiTenancy,
       broker: container.realtimeBroker,
       webSocketAdapter,
     });
@@ -166,7 +148,7 @@ const realtimeProvider: ServiceProvider = {
 const billingProvider: ServiceProvider = {
   name: 'billing',
   register(app, container) {
-    if (!container.db || !container.auth || !container.features.billing) {
+    if (!container.db || !container.auth) {
       return;
     }
     app.route(
@@ -178,7 +160,6 @@ const billingProvider: ServiceProvider = {
         webhookSecret: container.config.stripeWebhookSecret,
         proPriceId: container.config.stripeProPriceId,
         webOrigin: container.config.webOrigin,
-        multiTenancyEnabled: container.features.multiTenancy,
         jobQueue: container.jobQueue,
         realtimeBroker: container.realtimeBroker,
       }),
@@ -274,9 +255,6 @@ function createAppRoutesType(options: {
   storage?: ObjectStorage | undefined;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
-  multiTenancyEnabled: boolean;
-  billingEnabled: boolean;
-  i18nEnabled: boolean;
   stripeWebhookSecret: string;
   stripeProPriceId: string;
   webOrigin: string;
@@ -284,21 +262,12 @@ function createAppRoutesType(options: {
   return new OpenAPIHono()
     .route('/health', createHealthRouter(options.dbHealth))
     .route('/api/v1/admin', createAdminRouter({ db: options.db, auth: options.auth }))
-    .route(
-      '/api/v1/stores',
-      createStoresRouter({
-        db: options.db,
-        auth: options.auth,
-        multiTenancyEnabled: options.multiTenancyEnabled,
-      }),
-    )
+    .route('/api/v1/stores', createStoresRouter({ db: options.db, auth: options.auth }))
     .route(
       '/api/v1/stores/:storeSlug/books',
       createBooksRouter({
         db: options.db,
         auth: options.auth,
-        multiTenancyEnabled: options.multiTenancyEnabled,
-        billingEnabled: options.billingEnabled,
         storage: options.storage,
       }),
     )
@@ -307,8 +276,10 @@ function createAppRoutesType(options: {
       createOrdersRouter({
         db: options.db,
         auth: options.auth,
-        multiTenancyEnabled: options.multiTenancyEnabled,
-        i18nEnabled: options.i18nEnabled,
+        billing: {
+          paymentGateway: createMemoryPaymentGateway(),
+          webOrigin: options.webOrigin,
+        },
         jobQueue: options.jobQueue,
         realtimeBroker: options.realtimeBroker,
       }),
@@ -318,7 +289,6 @@ function createAppRoutesType(options: {
       createExportsRouter({
         db: options.db,
         auth: options.auth,
-        multiTenancyEnabled: options.multiTenancyEnabled,
         storage: options.storage,
         jobQueue: options.jobQueue,
       }),
@@ -332,7 +302,6 @@ function createAppRoutesType(options: {
         webhookSecret: options.stripeWebhookSecret,
         proPriceId: options.stripeProPriceId,
         webOrigin: options.webOrigin,
-        multiTenancyEnabled: options.multiTenancyEnabled,
         jobQueue: options.jobQueue,
         realtimeBroker: options.realtimeBroker,
       }),

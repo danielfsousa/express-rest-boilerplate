@@ -41,19 +41,11 @@ function isUploadedFile(value: unknown): value is File {
 export interface CreateBooksRouterOptions {
   db: Database;
   auth: AuthInstance;
-  multiTenancyEnabled: boolean;
-  billingEnabled?: boolean | undefined;
   storage?: ObjectStorage | undefined;
 }
 
-export function createBooksRouter({
-  db,
-  auth,
-  multiTenancyEnabled,
-  billingEnabled = false,
-  storage,
-}: CreateBooksRouterOptions) {
-  const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
+export function createBooksRouter({ db, auth, storage }: CreateBooksRouterOptions) {
+  const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 
   const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
   merchantRouter.post('/', requireStore);
@@ -68,7 +60,6 @@ export function createBooksRouter({
         db,
         store: c.get('store'),
         input: body,
-        billingEnabled,
       });
       if (!result.ok) {
         return c.json({ error: result.error }, result.status);
@@ -84,7 +75,6 @@ export function createBooksRouter({
         store: c.get('store'),
         bookId,
         input: body,
-        billingEnabled,
       });
       if (!result.ok) {
         return c.json({ error: result.error }, result.status);
@@ -131,7 +121,6 @@ export function createBooksRouter({
         auth,
         headers: c.req.raw.headers,
         storeSlug,
-        multiTenancyEnabled,
       });
       if (!store) {
         return c.json({ error: 'Store not found' }, 404);
@@ -148,7 +137,6 @@ export function createBooksRouter({
         auth,
         headers: c.req.raw.headers,
         storeSlug,
-        multiTenancyEnabled,
       });
       if (!store) {
         return c.json({ error: 'Store not found' }, 404);
@@ -167,7 +155,6 @@ export function createBooksRouter({
         auth,
         headers: c.req.raw.headers,
         storeSlug: c.req.param('storeSlug') ?? '',
-        multiTenancyEnabled,
       });
       if (!store) {
         return c.json({ error: 'Store not found' }, 404);

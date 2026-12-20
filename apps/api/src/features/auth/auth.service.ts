@@ -31,9 +31,6 @@ export interface CreateAuthOptions {
   baseURL: string;
   trustedOrigins: Array<string>;
   mailer?: Mailer | undefined;
-  i18nEnabled?: boolean | undefined;
-  adminEnabled?: boolean | undefined;
-  billingEnabled?: boolean | undefined;
   stripeClient?: Stripe | undefined;
   stripeWebhookSecret?: string | undefined;
   proPriceId?: string | undefined;
@@ -46,9 +43,6 @@ export function createAuth({
   baseURL,
   trustedOrigins,
   mailer,
-  i18nEnabled = true,
-  adminEnabled = true,
-  billingEnabled = false,
   stripeClient,
   stripeWebhookSecret,
   proPriceId = 'price_pro_monthly',
@@ -69,8 +63,8 @@ export function createAuth({
         });
       },
     }),
-    ...(adminEnabled ? [adminPlugin()] : []),
-    ...(billingEnabled && stripeClient && stripeWebhookSecret
+    adminPlugin(),
+    ...(stripeClient && stripeWebhookSecret
       ? [
           stripePlugin({
             stripeClient,
@@ -120,7 +114,7 @@ export function createAuth({
         if (!mailer) {
           return;
         }
-        const locale = extractRequestLocale(request, i18nEnabled);
+        const locale = extractRequestLocale(request);
         await mailer.sendTemplate({
           to: targetUser.email,
           slug: EMAIL_TEMPLATES.PASSWORD_RESET,
@@ -152,7 +146,7 @@ export function createAuth({
             if (!mailer) {
               return;
             }
-            const locale = resolveLocale(undefined, i18nEnabled);
+            const locale = resolveLocale(undefined);
             await mailer.sendTemplate({
               to: createdUser.email,
               slug: EMAIL_TEMPLATES.WELCOME,
@@ -199,7 +193,7 @@ export async function getSessionUser(
   };
 }
 
-function extractRequestLocale(request: Request | undefined, i18nEnabled: boolean) {
+function extractRequestLocale(request: Request | undefined) {
   const raw = request?.headers.get('accept-language')?.split(',')[0]?.trim();
-  return resolveLocale(raw, i18nEnabled);
+  return resolveLocale(raw);
 }

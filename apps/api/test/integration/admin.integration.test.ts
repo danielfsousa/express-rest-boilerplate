@@ -37,7 +37,6 @@ describe('SaaS Platform Admin API & better-auth impersonation (apps/api)', () =>
       secret: 'test-secret-with-at-least-32-characters',
       baseURL: 'http://localhost',
       trustedOrigins: ['http://localhost'],
-      adminEnabled: true,
     });
 
     const app = createApp({
@@ -45,8 +44,6 @@ describe('SaaS Platform Admin API & better-auth impersonation (apps/api)', () =>
       logger,
       db: pg.drizzleHandle.db,
       auth,
-      multiTenancyEnabled: true,
-      adminEnabled: true,
     });
 
     // 1. Sign up a regular merchant and create a store + published book

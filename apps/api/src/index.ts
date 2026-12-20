@@ -1,6 +1,6 @@
 import 'varlock/auto-load';
 import { ENV } from 'varlock/env';
-import { createDb, ensureDefaultStore } from '@starter/db';
+import { createDb } from '@starter/db';
 import { createMailer } from '@starter/email';
 import {
   createInlineJobQueue,
@@ -10,7 +10,6 @@ import {
 import { createLogger, createServer, onShutdown } from '@starter/runtime';
 import {
   createMemoryRealtimeBroker,
-  createNoopRealtimeBroker,
   createPostgresRealtimeBroker,
 } from '@starter/runtime/realtime';
 import { createS3Storage } from '@starter/runtime/storage';
@@ -34,10 +33,6 @@ async function main(): Promise<void> {
   });
   const drizzleHandle = createDb(ENV.DATABASE_URL);
 
-  if (!ENV.FEATURE_MULTI_TENANCY_ENABLED) {
-    await ensureDefaultStore(drizzleHandle.db);
-  }
-
   const mailer = createMailer({
     provider: ENV.EMAIL_PROVIDER,
     fromEmail: ENV.BIRD_FROM_EMAIL,
@@ -46,7 +41,7 @@ async function main(): Promise<void> {
   });
 
   const stripeClient =
-    ENV.FEATURE_BILLING_ENABLED && ENV.PAYMENT_MODE === 'emulate'
+    ENV.PAYMENT_MODE === 'emulate'
       ? createStripeClient({
           secretKey: ENV.STRIPE_SECRET_KEY,
           host: ENV.STRIPE_API_HOST,
@@ -62,9 +57,6 @@ async function main(): Promise<void> {
     baseURL: ENV.BETTER_AUTH_URL,
     trustedOrigins,
     mailer,
-    i18nEnabled: ENV.FEATURE_I18N_ENABLED,
-    adminEnabled: ENV.FEATURE_ADMIN_ENABLED,
-    billingEnabled: ENV.FEATURE_BILLING_ENABLED,
     stripeClient,
     stripeWebhookSecret: ENV.STRIPE_WEBHOOK_SECRET,
     proPriceId: ENV.STRIPE_PRO_PRICE_ID,
@@ -108,9 +100,8 @@ async function main(): Promise<void> {
     });
   }
 
-  const realtimeBroker = !ENV.FEATURE_REALTIME_ENABLED
-    ? createNoopRealtimeBroker()
-    : ENV.REALTIME_BROKER === 'postgres'
+  const realtimeBroker =
+    ENV.REALTIME_BROKER === 'postgres'
       ? await createPostgresRealtimeBroker({
           url: ENV.DATABASE_DIRECT_URL ?? ENV.DATABASE_URL,
         })
@@ -125,15 +116,10 @@ async function main(): Promise<void> {
     auth,
     storage,
     jobQueue,
-    realtimeEnabled: ENV.FEATURE_REALTIME_ENABLED,
     realtimeBroker,
     onWebSocketAdapter: (adapter) => {
       webSocketAdapter = adapter;
     },
-    multiTenancyEnabled: ENV.FEATURE_MULTI_TENANCY_ENABLED,
-    adminEnabled: ENV.FEATURE_ADMIN_ENABLED,
-    i18nEnabled: ENV.FEATURE_I18N_ENABLED,
-    billingEnabled: ENV.FEATURE_BILLING_ENABLED,
     stripeClient,
     stripeWebhookSecret: ENV.STRIPE_WEBHOOK_SECRET,
     stripeProPriceId: ENV.STRIPE_PRO_PRICE_ID,

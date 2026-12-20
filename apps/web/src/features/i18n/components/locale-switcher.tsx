@@ -3,11 +3,7 @@ import { SUPPORTED_LOCALES } from '@starter/i18n';
 import { useLocale } from '../locale-provider.tsx';
 
 export function LocaleSwitcher() {
-  const { locale, setLocale, enabled } = useLocale();
-
-  if (!enabled) {
-    return null;
-  }
+  const { locale, setLocale } = useLocale();
 
   return (
     <HStack gap={1} align="center">

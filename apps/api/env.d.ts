@@ -142,13 +142,6 @@ export type CoercedEnvSchema = {
   OPENAPI_DOCS_ENABLED: boolean;
   
   /**
-   * **FEATURE_ADMIN_ENABLED**  
-   * Enable SaaS platform admin API, store plan overrides, and user impersonation  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  FEATURE_ADMIN_ENABLED: boolean;
-  
-  /**
    * **REALTIME_BROKER**  
    * Realtime event broker (memory or postgres for multi-instance LISTEN/NOTIFY)  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M7.885%2010.23L12%203.463l4.116%206.769zm9.606%2011q-1.558%200-2.64-1.081t-1.082-2.64t1.082-2.649t2.64-1.09t2.649%201.09t1.09%202.649t-1.09%202.64t-2.649%201.082m-13.722-.5v-6.462h6.462v6.462z%22%2F%3E%3C%2Fsvg%3E)   
@@ -317,47 +310,19 @@ export type CoercedEnvSchema = {
   STRIPE_API_PORT?: number;
   
   /**
-   * **FEATURE_MULTI_TENANCY_ENABLED**  
-   * Enable multi-store creation and store switching  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  FEATURE_MULTI_TENANCY_ENABLED: boolean;
-  
-  /**
-   * **FEATURE_BILLING_ENABLED**  
-   * Enable Stripe checkout sessions, subscriptions, and webhooks  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  FEATURE_BILLING_ENABLED: boolean;
-  
-  /**
    * **FEATURE_JOBS_ENABLED**  
    * Enable pg-boss queues and /api/v1/stores/:storeSlug/exports endpoints  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
    */
   FEATURE_JOBS_ENABLED: boolean;
   
-  /**
-   * **FEATURE_REALTIME_ENABLED**  
-   * Enable /api/v1/stores/:storeSlug/ws WebSocket push notifications  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  FEATURE_REALTIME_ENABLED: boolean;
-  
-  /**
-   * **FEATURE_I18N_ENABLED**  
-   * Enable Paraglide locale switching (en and pt-BR)  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M23%2023a7%207%200%201%201%207-7a7.01%207.01%200%200%201-7%207m0-12a5%205%200%201%200%205%205a5.006%205.006%200%200%200-5-5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23808080%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  FEATURE_I18N_ENABLED: boolean;
-  
 };
 
-type _CoercedEnvSchema_007e006d = CoercedEnvSchema;
+type _CoercedEnvSchema_03317b23 = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_007e006d> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_007e006d, 'HOST' | 'PORT' | 'PORTLESS_URL_API' | 'PORTLESS_URL_WEB' | 'WORKER_INLINE' | 'BETTER_AUTH_URL' | 'WEB_ORIGIN' | 'PAYMENT_MODE' | 'STRIPE_API_HOST' | 'STRIPE_API_PROTOCOL' | 'STRIPE_PRO_PRICE_ID' | 'GITHUB_CLIENT_ID' | 'GOOGLE_CLIENT_ID' | 'OPENAPI_DOCS_ENABLED' | 'FEATURE_ADMIN_ENABLED' | 'REALTIME_BROKER' | 'APP_ENV' | 'NODE_ENV' | 'LOG_LEVEL' | 'LOG_FORMAT' | 'OTEL_ENABLED' | 'OTEL_SERVICE_NAME' | 'OTEL_EXPORTER_OTLP_ENDPOINT' | 'S3_ENDPOINT' | 'S3_REGION' | 'S3_BUCKET' | 'EMAIL_PROVIDER' | 'BIRD_API_BASE_URL' | 'BIRD_FROM_EMAIL' | 'BIRD_EMULATOR_PORT' | 'STRIPE_API_PORT' | 'FEATURE_MULTI_TENANCY_ENABLED' | 'FEATURE_BILLING_ENABLED' | 'FEATURE_JOBS_ENABLED' | 'FEATURE_REALTIME_ENABLED' | 'FEATURE_I18N_ENABLED'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_03317b23> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_03317b23, 'HOST' | 'PORT' | 'PORTLESS_URL_API' | 'PORTLESS_URL_WEB' | 'WORKER_INLINE' | 'BETTER_AUTH_URL' | 'WEB_ORIGIN' | 'PAYMENT_MODE' | 'STRIPE_API_HOST' | 'STRIPE_API_PROTOCOL' | 'STRIPE_PRO_PRICE_ID' | 'GITHUB_CLIENT_ID' | 'GOOGLE_CLIENT_ID' | 'OPENAPI_DOCS_ENABLED' | 'REALTIME_BROKER' | 'APP_ENV' | 'NODE_ENV' | 'LOG_LEVEL' | 'LOG_FORMAT' | 'OTEL_ENABLED' | 'OTEL_SERVICE_NAME' | 'OTEL_EXPORTER_OTLP_ENDPOINT' | 'S3_ENDPOINT' | 'S3_REGION' | 'S3_BUCKET' | 'EMAIL_PROVIDER' | 'BIRD_API_BASE_URL' | 'BIRD_FROM_EMAIL' | 'BIRD_EMULATOR_PORT' | 'STRIPE_API_PORT' | 'FEATURE_JOBS_ENABLED'>> {}
 }
 
 
@@ -367,17 +332,17 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_007e006d = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_03317b23 = EnvSchemaAsStrings;
 declare global {
 
   // add types for global import.meta.env
-  interface ImportMetaEnv extends _EnvSchemaAsStrings_007e006d {}
+  interface ImportMetaEnv extends _EnvSchemaAsStrings_03317b23 {}
   interface ImportMeta {
     readonly env: ImportMetaEnv;
   }
 
   // add types for global process.env
   namespace NodeJS {
-    interface ProcessEnv extends _EnvSchemaAsStrings_007e006d {}
+    interface ProcessEnv extends _EnvSchemaAsStrings_03317b23 {}
   }
 }

@@ -10,8 +10,8 @@ import {
 } from '#/lib/api.ts';
 import type { ApiError, GetStore200, ListStores200, UpdateStoreBody } from '#/lib/api.ts';
 
-export function useStores(enabled = true) {
-  return useListStores<ListStores200, ApiError>({ query: { enabled } });
+export function useStores() {
+  return useListStores<ListStores200, ApiError>();
 }
 
 export function useStore(storeSlug: string) {

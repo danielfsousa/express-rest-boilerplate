@@ -73,10 +73,7 @@ function toOrder(
   };
 }
 
-function normalizeLocale(value: string | undefined, i18nEnabled = true): Locale {
-  if (!i18nEnabled) {
-    return 'en';
-  }
+function normalizeLocale(value: string | undefined): Locale {
   return value === 'pt-BR' ? 'pt-BR' : 'en';
 }
 
@@ -85,7 +82,6 @@ export type CreateOrderResult =
   | { ok: false; status: 404 | 409; error: string };
 
 export interface OrderBillingContext {
-  enabled: boolean;
   paymentGateway: PaymentGateway;
   webOrigin: string;
 }
@@ -94,10 +90,9 @@ export interface CreateOrderParams {
   db: Database;
   store: ResolvedStoreContext;
   input: CreateOrderInput;
-  billing?: OrderBillingContext | undefined;
+  billing: OrderBillingContext;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
-  i18nEnabled?: boolean | undefined;
 }
 
 interface ResolvedOrderLine {
@@ -117,7 +112,6 @@ export async function createOrderForStore({
   billing,
   jobQueue,
   realtimeBroker,
-  i18nEnabled = true,
 }: CreateOrderParams): Promise<CreateOrderResult> {
   const aggregated = new Map<string, number>();
   for (const item of input.items) {
@@ -176,7 +170,7 @@ export async function createOrderForStore({
 
       const orderRow = await repos.orders.create({
         customerId: customerRow.id,
-        status: billing?.enabled ? 'pending_payment' : 'paid',
+        status: 'pending_payment',
         totalCents,
         currency,
       });
@@ -214,7 +208,7 @@ export async function createOrderForStore({
     throw error;
   }
 
-  if (result.ok && billing?.enabled) {
+  if (result.ok) {
     const session = await billing.paymentGateway.createOrderCheckoutSession({
       storeSlug: store.slug,
       order: result.order,
@@ -227,31 +221,8 @@ export async function createOrderForStore({
   }
 
   if (result.ok && jobQueue) {
-    const locale = normalizeLocale(input.customerLocale, i18nEnabled);
+    const locale = normalizeLocale(input.customerLocale);
     const jobsToEnqueue: Array<Promise<string | null>> = [];
-
-    if (!billing?.enabled) {
-      jobsToEnqueue.push(
-        jobQueue.enqueue({
-          name: JOB_NAMES.ORDER_RECEIPT,
-          payload: {
-            storeId: store.id,
-            storeName: store.name,
-            orderId: result.order.id,
-            customerEmail: result.order.customerEmail,
-            customerName: result.order.customerName,
-            locale,
-            totalCents: result.order.totalCents,
-            currency: result.order.currency,
-            items: result.order.items.map((item) => ({
-              title: item.title,
-              quantity: item.quantity,
-              unitPriceCents: item.unitPriceCents,
-            })),
-          },
-        }),
-      );
-    }
 
     const lowStockLines = result.resolvedLines.filter(
       (line) => line.newStock <= store.lowStockThreshold,

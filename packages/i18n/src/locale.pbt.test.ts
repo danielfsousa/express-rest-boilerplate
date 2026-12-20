@@ -4,20 +4,14 @@ import { expect } from 'vite-plus/test';
 import { isSupportedLocale, resolveLocale, SUPPORTED_LOCALES } from './index.ts';
 
 propTest(
-  'resolveLocale always returns a supported locale, is idempotent, and falls back to en when disabled',
+  'resolveLocale always returns a supported locale and is idempotent',
   property(
     gen.oneOf(gen.constantFrom('en', 'pt-BR', 'es', 'fr', ''), gen.string({ maxLength: 12 })),
-    gen.bool(),
-    (requested, enabled) => {
-      const resolved = resolveLocale(requested, enabled);
+    (requested) => {
+      const resolved = resolveLocale(requested);
       expect(isSupportedLocale(resolved)).toBe(true);
       expect(SUPPORTED_LOCALES).toContain(resolved);
-
-      if (!enabled) {
-        expect(resolved).toBe('en');
-      } else {
-        expect(resolveLocale(resolved, true)).toBe(resolved);
-      }
+      expect(resolveLocale(resolved)).toBe(resolved);
     },
   ),
 );

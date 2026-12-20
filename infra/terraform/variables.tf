@@ -67,10 +67,21 @@ variable "bird_from_email" {
 }
 
 variable "stripe_secret_key" {
-  description = "Optional Stripe secret key when billing is enabled."
+  description = "Stripe secret key when payment_mode is emulate."
   type        = string
   sensitive   = true
   default     = ""
+}
+
+variable "payment_mode" {
+  description = "Payment gateway implementation: fake for local-like behavior or emulate for the Stripe emulator."
+  type        = string
+  default     = "fake"
+
+  validation {
+    condition     = contains(["fake", "emulate"], var.payment_mode)
+    error_message = "payment_mode must be fake or emulate."
+  }
 }
 
 variable "stripe_webhook_secret" {
@@ -78,12 +89,6 @@ variable "stripe_webhook_secret" {
   type        = string
   sensitive   = true
   default     = ""
-}
-
-variable "feature_billing_enabled" {
-  description = "Enable Stripe billing module in production."
-  type        = bool
-  default     = false
 }
 
 variable "r2_access_key_id" {

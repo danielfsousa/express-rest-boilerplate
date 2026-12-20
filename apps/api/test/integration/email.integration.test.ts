@@ -31,7 +31,6 @@ describe('better-auth + Bird.com email integration (apps/api)', () => {
       baseURL: 'http://localhost',
       trustedOrigins: ['http://localhost'],
       mailer,
-      i18nEnabled: true,
     });
 
     const app = createApp({
@@ -39,7 +38,6 @@ describe('better-auth + Bird.com email integration (apps/api)', () => {
       logger,
       db: pg.drizzleHandle.db,
       auth,
-      multiTenancyEnabled: true,
     });
 
     const signUpRes = await app.request('/api/auth/sign-up/email', {

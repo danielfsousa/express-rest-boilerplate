@@ -22,7 +22,7 @@ The outcome is reached when every check below holds:
 - Multiple `worktrunk` (`wt`) git worktrees run side by side without port collisions for host apps, Docker Compose services, or integration test containers.
 - Local development and tests emulate external dependencies with tools such as Floci and `vercel-labs/emulate`, so developers and coding agents run and verify the full application without live third-party accounts.
 - Integration tests run database and backing service dependencies inside containers (via Testcontainers or Docker Compose) with collision-free ports.
-- The repository ships a real-world example application built with React 19, a feature-organized Hono API, PostgreSQL (Neon in production) with Drizzle ORM 1.0 beta, `better-auth` authentication and authorization, React Email templates delivered through Bird.com, and cleanly isolated, toggleable opt-in modules for payments and billing, WebSockets, multi-tenancy, background jobs, and internationalization.
+- The repository ships a real-world example application built with React 19, a feature-organized Hono API, PostgreSQL (Neon in production) with Drizzle ORM 1.0 beta, `better-auth` authentication and authorization, React Email templates delivered through Bird.com, and cleanly isolated product modules for payments and billing, WebSockets, multi-tenancy, background jobs, and internationalization.
 - Platform-specific runtime code lives in isolated adapter modules so a team can swap Node.js for another runtime such as Bun.
 - Unit, integration, component, and end-to-end tests pass in Vitest and Playwright in CI alongside Oxc linting, Oxc formatting, and strict TypeScript type checking.
 - Docker Compose runs an opt-in local observability profile routed through `portless`, and production API containers build from `platformatic/node-caged`.
@@ -43,7 +43,7 @@ The outcome is reached when every check below holds:
 - Run application processes locally on the host by default so developers and coding agents can drive them directly.
 - Keep first-time host prerequisites minimal (`mise` and Docker).
 - Keep the local observability stack behind an opt-in Docker Compose profile so default local startup stays fast.
-- Keep payments and billing, WebSockets, multi-tenancy, background jobs, and internationalization as isolated, config-toggleable modules that a user can disable or delete without breaking core authentication and CRUD.
+- Keep payments and billing, WebSockets, multi-tenancy, and internationalization always available as isolated product modules. Let configuration choose payment and realtime adapters. Background jobs can still use the inline queue or PostgreSQL-backed `pg-boss` without changing product route availability.
 - Isolate Node.js-specific runtime APIs into separate adapter modules to support switching to another runtime such as Bun.
 - Keep live demo hosting within provider Always Free tiers where possible.
 - Settled technology choices: latest Node.js LTS, strict TypeScript (7.1 or `tsrs`), `mise`, `pnpm` with global store, `worktrunk`, Hono, PostgreSQL (Neon for production), Drizzle ORM 1.0 beta (`v1.0.0-beta.2` or newer), Oxc for linting and formatting, Lefthook, `better-auth`, React 19, `bulletproof-react`-inspired frontend structure, feature-based API organization, React Email with Bird.com delivery, Vitest, Playwright, Docker Compose with `portless`, `platformatic/node-caged` production image, Floci and `vercel-labs/emulate` for third-party emulation, and Cloudflare DNS.

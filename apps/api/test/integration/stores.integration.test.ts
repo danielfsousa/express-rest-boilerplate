@@ -31,7 +31,6 @@ describe('Auth and Stores integration (apps/api)', () => {
       logger,
       db: pg.drizzleHandle.db,
       auth,
-      multiTenancyEnabled: true,
     });
 
     const signUpOwner = await app.fetch(
@@ -135,68 +134,5 @@ describe('Auth and Stores integration (apps/api)', () => {
       }),
     );
     expect(patchStaff.status).toBe(403);
-  });
-
-  test('FEATURE_MULTI_TENANCY_ENABLED=false routes to seeded default store and blocks store creation', async () => {
-    const logger = createLogger({ level: 'silent' });
-    const auth = createAuth({
-      db: pg.drizzleHandle.db,
-      secret: 'test-secret-with-at-least-32-characters',
-      baseURL: 'http://localhost',
-      trustedOrigins: ['http://localhost'],
-    });
-    const app = createApp({
-      dbHealth: pg.drizzleHandle,
-      logger,
-      db: pg.drizzleHandle.db,
-      auth,
-      multiTenancyEnabled: false,
-    });
-
-    const signUp = await app.fetch(
-      new Request('http://localhost/api/auth/sign-up/email', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          name: 'Single Tenant Merchant',
-          email: 'single@bookstore.test',
-          password: 'Password123!',
-        }),
-      }),
-    );
-    expect(signUp.status).toBe(200);
-    const cookie = extractSessionCookie(signUp);
-
-    const getAnySlug = await app.fetch(new Request('http://localhost/api/v1/stores/anything-here'));
-    expect(getAnySlug.status).toBe(200);
-    const defaultStore = storeSchema.parse(await getAnySlug.json());
-    expect(defaultStore.slug).toBe('default');
-
-    const createBlocked = await app.fetch(
-      new Request('http://localhost/api/v1/stores', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          cookie,
-        },
-        body: JSON.stringify({
-          name: 'Second Store',
-          slug: 'second-store',
-        }),
-      }),
-    );
-    expect(createBlocked.status).toBe(403);
-
-    const updateDefaultStore = await app.fetch(
-      new Request('http://localhost/api/v1/stores/default', {
-        method: 'PATCH',
-        headers: {
-          'content-type': 'application/json',
-          cookie,
-        },
-        body: JSON.stringify({ name: 'Single Tenant Bookstore' }),
-      }),
-    );
-    expect(updateDefaultStore.status).toBe(200);
   });
 });

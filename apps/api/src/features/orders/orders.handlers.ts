@@ -25,9 +25,7 @@ import {
 export interface CreateOrdersRouterOptions {
   db: Database;
   auth: AuthInstance;
-  multiTenancyEnabled: boolean;
-  i18nEnabled?: boolean | undefined;
-  billing?: OrderBillingContext | undefined;
+  billing: OrderBillingContext;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
 }
@@ -35,13 +33,11 @@ export interface CreateOrdersRouterOptions {
 export function createOrdersRouter({
   db,
   auth,
-  multiTenancyEnabled,
-  i18nEnabled = true,
   billing,
   jobQueue,
   realtimeBroker,
 }: CreateOrdersRouterOptions) {
-  const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
+  const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 
   const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
   merchantRouter.get('/', requireStore);
@@ -75,7 +71,6 @@ export function createOrdersRouter({
       const store = await resolvePublicStore({
         db,
         storeSlug,
-        multiTenancyEnabled,
       });
       if (!store) {
         return c.json({ error: 'Store not found' }, 404);
@@ -89,7 +84,6 @@ export function createOrdersRouter({
         billing,
         jobQueue,
         realtimeBroker,
-        i18nEnabled,
       });
       if (!result.ok) {
         return c.json({ error: result.error }, result.status);
@@ -102,7 +96,6 @@ export function createOrdersRouter({
       const store = await resolvePublicStore({
         db,
         storeSlug,
-        multiTenancyEnabled,
       });
       if (!store) {
         return c.json({ error: 'Store not found' }, 404);

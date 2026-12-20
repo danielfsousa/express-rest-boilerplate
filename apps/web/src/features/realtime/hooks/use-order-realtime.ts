@@ -3,7 +3,7 @@ import type { Order } from '@starter/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { getGetOrderQueryKey, getListOrdersQueryKey } from '#/lib/api.ts';
-import { getApiBaseUrl, isRealtimeEnabled } from '#/lib/env.ts';
+import { getApiBaseUrl } from '#/lib/env.ts';
 import { realtimeStore } from '../realtime-store.ts';
 
 function toWebSocketUrl(httpBaseUrl: string, path: string): string {
@@ -21,7 +21,7 @@ export function useOrderRealtime({ storeSlug, orderId }: UseOrderRealtimeParams)
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!isRealtimeEnabled() || typeof WebSocket === 'undefined') {
+    if (typeof WebSocket === 'undefined') {
       return;
     }
 

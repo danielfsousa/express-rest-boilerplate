@@ -1,6 +1,6 @@
-# How to swap runtimes and remove opt-in modules
+# Runtime and module configuration
 
-This guide shows how to switch between Node.js 26 and Bun, wire Cloudflare Free Tier adapters, and disable or delete any opt-in module (`billing`, `jobs`, `realtime`, `i18n`, `multi-tenancy`).
+This guide shows how to switch between Node.js 26 and Bun, use Cloudflare adapters, and configure the starter's always-on product modules.
 
 ## Swap between Node.js 26 and Bun
 
@@ -22,7 +22,7 @@ Application code in `apps/api` and `apps/worker` never imports `node:http` or `B
 - To run the API or Worker on Node.js 26 (the default), execute `node --watch src/index.ts`. Node resolves `packages/runtime/src/node.ts`, which uses `@hono/node-server`, `@node-rs/argon2`, and `aws4fetch` over `fetch`.
 - To run the API or Worker on Bun, execute `bun --watch src/index.ts`. Bun resolves `packages/runtime/src/bun.ts`, which uses `Bun.serve`, `Bun.password.hash` (Argon2id), and `Bun.S3Client`.
 
-## Use Cloudflare Free Tier adapters
+## Use Cloudflare adapters
 
 `packages/runtime/src/cloudflare.ts` provides zero-dependency adapters for services included in the Cloudflare Free Tier. None of these adapters require the AWS SDK.
 
@@ -31,36 +31,18 @@ Application code in `apps/api` and `apps/worker` never imports `node:http` or `B
 - **Cloudflare Workers KV cache.** Call `createCloudflareKvCache({ kv: env.CACHE_KV })` in production or `createMemoryCache()` in local tests to cache serialized responses behind the `KeyValueCache` interface (`get`, `getJson`, `set`, `setJson`, `delete`).
 - **Cloudflare Turnstile bot protection.** Call `createTurnstileVerifier({ secretKey: env.TURNSTILE_SECRET_KEY })` in production or `createNoopBotVerifier()` in local development to validate client Turnstile tokens before account signup or guest checkout.
 
-## Disable or delete opt-in modules
+## Always-on product modules
 
-Every opt-in capability can be turned off with an environment variable or deleted by removing its vertical slice directory.
+The API and web app always include multi-store tenancy, billing, platform administration, English and Portuguese localization, and WebSocket updates. The web app does not have environment switches that hide these routes or controls.
 
-### 1. Payments & Billing (`FEATURE_BILLING_ENABLED`, `PAYMENT_MODE`)
+- **Billing:** `PAYMENT_MODE=fake` uses the in-memory payment gateway. Set `PAYMENT_MODE=emulate` to use the local Stripe HTTP emulator (`pnpm run dev:emulators`). Free-plan published-book limits and checkout routes remain available in either mode.
+- **Realtime:** `REALTIME_BROKER=memory` uses an in-process broker. Set `REALTIME_BROKER=postgres` to fan out WebSocket events through PostgreSQL `LISTEN` and `NOTIFY` across API instances.
+- **Internationalization:** The locale switcher and localized transactional emails support `en` and `pt-BR` through `@starter/i18n`.
+- **Multi-tenancy and administration:** Stores are scoped by slug and PostgreSQL RLS. The platform admin API and dashboard are mounted with role checks; visibility of admin controls depends on the authenticated user's role.
 
-By default (`PAYMENT_MODE=fake`), checkout sessions, plan upgrades, and webhook simulation run against a zero-config in-memory payment processor with no external Stripe account required. To test against a local Stripe HTTP emulator (`vercel-labs/emulate`), set `PAYMENT_MODE=emulate` and start `pnpm run dev:emulators`.
+## Background jobs (`FEATURE_JOBS_ENABLED`)
 
-To disable billing endpoints without deleting code, set:
-
-```bash
-FEATURE_BILLING_ENABLED=false
-VITE_FEATURE_BILLING_ENABLED=false
-```
-
-When disabled, `/api/stores/:storeId/billing/*` and `/api/webhooks/stripe` return `404 Not Found`, checkout orders skip Stripe session creation, and the web navigation hides the **Billing** tab.
-
-To delete the billing module completely:
-
-1. Delete `apps/api/src/features/billing/`.
-2. Delete `apps/web/src/routes/dashboard/billing.tsx`.
-3. Remove `billingRouter` from `apps/api/src/app.ts` and remove `paymentGateway` from `apps/api/src/context.ts`.
-4. Delete `packages/db/src/schema/subscriptions.ts` and generate a Drizzle migration to drop the `subscriptions` table.
-5. Regenerate the web route tree and verify:
-
-```bash
-pnpm --filter @starter/web build && pnpm run check && pnpm run test
-```
-
-### 2. Background jobs (`FEATURE_JOBS_ENABLED`)
+Background jobs are separately configurable because the worker can run in the API process or as its own service. Set `WORKER_INLINE=true` to run `pg-boss` handlers inside the API process. Set `FEATURE_JOBS_ENABLED=false` to use the inline queue adapter instead of PostgreSQL-backed `pg-boss`.
 
 To run jobs inline inside the API process without a separate worker deployment, keep `FEATURE_JOBS_ENABLED=true` and set:
 
@@ -68,82 +50,8 @@ To run jobs inline inside the API process without a separate worker deployment, 
 WORKER_INLINE=true
 ```
 
-To disable background jobs and CSV catalog exports completely, set:
+To use the inline queue implementation for local development or constrained deployments, set:
 
 ```bash
 FEATURE_JOBS_ENABLED=false
-```
-
-To delete the jobs module and standalone worker app:
-
-1. Delete `apps/worker/`, `packages/jobs/`, and `apps/api/src/features/exports/`.
-2. Remove `exportsRouter` from `apps/api/src/app.ts` and remove `jobQueue` from `apps/api/src/context.ts`.
-3. Run `pnpm install && pnpm run check && pnpm run test`.
-
-### 3. Realtime WebSockets (`FEATURE_REALTIME_ENABLED`)
-
-To disable WebSocket push updates for book stock changes and order status transitions, set:
-
-```bash
-FEATURE_REALTIME_ENABLED=false
-VITE_FEATURE_REALTIME_ENABLED=false
-```
-
-When disabled, the `/ws` endpoint is not mounted and the web storefront uses standard TanStack Query fetches without opening a WebSocket connection.
-
-To scale WebSocket notifications across multiple API instances when enabled, switch the broker from in-memory to PostgreSQL `LISTEN` and `NOTIFY`:
-
-```bash
-REALTIME_BROKER=postgres
-```
-
-To delete the realtime module completely:
-
-1. Delete `apps/api/src/features/realtime/` and `apps/web/src/lib/realtime.ts`.
-2. Remove the `/ws` route and `realtimeHub` wiring from `apps/api/src/app.ts` and `apps/api/src/index.ts`.
-3. Run `pnpm run check && pnpm run test`.
-
-### 4. Internationalization (`FEATURE_I18N_ENABLED`)
-
-To hide the locale switcher and lock the UI and transactional emails to English (`en`), set:
-
-```bash
-FEATURE_I18N_ENABLED=false
-VITE_FEATURE_I18N_ENABLED=false
-```
-
-To delete the i18n package completely:
-
-1. Delete `packages/i18n/` and remove the locale switcher from `apps/web/src/routes/__root.tsx`.
-2. Replace `Locale` imports in `packages/email` with plain English strings.
-3. Run `pnpm install && pnpm run check && pnpm run test`.
-
-### 5. Multi-tenancy (`FEATURE_MULTI_TENANCY_ENABLED`)
-
-To run the application as a single-store bookstore, set:
-
-```bash
-FEATURE_MULTI_TENANCY_ENABLED=false
-VITE_FEATURE_MULTI_TENANCY_ENABLED=false
-```
-
-In single-store mode, the API automatically resolves the default seeded store, blocks `POST /api/stores` from creating additional tenants, and hides the store switcher in the dashboard header.
-
-### 6. SaaS platform admin and user impersonation (`FEATURE_ADMIN_ENABLED`)
-
-To disable the platform admin dashboard (`/admin`), cross-tenant store billing overrides, and `better-auth` user impersonation, set:
-
-```bash
-FEATURE_ADMIN_ENABLED=false
-VITE_FEATURE_ADMIN_ENABLED=false
-```
-
-To delete the SaaS admin module completely:
-
-1. Delete `apps/api/src/features/admin/`, `apps/web/src/features/admin/`, and `apps/web/src/routes/admin/`.
-2. Remove `createAdminRouter` from `apps/api/src/app.ts`, remove `adminPlugin` from `apps/api/src/features/auth/auth.service.ts`, and remove `adminClient` from `apps/web/src/lib/auth-client.ts`.
-3. Regenerate the web route tree and verify:
-
-```bash
-pnpm --filter @starter/web build && pnpm run check && pnpm run test
 ```

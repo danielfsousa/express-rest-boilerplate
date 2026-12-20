@@ -16,6 +16,7 @@ import { GenericContainer } from 'testcontainers';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createApp } from '../../../../apps/api/src/app.ts';
 import { createAuth } from '../../../../apps/api/src/features/auth/auth.service.ts';
+import { settlePaidOrder } from '../../../../apps/api/src/features/orders/orders.service.ts';
 
 async function waitFor<T>(
   check: () => Promise<T | null>,
@@ -108,7 +109,6 @@ describe('pg-boss worker, emails, and CSV exports integration (apps/worker)', ()
       baseURL: 'http://localhost',
       trustedOrigins: ['http://localhost'],
       mailer,
-      i18nEnabled: true,
     });
 
     const app = createApp({
@@ -118,8 +118,6 @@ describe('pg-boss worker, emails, and CSV exports integration (apps/worker)', ()
       auth,
       storage,
       jobQueue: apiQueue,
-      multiTenancyEnabled: true,
-      billingEnabled: false,
     });
 
     const signUpRes = await app.request('/api/auth/sign-up/email', {
@@ -170,7 +168,14 @@ describe('pg-boss worker, emails, and CSV exports integration (apps/worker)', ()
     });
     expect(orderRes.status).toBe(201);
     const order = orderSchema.parse(await orderRes.json());
-    expect(order.status).toBe('paid');
+    expect(order.status).toBe('pending_payment');
+    const settled = await settlePaidOrder({
+      db: pg.drizzleHandle.db,
+      storeId: order.storeId,
+      orderId: order.id,
+      jobQueue: apiQueue,
+    });
+    expect(settled).toBe(true);
 
     const captured = await waitFor(async () => {
       const msgs = emulator.getMessages();
@@ -278,8 +283,6 @@ describe('pg-boss worker, emails, and CSV exports integration (apps/worker)', ()
       auth,
       storage,
       jobQueue: inlineQueue,
-      multiTenancyEnabled: true,
-      billingEnabled: false,
     });
 
     const signUpRes = await app.request('/api/auth/sign-up/email', {

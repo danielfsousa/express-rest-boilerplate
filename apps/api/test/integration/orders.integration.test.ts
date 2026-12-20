@@ -5,6 +5,7 @@ import { createLogger } from '@starter/runtime';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
+import { settlePaidOrder } from '../../src/features/orders/orders.service.ts';
 
 describe('Orders, atomic stock, and RLS integration (apps/api)', () => {
   let pg: TestPostgresHarness;
@@ -30,7 +31,6 @@ describe('Orders, atomic stock, and RLS integration (apps/api)', () => {
       logger,
       db: pg.drizzleHandle.db,
       auth,
-      multiTenancyEnabled: true,
     });
 
     const signUpA = await app.fetch(
@@ -111,6 +111,13 @@ describe('Orders, atomic stock, and RLS integration (apps/api)', () => {
     if (!firstOrder || !secondOrder) {
       return;
     }
+
+    const settled = await settlePaidOrder({
+      db: pg.drizzleHandle.db,
+      storeId: firstOrder.storeId,
+      orderId: firstOrder.id,
+    });
+    expect(settled).toBe(true);
 
     // Fulfill order 1, then invalid transition fulfilled -> cancelled returns 409
     const fulfillRes = await app.fetch(

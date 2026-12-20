@@ -21,7 +21,6 @@ export interface CreateBillingRouterOptions {
   webhookSecret: string;
   proPriceId: string;
   webOrigin: string;
-  multiTenancyEnabled: boolean;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
 }
@@ -33,11 +32,10 @@ export function createBillingRouter({
   webhookSecret,
   proPriceId,
   webOrigin,
-  multiTenancyEnabled,
   jobQueue,
   realtimeBroker,
 }: CreateBillingRouterOptions) {
-  const requireStore = createRequireMerchantStoreMiddleware({ db, auth, multiTenancyEnabled });
+  const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
 
   const storeRoutes = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
   storeRoutes.use('*', requireStore);
