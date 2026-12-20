@@ -82,6 +82,8 @@ export default defineConfig({
       '**/.output/**',
       '**/storybook-static/**',
       '**/routeTree.gen.ts',
+      '.agents/**',
+      '.claude/**',
       'packages/i18n/src/paraglide/**',
       'apps/web/src/lib/api/generated/**',
       '**/env.d.ts',
@@ -160,6 +162,8 @@ export default defineConfig({
     semi: true,
     ignorePatterns: [
       '**/env.d.ts',
+      '.agents/**',
+      '.claude/**',
       'packages/i18n/src/paraglide/**',
       'apps/web/src/lib/api/generated/**',
       '**/routeTree.gen.ts',
