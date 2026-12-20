@@ -44,6 +44,7 @@ ignore:
   - '**/storybook-static'
   - packages/i18n/project.inlang
   - packages/i18n/src/paraglide
+  - apps/web/src/lib/api/generated
   - apps/web/src/routeTree.gen.ts
   - packages/db/drizzle/meta
   - docs

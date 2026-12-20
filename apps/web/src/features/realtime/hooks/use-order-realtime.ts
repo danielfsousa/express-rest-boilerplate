@@ -2,6 +2,7 @@ import { realtimeEventSchema } from '@starter/contracts';
 import type { Order } from '@starter/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { getGetOrderQueryKey, getListOrdersQueryKey } from '#/lib/api/generated/orders/orders.ts';
 import { getApiBaseUrl, isRealtimeEnabled } from '#/lib/env.ts';
 import { realtimeStore } from '../realtime-store.ts';
 
@@ -48,12 +49,14 @@ export function useOrderRealtime({ storeSlug, orderId }: UseOrderRealtimeParams)
         }
         const payload = parsed.data;
         if (payload.type === 'order.status_changed') {
-          queryClient.setQueryData<Order>(['order', storeSlug, payload.orderId], (prev) =>
+          queryClient.setQueryData<Order>(getGetOrderQueryKey(storeSlug, payload.orderId), (prev) =>
             prev ? { ...prev, status: payload.status } : prev,
           );
         }
-        void queryClient.invalidateQueries({ queryKey: ['orders', storeSlug] });
-        void queryClient.invalidateQueries({ queryKey: ['order', storeSlug, payload.orderId] });
+        void queryClient.invalidateQueries({ queryKey: getListOrdersQueryKey(storeSlug) });
+        void queryClient.invalidateQueries({
+          queryKey: getGetOrderQueryKey(storeSlug, payload.orderId),
+        });
       } catch {
         // Ignore malformed frames.
       }

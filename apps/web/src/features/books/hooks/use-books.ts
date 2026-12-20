@@ -1,27 +1,55 @@
-import type { CreateBookInput, ListBooksQuery, UpdateBookInput } from '@starter/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '#/lib/api-client.ts';
+import type { CreateBookInput, ListBooksQuery } from '@starter/contracts';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  createBook,
+  deleteBook,
+  getGetBookQueryKey,
+  getListBooksQueryKey,
+  updateBook,
+  uploadBookCover,
+  useGetBook,
+  useListBooks,
+} from '#/lib/api/generated/books/books.ts';
+import type { GetBook200 } from '#/lib/api/generated/model/getBook200.ts';
+import type { ListBooks200 } from '#/lib/api/generated/model/listBooks200.ts';
+import type { ListBooksParams } from '#/lib/api/generated/model/listBooksParams.ts';
+import type { UpdateBookBody } from '#/lib/api/generated/model/updateBookBody.ts';
+import type { ApiError } from '#/lib/api-mutator.ts';
+
+function toListBooksParams(query?: Partial<ListBooksQuery>): ListBooksParams | undefined {
+  if (!query) {
+    return undefined;
+  }
+  const params: ListBooksParams = {};
+  if (query.q !== undefined) {
+    params.q = query.q;
+  }
+  if (query.published === 'true' || query.published === 'false') {
+    params.published = query.published;
+  }
+  if (query.limit !== undefined) {
+    params.limit = query.limit;
+  }
+  if (query.offset !== undefined) {
+    params.offset = query.offset;
+  }
+  return params;
+}
 
 export function useBooks(storeSlug: string, query?: Partial<ListBooksQuery>) {
-  return useQuery({
-    queryKey: ['books', storeSlug, query ?? {}],
-    queryFn: () => apiClient.listBooks(storeSlug, query),
-  });
+  return useListBooks<ListBooks200, ApiError>(storeSlug, toListBooksParams(query));
 }
 
 export function useBook(storeSlug: string, bookId: string) {
-  return useQuery({
-    queryKey: ['book', storeSlug, bookId],
-    queryFn: () => apiClient.getBook(storeSlug, bookId),
-  });
+  return useGetBook<GetBook200, ApiError>(storeSlug, bookId);
 }
 
 export function useCreateBook(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: CreateBookInput) => apiClient.createBook(storeSlug, input),
+    mutationFn: (input: CreateBookInput) => createBook(storeSlug, input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['books', storeSlug] });
+      void queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) });
     },
   });
 }
@@ -29,12 +57,12 @@ export function useCreateBook(storeSlug: string) {
 export function useUpdateBook(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ bookId, input }: { bookId: string; input: UpdateBookInput }) =>
-      apiClient.updateBook(storeSlug, bookId, input),
+    mutationFn: ({ bookId, input }: { bookId: string; input: UpdateBookBody }) =>
+      updateBook(storeSlug, bookId, input),
     onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: ['books', storeSlug] });
+      void queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) });
       void queryClient.invalidateQueries({
-        queryKey: ['book', storeSlug, variables.bookId],
+        queryKey: getGetBookQueryKey(storeSlug, variables.bookId),
       });
     },
   });
@@ -43,9 +71,9 @@ export function useUpdateBook(storeSlug: string) {
 export function useDeleteBook(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (bookId: string) => apiClient.deleteBook(storeSlug, bookId),
+    mutationFn: (bookId: string) => deleteBook(storeSlug, bookId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['books', storeSlug] });
+      void queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) });
     },
   });
 }
@@ -54,11 +82,11 @@ export function useUploadBookCover(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ bookId, file }: { bookId: string; file: File }) =>
-      apiClient.uploadBookCover(storeSlug, bookId, file),
+      uploadBookCover(storeSlug, bookId, { file }),
     onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: ['books', storeSlug] });
+      void queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) });
       void queryClient.invalidateQueries({
-        queryKey: ['book', storeSlug, variables.bookId],
+        queryKey: getGetBookQueryKey(storeSlug, variables.bookId),
       });
     },
   });

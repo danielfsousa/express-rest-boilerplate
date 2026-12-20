@@ -20,6 +20,7 @@ const bookParamSchema = z.object({
 });
 
 export const listBooksRoute = createRoute({
+  operationId: 'listBooks',
   method: 'get',
   path: '/api/v1/stores/{storeSlug}/books',
   tags: ['Books'],
@@ -41,6 +42,7 @@ export const listBooksRoute = createRoute({
 });
 
 export const createBookRoute = createRoute({
+  operationId: 'createBook',
   method: 'post',
   path: '/api/v1/stores/{storeSlug}/books',
   tags: ['Books'],
@@ -81,6 +83,7 @@ export const createBookRoute = createRoute({
 });
 
 export const getBookRoute = createRoute({
+  operationId: 'getBook',
   method: 'get',
   path: '/api/v1/stores/{storeSlug}/books/{bookId}',
   tags: ['Books'],
@@ -101,6 +104,7 @@ export const getBookRoute = createRoute({
 });
 
 export const updateBookRoute = createRoute({
+  operationId: 'updateBook',
   method: 'patch',
   path: '/api/v1/stores/{storeSlug}/books/{bookId}',
   tags: ['Books'],
@@ -141,6 +145,7 @@ export const updateBookRoute = createRoute({
 });
 
 export const deleteBookRoute = createRoute({
+  operationId: 'deleteBook',
   method: 'delete',
   path: '/api/v1/stores/{storeSlug}/books/{bookId}',
   tags: ['Books'],
@@ -169,12 +174,23 @@ export const deleteBookRoute = createRoute({
 });
 
 export const uploadBookCoverRoute = createRoute({
+  operationId: 'uploadBookCover',
   method: 'post',
   path: '/api/v1/stores/{storeSlug}/books/{bookId}/cover',
   tags: ['Books'],
   summary: 'Upload a book cover image',
   request: {
     params: bookParamSchema,
+    body: {
+      required: true,
+      content: {
+        'multipart/form-data': {
+          schema: z.object({
+            file: z.any().openapi({ type: 'string', format: 'binary' }),
+          }),
+        },
+      },
+    },
   },
   responses: {
     200: {

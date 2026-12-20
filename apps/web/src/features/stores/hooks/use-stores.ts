@@ -1,28 +1,32 @@
-import type { CreateStoreInput, UpdateStoreInput } from '@starter/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '#/lib/api-client.ts';
+import type { CreateStoreInput } from '@starter/contracts';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { GetStore200 } from '#/lib/api/generated/model/getStore200.ts';
+import type { ListStores200 } from '#/lib/api/generated/model/listStores200.ts';
+import type { UpdateStoreBody } from '#/lib/api/generated/model/updateStoreBody.ts';
+import {
+  createStore,
+  getGetStoreQueryKey,
+  getListStoresQueryKey,
+  updateStore,
+  useGetStore,
+  useListStores,
+} from '#/lib/api/generated/stores/stores.ts';
+import type { ApiError } from '#/lib/api-mutator.ts';
 
 export function useStores(enabled = true) {
-  return useQuery({
-    queryKey: ['stores'],
-    queryFn: () => apiClient.listStores(),
-    enabled,
-  });
+  return useListStores<ListStores200, ApiError>({ query: { enabled } });
 }
 
 export function useStore(storeSlug: string) {
-  return useQuery({
-    queryKey: ['store', storeSlug],
-    queryFn: () => apiClient.getStore(storeSlug),
-  });
+  return useGetStore<GetStore200, ApiError>(storeSlug);
 }
 
 export function useCreateStore() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: CreateStoreInput) => apiClient.createStore(input),
+    mutationFn: (input: CreateStoreInput) => createStore(input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['stores'] });
+      void queryClient.invalidateQueries({ queryKey: getListStoresQueryKey() });
     },
   });
 }
@@ -30,10 +34,10 @@ export function useCreateStore() {
 export function useUpdateStore(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: UpdateStoreInput) => apiClient.updateStore(storeSlug, input),
+    mutationFn: (input: UpdateStoreBody) => updateStore(storeSlug, input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['stores'] });
-      void queryClient.invalidateQueries({ queryKey: ['store', storeSlug] });
+      void queryClient.invalidateQueries({ queryKey: getListStoresQueryKey() });
+      void queryClient.invalidateQueries({ queryKey: getGetStoreQueryKey(storeSlug) });
     },
   });
 }

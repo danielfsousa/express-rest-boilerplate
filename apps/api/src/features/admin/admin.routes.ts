@@ -18,6 +18,7 @@ const userParamSchema = z.object({
 });
 
 export const getAdminOverviewRoute = createRoute({
+  operationId: 'getAdminOverview',
   method: 'get',
   path: '/api/v1/admin/overview',
   tags: ['Admin'],
@@ -39,6 +40,7 @@ export const getAdminOverviewRoute = createRoute({
 });
 
 export const updateAdminStorePlanRoute = createRoute({
+  operationId: 'updateAdminStorePlan',
   method: 'patch',
   path: '/api/v1/admin/stores/{storeSlug}/plan',
   tags: ['Admin'],
@@ -70,6 +72,7 @@ export const updateAdminStorePlanRoute = createRoute({
 });
 
 export const updateAdminUserRoute = createRoute({
+  operationId: 'updateAdminUser',
   method: 'patch',
   path: '/api/v1/admin/users/{userId}',
   tags: ['Admin'],

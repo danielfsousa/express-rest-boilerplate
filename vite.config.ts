@@ -83,6 +83,7 @@ export default defineConfig({
       '**/storybook-static/**',
       '**/routeTree.gen.ts',
       'packages/i18n/src/paraglide/**',
+      'apps/web/src/lib/api/generated/**',
       '**/env.d.ts',
     ],
     overrides: [
@@ -160,6 +161,7 @@ export default defineConfig({
     ignorePatterns: [
       '**/env.d.ts',
       'packages/i18n/src/paraglide/**',
+      'apps/web/src/lib/api/generated/**',
       '**/routeTree.gen.ts',
       '**/storybook-static/**',
     ],

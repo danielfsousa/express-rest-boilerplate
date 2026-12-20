@@ -17,6 +17,7 @@ const orderParamSchema = z.object({
 });
 
 export const createOrderRoute = createRoute({
+  operationId: 'createOrder',
   method: 'post',
   path: '/api/v1/stores/{storeSlug}/orders',
   tags: ['Orders'],
@@ -45,6 +46,7 @@ export const createOrderRoute = createRoute({
 });
 
 export const listOrdersRoute = createRoute({
+  operationId: 'listOrders',
   method: 'get',
   path: '/api/v1/stores/{storeSlug}/orders',
   tags: ['Orders'],
@@ -73,6 +75,7 @@ export const listOrdersRoute = createRoute({
 });
 
 export const getOrderRoute = createRoute({
+  operationId: 'getOrder',
   method: 'get',
   path: '/api/v1/stores/{storeSlug}/orders/{orderId}',
   tags: ['Orders'],
@@ -93,6 +96,7 @@ export const getOrderRoute = createRoute({
 });
 
 export const updateOrderStatusRoute = createRoute({
+  operationId: 'updateOrderStatus',
   method: 'patch',
   path: '/api/v1/stores/{storeSlug}/orders/{orderId}/status',
   tags: ['Orders'],

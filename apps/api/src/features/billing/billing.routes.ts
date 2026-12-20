@@ -10,6 +10,7 @@ const storeParamSchema = z.object({
 });
 
 export const getStoreBillingRoute = createRoute({
+  operationId: 'getStoreBilling',
   method: 'get',
   path: '/api/v1/stores/{storeSlug}/billing',
   tags: ['Billing'],
@@ -38,6 +39,7 @@ export const getStoreBillingRoute = createRoute({
 });
 
 export const upgradeStoreBillingRoute = createRoute({
+  operationId: 'upgradeStoreBilling',
   method: 'post',
   path: '/api/v1/stores/{storeSlug}/billing/upgrade',
   tags: ['Billing'],

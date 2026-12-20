@@ -12,6 +12,7 @@ const storeSlugParamSchema = z.object({
 });
 
 export const listStoresRoute = createRoute({
+  operationId: 'listStores',
   method: 'get',
   path: '/api/v1/stores',
   tags: ['Stores'],
@@ -29,6 +30,7 @@ export const listStoresRoute = createRoute({
 });
 
 export const createStoreRoute = createRoute({
+  operationId: 'createStore',
   method: 'post',
   path: '/api/v1/stores',
   tags: ['Stores'],
@@ -60,6 +62,7 @@ export const createStoreRoute = createRoute({
 });
 
 export const getStoreRoute = createRoute({
+  operationId: 'getStore',
   method: 'get',
   path: '/api/v1/stores/{storeSlug}',
   tags: ['Stores'],
@@ -80,6 +83,7 @@ export const getStoreRoute = createRoute({
 });
 
 export const updateStoreRoute = createRoute({
+  operationId: 'updateStore',
   method: 'patch',
   path: '/api/v1/stores/{storeSlug}',
   tags: ['Stores'],

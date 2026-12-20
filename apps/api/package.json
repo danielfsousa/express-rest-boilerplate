@@ -11,7 +11,8 @@
   },
   "scripts": {
     "dev": "node --watch src/index.ts",
-    "start": "node src/index.ts"
+    "start": "node src/index.ts",
+    "openapi:export": "node scripts/export-openapi.ts"
   },
   "dependencies": {
     "@better-auth/stripe": "catalog:",

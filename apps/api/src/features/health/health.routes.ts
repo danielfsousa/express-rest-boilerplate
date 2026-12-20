@@ -2,6 +2,7 @@ import { createRoute } from '@hono/zod-openapi';
 import { healthLiveResponseSchema, healthReadyResponseSchema } from '@starter/contracts';
 
 export const healthLiveRoute = createRoute({
+  operationId: 'getHealthLive',
   method: 'get',
   path: '/health/live',
   tags: ['Health'],
@@ -19,6 +20,7 @@ export const healthLiveRoute = createRoute({
 });
 
 export const healthReadyRoute = createRoute({
+  operationId: 'getHealthReady',
   method: 'get',
   path: '/health/ready',
   tags: ['Health'],
