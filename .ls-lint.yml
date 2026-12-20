@@ -66,6 +66,7 @@ ignore:
   - infra/terraform/.terraform
   - packages/i18n/project.inlang
   - packages/i18n/src/paraglide
+  - packages/contracts/src/generated
   - apps/web/src/lib/api/generated
   - apps/web/src/routeTree.gen.ts
   - packages/db/drizzle/meta

@@ -10,7 +10,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "api:generate": "orval --config orval.config.ts"
+    "api:generate": "orval --config ../../orval.config.ts --project web"
   },
   "dependencies": {
     "@starter/contracts": "workspace:*",
@@ -30,6 +30,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@faker-js/faker": "catalog:",
     "@starter/api": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/jest-dom": "^6.6.3",
@@ -39,7 +40,7 @@
     "@vitejs/plugin-react": "catalog:",
     "jsdom": "^26.1.0",
     "msw": "catalog:",
-    "orval": "^8.54.0",
+    "orval": "catalog:",
     "tailwindcss": "catalog:",
     "vite": "catalog:"
   }

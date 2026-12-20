@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./generated": {
+      "types": "./src/generated/index.zod.ts",
+      "default": "./src/generated/index.zod.ts"
     }
   },
   "dependencies": {
