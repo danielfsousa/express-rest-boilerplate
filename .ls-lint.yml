@@ -70,6 +70,7 @@ ignore:
   - apps/web/src/routeTree.gen.ts
   - packages/db/drizzle/meta
   - docs
+  - specs
   - schemas
   - AGENTS.md
   - CLAUDE.md

@@ -1,10 +1,12 @@
 # pnpm
 /drizzle
+/formal-verification
 /migrate-from-nextjs
 /migrate-from-react-router
 /migrate-oxlint-config
 /react-router
 /react-start
 /router-query
+/tear
 /varlock
 # pnpm end
