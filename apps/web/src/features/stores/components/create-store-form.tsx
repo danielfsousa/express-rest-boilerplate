@@ -1,6 +1,7 @@
 import { Banner, Button, Card, Heading, TextInput, VStack } from '@starter/ui';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
+import { captureWebException } from '#/lib/sentry.ts';
 import { useCreateStore } from '../hooks/use-stores.ts';
 
 export function CreateStoreForm() {
@@ -23,8 +24,8 @@ export function CreateStoreForm() {
           to: '/dashboard/$storeSlug',
           params: { storeSlug: created.slug },
         });
-      } catch {
-        // Error banner renders from createStore.error.
+      } catch (error: unknown) {
+        captureWebException(error, { source: 'CreateStoreForm', action: 'createStore' });
       }
     },
   });

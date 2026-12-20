@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { toErrorMessage } from '@starter/runtime/sentry';
 import { z } from 'zod';
 
 const openApiOperationSchema = z.object({
@@ -56,11 +57,7 @@ export function runRoutesCommand({ rootDir, json }: RunRoutesCommandParams): voi
   try {
     rows = collectOpenApiRoutes(rootDir);
   } catch (error: unknown) {
-    const message =
-      typeof error === 'object' && error !== null && 'message' in error
-        ? String(error.message)
-        : String(error);
-    process.stderr.write(`${message}\n`);
+    process.stderr.write(`${toErrorMessage(error)}\n`);
     process.exitCode = 1;
     return;
   }

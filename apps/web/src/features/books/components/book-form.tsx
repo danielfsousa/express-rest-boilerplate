@@ -1,5 +1,6 @@
 import { Banner, Button, Card, Heading, Switch, TextInput, VStack } from '@starter/ui';
 import { useForm } from '@tanstack/react-form';
+import { captureWebException } from '#/lib/sentry.ts';
 import { useCreateBook } from '../hooks/use-books.ts';
 
 export function BookForm({ storeSlug }: { storeSlug: string }) {
@@ -31,8 +32,8 @@ export function BookForm({ storeSlug }: { storeSlug: string }) {
           published: value.published,
         });
         form.reset();
-      } catch {
-        // Error banner renders from createBook.error.
+      } catch (error: unknown) {
+        captureWebException(error, { source: 'BookForm', action: 'createBook' });
       }
     },
   });

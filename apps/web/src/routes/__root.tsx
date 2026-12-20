@@ -2,8 +2,10 @@ import { Banner, Button, PageShell, SectionCard, Text, VStack } from '@starter/u
 import { createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router';
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
+import { useEffect } from 'react';
 import { AppProviders } from '../app/providers.tsx';
 import { localeStore } from '../features/i18n/locale-provider.tsx';
+import { captureWebException, getErrorMessage, initWebSentry } from '../lib/sentry.ts';
 import layersCssUrl from '../styles/layers.css?url';
 
 export const Route = createRootRoute({
@@ -30,6 +32,9 @@ export const Route = createRootRoute({
 
 function RootDocument() {
   const locale = useSelector(localeStore, (state) => state.locale);
+  useEffect(() => {
+    initWebSentry();
+  }, []);
   return (
     <html lang={locale}>
       <head>
@@ -46,13 +51,11 @@ function RootDocument() {
 }
 
 function RootErrorBoundary({ error, reset }: ErrorComponentProps) {
-  const message =
-    typeof error === 'object' &&
-    error !== null &&
-    'message' in error &&
-    typeof error.message === 'string'
-      ? error.message
-      : 'An unexpected error occurred.';
+  useEffect(() => {
+    captureWebException(error, { source: 'RootErrorBoundary' });
+  }, [error]);
+
+  const message = getErrorMessage(error, 'An unexpected error occurred.');
 
   return (
     <PageShell title="Something went wrong" subtitle="An unhandled application error was caught.">

@@ -12,6 +12,7 @@
     "preview": "vp preview"
   },
   "dependencies": {
+    "@sentry/react": "catalog:",
     "@starter/apikit": "workspace:*",
     "@starter/contracts": "workspace:*",
     "@starter/i18n": "workspace:*",

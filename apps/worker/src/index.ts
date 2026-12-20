@@ -5,6 +5,7 @@ import { createMailer } from '@starter/email';
 import { createPgBossJobQueue, registerDefaultJobHandlers } from '@starter/jobs';
 import { createLogger, onShutdown } from '@starter/runtime';
 import { createS3Storage } from '@starter/runtime/storage';
+import { captureServerException, initServerSentry } from '@starter/runtime/sentry';
 import { initTelemetry } from '@starter/runtime/telemetry';
 
 async function main(): Promise<void> {
@@ -19,6 +20,14 @@ async function main(): Promise<void> {
     level: ENV.LOG_LEVEL,
     format: ENV.LOG_FORMAT,
     otelEnabled: ENV.OTEL_ENABLED,
+  });
+  const sentry = initServerSentry({
+    dsn: ENV.SENTRY_DSN,
+    environment: ENV.SENTRY_ENVIRONMENT,
+    serviceName:
+      ENV.OTEL_SERVICE_NAME === 'bookstore-api' ? 'bookstore-worker' : ENV.OTEL_SERVICE_NAME,
+    tracesSampleRate: ENV.SENTRY_TRACES_SAMPLE_RATE,
+    logger,
   });
   const drizzleHandle = createDb(ENV.DATABASE_URL);
   const mailer = createMailer({
@@ -57,6 +66,7 @@ async function main(): Promise<void> {
     async () => {
       await queue.stop();
       await drizzleHandle.close();
+      await sentry.flush();
       await telemetry.shutdown();
       logger.info('Worker stopped');
     },
@@ -64,4 +74,10 @@ async function main(): Promise<void> {
   );
 }
 
-await main();
+try {
+  await main();
+} catch (error: unknown) {
+  captureServerException(error, { path: 'worker:startup' });
+  process.stderr.write(`Fatal worker startup error: ${String(error)}\n`);
+  process.exitCode = 1;
+}

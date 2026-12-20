@@ -1,4 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
+import { captureServerException } from '@starter/runtime/sentry';
 import type { RuntimeLogger } from '@starter/runtime/types';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
@@ -55,6 +56,11 @@ function registerErrorHandler(app: OpenAPIHono, logger: RuntimeLogger): void {
       return c.json(payload, error.status);
     }
 
+    captureServerException(error, {
+      requestId,
+      method: c.req.method,
+      path: c.req.path,
+    });
     logger.error(
       {
         requestId,

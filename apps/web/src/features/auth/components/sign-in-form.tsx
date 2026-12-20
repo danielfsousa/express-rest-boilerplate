@@ -3,6 +3,7 @@ import { useForm } from '@tanstack/react-form';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { authClient } from '#/lib/auth-client.ts';
+import { captureWebException, getErrorMessage } from '#/lib/sentry.ts';
 
 export function SignInForm() {
   const navigate = useNavigate();
@@ -25,8 +26,9 @@ export function SignInForm() {
           return;
         }
         await navigate({ to: '/' });
-      } catch {
-        setErrorMessage('Unable to reach authentication server');
+      } catch (error: unknown) {
+        captureWebException(error, { source: 'SignInForm', action: 'signIn' });
+        setErrorMessage(getErrorMessage(error, 'Unable to reach authentication server'));
       }
     },
   });

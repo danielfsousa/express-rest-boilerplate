@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { getGetOrderQueryKey, getListOrdersQueryKey } from '#/lib/api.ts';
 import { getApiBaseUrl } from '#/lib/env.ts';
+import { captureWebException } from '#/lib/sentry.ts';
 import { realtimeStore } from '../realtime-store.ts';
 
 function toWebSocketUrl(httpBaseUrl: string, path: string): string {
@@ -57,8 +58,8 @@ export function useOrderRealtime({ storeSlug, orderId }: UseOrderRealtimeParams)
         void queryClient.invalidateQueries({
           queryKey: getGetOrderQueryKey(storeSlug, payload.orderId),
         });
-      } catch {
-        // Ignore malformed frames.
+      } catch (error: unknown) {
+        captureWebException(error, { source: 'useOrderRealtime', action: 'parseFrame' });
       }
     });
 

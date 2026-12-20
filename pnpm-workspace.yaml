@@ -13,6 +13,8 @@ catalog:
   '@hono/zod-openapi': ^1.6.4
   '@messagebird/sdk': ^0.146.0
   '@react-email/components': ^1.0.12
+  '@sentry/node': ^11.28.0
+  '@sentry/react': ^11.28.0
   '@storybook/addon-a11y': ^10.6.8
   '@storybook/addon-docs': ^10.6.8
   '@storybook/addon-mcp': ^10.6.8

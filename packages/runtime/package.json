@@ -22,6 +22,10 @@
       "types": "./src/telemetry.ts",
       "default": "./src/telemetry.ts"
     },
+    "./sentry": {
+      "types": "./src/sentry.ts",
+      "default": "./src/sentry.ts"
+    },
     "./cloudflare": {
       "types": "./src/cloudflare.ts",
       "default": "./src/cloudflare.ts"
@@ -45,6 +49,7 @@
     "@opentelemetry/sdk-metrics": "^3.1.1",
     "@opentelemetry/sdk-node": "^0.301.2",
     "@opentelemetry/semantic-conventions": "^1.45.0",
+    "@sentry/node": "catalog:",
     "hono": "catalog:",
     "pg": "catalog:",
     "pino": "^10.4.0",

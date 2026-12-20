@@ -3,6 +3,7 @@ import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useLocale } from '#/features/i18n/index.ts';
+import { captureWebException } from '#/lib/sentry.ts';
 import { useCreateOrder } from '../hooks/use-orders.ts';
 
 export function CheckoutForm({ storeSlug, bookId }: { storeSlug: string; bookId: string }) {
@@ -39,8 +40,8 @@ export function CheckoutForm({ storeSlug, bookId }: { storeSlug: string; bookId:
           to: '/s/$storeSlug/orders/$orderId',
           params: { storeSlug, orderId: order.id },
         });
-      } catch {
-        // Error banner renders from createOrder.error.
+      } catch (error: unknown) {
+        captureWebException(error, { source: 'CheckoutForm', action: 'createOrder' });
       }
     },
   });

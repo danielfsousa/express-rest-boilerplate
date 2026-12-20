@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { toErrorMessage } from '@starter/runtime/sentry';
 import { syncToolchainVersions } from './sync-versions.ts';
 
 export interface DoctorCheckResult {
@@ -28,8 +29,8 @@ export function runDoctorCommand({ rootDir, json }: RunDoctorCommandParams): voi
     try {
       const output = execSync(check.command, { cwd: rootDir, encoding: 'utf8' }).trim();
       return { label: check.label, ok: true, output };
-    } catch {
-      return { label: check.label, ok: false, output: 'failed' };
+    } catch (error: unknown) {
+      return { label: check.label, ok: false, output: toErrorMessage(error, 'failed') };
     }
   });
 

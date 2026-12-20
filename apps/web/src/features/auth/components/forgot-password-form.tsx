@@ -3,6 +3,7 @@ import { useForm } from '@tanstack/react-form';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { authClient } from '#/lib/auth-client.ts';
+import { captureWebException, getErrorMessage } from '#/lib/sentry.ts';
 
 export function ForgotPasswordForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -24,8 +25,12 @@ export function ForgotPasswordForm() {
           return;
         }
         setSubmitted(true);
-      } catch {
-        setErrorMessage('Unable to reach authentication server');
+      } catch (error: unknown) {
+        captureWebException(error, {
+          source: 'ForgotPasswordForm',
+          action: 'requestPasswordReset',
+        });
+        setErrorMessage(getErrorMessage(error, 'Unable to reach authentication server'));
       }
     },
   });

@@ -1,5 +1,6 @@
 import { Banner, Button, Card, Heading, TextInput, VStack } from '@starter/ui';
 import { useForm } from '@tanstack/react-form';
+import { captureWebException } from '#/lib/sentry.ts';
 import { useUpdateStore } from '../hooks/use-stores.ts';
 
 export function StoreSettingsForm({
@@ -25,8 +26,8 @@ export function StoreSettingsForm({
           name: value.name,
           lowStockThreshold: Number.isNaN(parsedThreshold) ? 5 : parsedThreshold,
         });
-      } catch {
-        // Error banner renders from updateStore.error.
+      } catch (error: unknown) {
+        captureWebException(error, { source: 'StoreSettingsForm', action: 'updateStore' });
       }
     },
   });

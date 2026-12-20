@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { toErrorMessage } from '@starter/runtime/sentry';
 
 interface SetupStep {
   label: string;
@@ -71,12 +72,13 @@ function runStep(cwd: string, step: SetupStep): boolean {
   try {
     execFileSync(step.command, step.args, { cwd, stdio: 'inherit' });
     return true;
-  } catch {
+  } catch (error: unknown) {
+    const detail = toErrorMessage(error, 'command failed');
     if (step.optional) {
-      writeWarn(`  ⚠ Skipped optional step: ${step.label}`);
+      writeWarn(`  ⚠ Skipped optional step (${step.label}): ${detail}`);
       return false;
     }
-    throw new Error(`Setup failed during: ${step.label}`);
+    throw new Error(`Setup failed during "${step.label}": ${detail}`, { cause: error });
   }
 }
 

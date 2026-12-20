@@ -3,6 +3,7 @@ import { useForm } from '@tanstack/react-form';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { authClient } from '#/lib/auth-client.ts';
+import { captureWebException, getErrorMessage } from '#/lib/sentry.ts';
 
 export interface ResetPasswordFormProps {
   token: string;
@@ -41,8 +42,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           return;
         }
         await navigate({ to: '/auth/sign-in' });
-      } catch {
-        setErrorMessage('Unable to reach authentication server');
+      } catch (error: unknown) {
+        captureWebException(error, { source: 'ResetPasswordForm', action: 'resetPassword' });
+        setErrorMessage(getErrorMessage(error, 'Unable to reach authentication server'));
       }
     },
   });

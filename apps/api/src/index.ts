@@ -13,6 +13,7 @@ import {
   createPostgresRealtimeBroker,
 } from '@starter/runtime/realtime';
 import { createS3Storage } from '@starter/runtime/storage';
+import { captureServerException, initServerSentry } from '@starter/runtime/sentry';
 import { initTelemetry } from '@starter/runtime/telemetry';
 import type { WebSocketAdapter } from '@starter/runtime/types';
 import { createApp } from './app.ts';
@@ -30,6 +31,13 @@ async function main(): Promise<void> {
     level: ENV.LOG_LEVEL,
     format: ENV.LOG_FORMAT,
     otelEnabled: ENV.OTEL_ENABLED,
+  });
+  const sentry = initServerSentry({
+    dsn: ENV.SENTRY_DSN,
+    environment: ENV.SENTRY_ENVIRONMENT,
+    serviceName: ENV.OTEL_SERVICE_NAME,
+    tracesSampleRate: ENV.SENTRY_TRACES_SAMPLE_RATE,
+    logger,
   });
   const drizzleHandle = createDb(ENV.DATABASE_URL);
 
@@ -148,6 +156,7 @@ async function main(): Promise<void> {
       await realtimeBroker.close();
       await jobQueue.stop();
       await drizzleHandle.close();
+      await sentry.flush();
       await telemetry.shutdown();
       logger.info('API server stopped');
     },
@@ -155,4 +164,10 @@ async function main(): Promise<void> {
   );
 }
 
-await main();
+try {
+  await main();
+} catch (error: unknown) {
+  captureServerException(error, { path: 'api:startup' });
+  process.stderr.write(`Fatal API startup error: ${String(error)}\n`);
+  process.exitCode = 1;
+}
