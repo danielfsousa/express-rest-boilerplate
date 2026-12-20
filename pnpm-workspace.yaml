@@ -31,6 +31,7 @@ catalog:
   '@vitejs/plugin-react': ^6.3.0
   '@vitest/coverage-v8': 5.1.0
   better-auth: ^1.7.27
+  cac: ^7.1.1
   csv-stringify: ^6.9.0
   drizzle-kit: 1.0.0-rc.6
   drizzle-orm: 1.0.0-rc.6

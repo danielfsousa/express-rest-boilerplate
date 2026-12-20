@@ -66,6 +66,7 @@
     "@starter/runtime": "workspace:*",
     "@types/node": "^22.10.0",
     "@vitest/coverage-v8": "catalog:",
+    "cac": "catalog:",
     "emulate": "catalog:",
     "everystate": "catalog:",
     "lefthook": "^2.3.3",

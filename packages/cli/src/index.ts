@@ -2,7 +2,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseArgs } from 'node:util';
+import { cac } from 'cac';
+import { z } from 'zod';
 
 export interface ScaffoldOptions {
   projectName: string;
@@ -17,59 +18,64 @@ export interface ScaffoldOptions {
 
 const DEFAULT_REPO_URL = 'https://github.com/danielfsousa/typescript-blueprint.git';
 
+const cliOptionsSchema = z.object({
+  help: z.boolean().default(false),
+  email: z.string().default('console'),
+  payments: z.string().default('fake'),
+  jobs: z.boolean().default(true),
+  realtime: z.boolean().default(true),
+  i18n: z.boolean().default(true),
+  repo: z.string().default(DEFAULT_REPO_URL),
+});
+
+export function createCli() {
+  const cli = cac('create-typescript-blueprint');
+
+  cli
+    .command('[project-name]', 'Scaffold a new full-stack TypeScript monorepo')
+    .option('--email <provider>', 'Default transactional email adapter: console | resend | bird', {
+      default: 'console',
+    })
+    .option('--payments <mode>', 'Default payment backend mode: fake | emulate', {
+      default: 'fake',
+    })
+    .option('--no-jobs', 'Disable background jobs feature flag in .env.local')
+    .option('--no-realtime', 'Disable WebSocket realtime feature flag in .env.local')
+    .option('--no-i18n', 'Disable Paraglide i18n feature flag in .env.local')
+    .option('--repo <url>', 'Override template git repository URL', {
+      default: DEFAULT_REPO_URL,
+    });
+
+  cli.help();
+  return cli;
+}
+
 export function parseCliArgs(
   argv: Array<string>,
 ): { help: true } | { help: false; options: ScaffoldOptions } {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      help: { type: 'boolean', short: 'h', default: false },
-      email: { type: 'string', default: 'console' },
-      payments: { type: 'string', default: 'fake' },
-      'no-jobs': { type: 'boolean', default: false },
-      'no-realtime': { type: 'boolean', default: false },
-      'no-i18n': { type: 'boolean', default: false },
-      repo: { type: 'string', default: DEFAULT_REPO_URL },
-    },
-  });
+  const cli = createCli();
+  const parsed = cli.parse(['node', 'create-typescript-blueprint', ...argv], { run: false });
+  const values = cliOptionsSchema.parse(parsed.options);
 
   if (values.help) {
     return { help: true };
   }
 
-  const projectName = sanitizeProjectName(positionals[0] ?? 'my-blueprint-app');
-  const emailProvider = parseEmailProvider(values.email);
-  const paymentMode = values.payments === 'emulate' ? 'emulate' : 'fake';
+  const projectName = sanitizeProjectName(parsed.args[0] ?? 'my-blueprint-app');
 
   return {
     help: false,
     options: {
       projectName,
       targetDir: resolve(process.cwd(), projectName),
-      emailProvider,
-      paymentMode,
-      enableJobs: !values['no-jobs'],
-      enableRealtime: !values['no-realtime'],
-      enableI18n: !values['no-i18n'],
+      emailProvider: parseEmailProvider(values.email),
+      paymentMode: values.payments === 'emulate' ? 'emulate' : 'fake',
+      enableJobs: values.jobs,
+      enableRealtime: values.realtime,
+      enableI18n: values.i18n,
       repoUrl: values.repo,
     },
   };
-}
-
-export function formatHelpText(): string {
-  return [
-    'Usage: create-typescript-blueprint [project-name] [options]',
-    '',
-    'Options:',
-    '  --email <console|resend|bird>   Default transactional email adapter (default: console)',
-    '  --payments <fake|emulate>       Default payment backend mode (default: fake)',
-    '  --no-jobs                       Disable background jobs feature flag in .env.local',
-    '  --no-realtime                   Disable WebSocket realtime feature flag in .env.local',
-    '  --no-i18n                       Disable Paraglide i18n feature flag in .env.local',
-    '  --repo <url>                    Override template git repository URL',
-    '  -h, --help                      Show this help message',
-  ].join('\n');
 }
 
 export function buildLocalEnvOverrides(options: ScaffoldOptions): string {
@@ -133,9 +139,7 @@ function parseEmailProvider(raw: string): 'console' | 'resend' | 'bird' {
 const isMain = import.meta.url === `file://${process.argv[1] ?? ''}`;
 if (isMain) {
   const parsed = parseCliArgs(process.argv.slice(2));
-  if (parsed.help) {
-    process.stdout.write(`${formatHelpText()}\n`);
-  } else {
+  if (!parsed.help) {
     scaffoldProject(parsed.options);
   }
 }

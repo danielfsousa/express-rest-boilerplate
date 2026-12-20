@@ -13,6 +13,10 @@
       "default": "./src/index.ts"
     }
   },
+  "dependencies": {
+    "cac": "catalog:",
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "@types/node": "^22.10.0"
   },

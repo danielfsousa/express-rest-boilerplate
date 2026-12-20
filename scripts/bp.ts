@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { cac } from 'cac';
 import { z } from 'zod';
 
 const openApiOperationSchema = z.object({
@@ -16,30 +17,31 @@ const openApiDocumentSchema = z.object({
 const ROOT_DIR = resolve(import.meta.dirname, '..');
 
 function main(): void {
-  const [command = 'help', ...args] = process.argv.slice(2);
+  const cli = cac('bp');
 
-  if (command === 'routes') {
-    printRoutesTable();
-    return;
+  cli.command('routes', 'List all documented API endpoints from OpenAPI').action(printRoutesTable);
+
+  cli
+    .command('make:feature <name>', 'Scaffold a new API vertical-slice feature (kebab-case)')
+    .action((featureName: string) => {
+      if (!/^[a-z][a-z0-9-]*$/.test(featureName)) {
+        process.stderr.write('Feature name must be kebab-case (e.g. wish-lists).\n');
+        process.exitCode = 1;
+        return;
+      }
+      scaffoldFeature(featureName);
+    });
+
+  cli
+    .command('doctor', 'Check local toolchain, Varlock schema, and filename lint')
+    .action(runDoctor);
+
+  cli.help();
+  cli.parse();
+
+  if (!cli.matchedCommand && process.argv.length <= 2) {
+    cli.outputHelp();
   }
-
-  if (command === 'make:feature') {
-    const featureName = args[0];
-    if (!featureName || !/^[a-z][a-z0-9-]*$/.test(featureName)) {
-      process.stderr.write('Usage: pnpm bp make:feature <kebab-case-name>\n');
-      process.exitCode = 1;
-      return;
-    }
-    scaffoldFeature(featureName);
-    return;
-  }
-
-  if (command === 'doctor') {
-    runDoctor();
-    return;
-  }
-
-  printHelp();
 }
 
 function printRoutesTable(): void {
@@ -178,17 +180,6 @@ function runDoctor(): void {
   if (failures > 0) {
     process.exitCode = 1;
   }
-}
-
-function printHelp(): void {
-  process.stdout.write(`typescript-blueprint CLI (pnpm bp <command>)
-
-Commands:
-  routes                List all documented API endpoints from OpenAPI
-  make:feature <name>   Scaffold a new API vertical-slice feature (kebab-case)
-  doctor                Check local toolchain, Varlock schema, and filename lint
-  help                  Show this message
-`);
 }
 
 main();

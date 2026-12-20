@@ -270,6 +270,9 @@ catalogs:
     better-auth:
       specifier: ^1.7.27
       version: 1.7.27
+    cac:
+      specifier: ^7.1.1
+      version: 7.1.1
     csv-stringify:
       specifier: ^6.9.0
       version: 6.9.0
@@ -359,6 +362,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
+      cac:
+        specifier: 'catalog:'
+        version: 7.1.1
       emulate:
         specifier: 'catalog:'
         version: 0.14.0
@@ -571,6 +577,13 @@ importers:
         version: 12.2.2(bare-buffer@3.7.3)
 
   packages/cli:
+    dependencies:
+      cac:
+        specifier: 'catalog:'
+        version: 7.1.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: ^22.10.0
@@ -4237,6 +4250,10 @@ packages:
   byline@5.0.0:
     resolution: {integrity: sha512-s6webAy+R4SR8XVuJWt2V2rGvhnrhxN+9S15GNuTK3wKPOXFF6RNc+8ug2XhH+2s4f+uudG4kUVYmYOQWL2g0Q==}
     engines: {node: '>=0.10.0'}
+
+  cac@7.1.1:
+    resolution: {integrity: sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==}
+    engines: {node: '>=20.19.0'}
 
   cacheable@2.5.0:
     resolution: {integrity: sha512-60cyAOytib/OzBw1JNSoSV/boK1AtHryDIjvVBk7XbN4ugfkM3+Sry7fEjNgPMGgOjuaZPAp8ruZ0Cxafwyq9g==}
@@ -9533,6 +9550,8 @@ snapshots:
       run-applescript: 7.1.0
 
   byline@5.0.0: {}
+
+  cac@7.1.1: {}
 
   cacheable@2.5.0:
     dependencies:

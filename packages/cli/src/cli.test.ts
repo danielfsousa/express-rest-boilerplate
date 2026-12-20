@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vite-plus/test';
-import { buildLocalEnvOverrides, formatHelpText, parseCliArgs } from './index.ts';
+import { buildLocalEnvOverrides, createCli, parseCliArgs } from './index.ts';
 
 describe('create-typescript-blueprint CLI', () => {
   test('parses defaults and feature flags accurately', () => {
@@ -31,6 +31,6 @@ describe('create-typescript-blueprint CLI', () => {
   test('returns help output when --help is passed', () => {
     const result = parseCliArgs(['--help']);
     expect(result.help).toBe(true);
-    expect(formatHelpText()).toContain('create-typescript-blueprint');
+    expect(createCli().name).toBe('create-typescript-blueprint');
   });
 });
