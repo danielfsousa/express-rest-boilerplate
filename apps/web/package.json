@@ -25,7 +25,6 @@
     "@tanstack/react-store": "catalog:",
     "@varlock/vite-integration": "catalog:",
     "better-auth": "catalog:",
-    "hono": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "varlock": "catalog:",

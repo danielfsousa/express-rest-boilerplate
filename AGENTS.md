@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Workspace instructions for AI agents and contributors working in `ts-blueprint`.
+Workspace instructions for AI agents and contributors working in `typescript-blueprint`.
 
 ## Required Reading
 
@@ -28,7 +28,7 @@ Workspace instructions for AI agents and contributors working in `ts-blueprint`.
   - `pnpm exec varlock load --agent` (validates config with `@sensitive` values redacted)
   - `pnpm run env:scan` (`varlock scan` — scans for leaked secrets)
 - **Tests:** `pnpm run test` (`vp test run`) and `pnpm run test:cov` (`vp test run --coverage`)
-- **Git hooks:** Managed by Vite+ in `.vite-hooks/` (`vp hooks status`, `vp staged`).
+- **Git hooks:** Managed by Lefthook in `lefthook.yml` (`pnpm exec lefthook run pre-commit`).
 - **Web build (regenerates `apps/web/src/routeTree.gen.ts`):** Run `pnpm --filter @starter/web build` BEFORE `vp check` whenever adding or renaming files under `apps/web/src/routes/`.
 
 ## Critical Guardrails Observed in This Repository

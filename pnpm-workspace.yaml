@@ -74,8 +74,6 @@ permissions:
     skills: true
   '@tanstack/react-start':
     skills: true
-  '@ui-sdk/core':
-    skills: true
   drizzle-kit:
     skills: true
   varlock:

@@ -1,8 +1,8 @@
 {
-  "name": "ts-blueprint",
+  "name": "typescript-blueprint",
   "version": "2.0.0",
   "private": true,
-  "description": "Full-stack TypeScript monorepo starter implementing a multi-tenant bookstore platform",
+  "description": "Full-stack TypeScript monorepo starter with Hono, TanStack Start, Drizzle ORM, Better Auth, Tailwind CSS v4, and Base UI",
   "license": "MIT",
   "author": {
     "name": "Daniel Sousa",
@@ -10,10 +10,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git@github.com:danielfsousa/express-rest-boilerplate.git"
+    "url": "https://github.com/danielfsousa/typescript-blueprint.git"
   },
   "type": "module",
   "scripts": {
+    "setup": "vpx scripts/setup.ts",
     "dev": "portless",
     "dev:all": "portless compose up -d && portless",
     "infra:up": "portless compose up -d",
@@ -62,5 +63,5 @@
   "engines": {
     "node": ">=26.0.0"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.30.1"
 }

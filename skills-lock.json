@@ -14,31 +14,10 @@
       "source": "almeidazs/better-drizzle",
       "sourceType": "github"
     },
-    "chrome-extensions": {
-      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
-      "computedHash": "802ef1e0135ebd69e0eec533914754ba8ed0f080af86e55400de6e7fb22e6bae",
-      "skillPath": "skills/chrome-extensions/SKILL.md",
-      "source": "GoogleChrome/modern-web-guidance",
-      "sourceType": "github"
-    },
     "hono": {
       "commit": "e54ce51f6effaeb574ebd2629e89e086e14a2db3",
       "computedHash": "b9aa6ed86fce02216f2f43c4b5c651ba0055f0785a568d84fc446721fc832172",
       "skillPath": "skills/hono/SKILL.md",
-      "source": "honojs/skills",
-      "sourceType": "github"
-    },
-    "hono-jsx": {
-      "commit": "e54ce51f6effaeb574ebd2629e89e086e14a2db3",
-      "computedHash": "1654a017075171f1c22809bd897bfe2eb698129ec67664511825448c3d897d27",
-      "skillPath": "skills/hono-jsx/SKILL.md",
-      "source": "honojs/skills",
-      "sourceType": "github"
-    },
-    "hono-void": {
-      "commit": "e54ce51f6effaeb574ebd2629e89e086e14a2db3",
-      "computedHash": "c3204abed1d0a65d245080431f683650171e685f2b81ab86522547d1691aa4ea",
-      "skillPath": "skills/hono-void/SKILL.md",
       "source": "honojs/skills",
       "sourceType": "github"
     },
@@ -63,6 +42,20 @@
       "ref": "main",
       "skillPath": "skills/portless/SKILL.md",
       "source": "vercel-labs/portless",
+      "sourceType": "github"
+    },
+    "vercel-composition-patterns": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "b65525acaa709f7565aefd21d5def822cb4169cb1e78cd0e4fef630f084ff088",
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     }
   },
