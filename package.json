@@ -82,7 +82,7 @@
     "msw": "catalog:",
     "orval": "catalog:",
     "portless": "catalog:",
-    "typescript": "^5.8.0",
+    "typescript": "^6.0.3",
     "varlock": "catalog:",
     "vite-plus": "catalog:",
     "zod": "catalog:"

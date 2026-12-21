@@ -92,11 +92,13 @@ export function createConsoleMailer(options: CreateConsoleMailerOptions = {}): M
   };
 }
 
+export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+
 export interface CreateResendMailerOptions {
   apiKey: string;
   fromEmail: string;
   apiBaseUrl?: string | undefined;
-  fetchImpl?: typeof fetch | undefined;
+  fetchImpl?: FetchLike | undefined;
 }
 
 /** Lightweight fetch-based Resend transactional email adapter. */

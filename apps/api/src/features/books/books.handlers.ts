@@ -68,7 +68,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         return c.json({ error: 'Book not found' }, 404);
       }
 
-      return c.json({ deleted: true }, 200);
+      return c.json({ deleted: true as const }, 200);
     })
     .openapi(uploadBookCoverRoute, async (c) => {
       const { bookId } = c.req.valid('param');

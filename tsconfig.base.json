@@ -1,6 +1,7 @@
 {
   "extends": "@tsconfig/node26/tsconfig.json",
   "compilerOptions": {
+    "jsx": "react-jsx",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,

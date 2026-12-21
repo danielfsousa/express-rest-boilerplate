@@ -1,4 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "#/*": ["./src/*"]
+    }
+  },
   "include": ["env.d.ts", "scripts/**/*.ts", "src/**/*.ts", "test/**/*.ts"]
 }

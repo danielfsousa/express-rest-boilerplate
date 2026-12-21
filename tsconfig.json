@@ -27,6 +27,9 @@
     "**/dist/**",
     "**/coverage/**",
     "**/.output/**",
-    "**/storybook-static/**"
+    "**/storybook-static/**",
+    "apps/storybook/**",
+    "apps/web/**",
+    "packages/apikit/**"
   ]
 }

@@ -186,7 +186,7 @@ function jsonError(status: number, message: string, code = 'error'): Response {
   );
 }
 
-function toRequest(input: RequestInfo | URL, init?: RequestInit): Request {
+function toRequest(input: string | URL | Request, init?: RequestInit): Request {
   if (typeof input === 'object' && input !== null && 'url' in input && 'method' in input) {
     return input;
   }
@@ -218,7 +218,7 @@ export function createBirdEmulator(): BirdEmulator {
   }
 
   const emulatorFetch: typeof fetch = Object.assign(
-    async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
       const request = toRequest(input, init);
       const url = new URL(request.url);
       const { pathname } = url;
