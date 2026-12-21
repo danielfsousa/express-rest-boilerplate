@@ -1,5 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
+import { toHttpStatus } from '#/errors.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
@@ -51,7 +52,7 @@ export function createOrdersRouter({
         events,
       });
       if (!result.ok) {
-        return c.json({ error: result.error }, result.status);
+        return c.json({ error: result.message }, toHttpStatus(result.code));
       }
 
       return c.json(result.order, 200);
@@ -79,7 +80,7 @@ export function createOrdersRouter({
         events,
       });
       if (!result.ok) {
-        return c.json({ error: result.error }, result.status);
+        return c.json({ error: result.message }, toHttpStatus(result.code));
       }
 
       return c.json(result.order, 201);

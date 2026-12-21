@@ -1,6 +1,8 @@
 import type { CreateStoreInput, Store, UpdateStoreInput } from '@starter/contracts';
 import { createStoresRepository } from '@starter/db';
 import type { Database } from '@starter/db';
+import { fail } from '#/errors.ts';
+import type { DomainResult } from '#/errors.ts';
 import { parseStoreMetadata } from '#/middleware/store-context.ts';
 
 function normalizeRole(role: string): 'owner' | 'staff' {
@@ -42,9 +44,7 @@ export async function listStoresForUser({ db, userId }: ListStoresParams): Promi
   return rows.map((item) => toStore(item.store, item.role));
 }
 
-export type CreateStoreResult =
-  | { ok: true; store: Store }
-  | { ok: false; status: 403 | 409; error: string };
+export type CreateStoreResult = DomainResult<{ store: Store }, 'FORBIDDEN' | 'CONFLICT'>;
 
 export interface CreateStoreParams {
   db: Database;
@@ -60,7 +60,7 @@ export async function createStoreForUser({
   const storesRepo = createStoresRepository(db);
   const existing = await storesRepo.findBySlug(input.slug);
   if (existing) {
-    return { ok: false, status: 409, error: 'Store slug already exists' };
+    return fail('CONFLICT', 'Store slug already exists');
   }
 
   const created = await storesRepo.createWithOwner({
@@ -73,7 +73,7 @@ export async function createStoreForUser({
   });
 
   if (!created) {
-    return { ok: false, status: 409, error: 'Failed to create store' };
+    return fail('CONFLICT', 'Failed to create store');
   }
 
   return { ok: true, store: toStore(created, 'owner') };
@@ -91,9 +91,7 @@ export async function getStoreBySlug({ db, slug }: GetStoreBySlugParams): Promis
   return row ? toStore(row) : null;
 }
 
-export type UpdateStoreResult =
-  | { ok: true; store: Store }
-  | { ok: false; status: 403 | 404; error: string };
+export type UpdateStoreResult = DomainResult<{ store: Store }, 'FORBIDDEN' | 'NOT_FOUND'>;
 
 export interface UpdateStoreParams {
   db: Database;
@@ -112,12 +110,12 @@ export async function updateStoreForUser({
   const target = await storesRepo.findBySlug(slug);
 
   if (!target) {
-    return { ok: false, status: 404, error: 'Store not found' };
+    return fail('NOT_FOUND', 'Store not found');
   }
 
   const membership = await storesRepo.findMembership(target.id, userId);
   if (!membership || membership.role !== 'owner') {
-    return { ok: false, status: 403, error: 'Owner role required' };
+    return fail('FORBIDDEN', 'Owner role required');
   }
 
   const currentMeta = parseStoreMetadata(target.metadata);
@@ -133,7 +131,7 @@ export async function updateStoreForUser({
   );
 
   if (!updated) {
-    return { ok: false, status: 404, error: 'Store not found' };
+    return fail('NOT_FOUND', 'Store not found');
   }
 
   return { ok: true, store: toStore(updated, 'owner') };

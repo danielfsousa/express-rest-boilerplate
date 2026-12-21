@@ -1,5 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
+import { toHttpStatus } from '#/errors.ts';
 import { createRequireAuthMiddleware } from '#/middleware/store-context.ts';
 import type { AuthVariables } from '#/middleware/store-context.ts';
 import {
@@ -39,7 +40,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
       });
 
       if (!result.ok) {
-        return c.json({ error: result.error }, result.status);
+        return c.json({ error: result.message }, toHttpStatus(result.code));
       }
 
       return c.json(result.store, 201);
@@ -55,7 +56,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
       });
 
       if (!result.ok) {
-        return c.json({ error: result.error }, result.status);
+        return c.json({ error: result.message }, toHttpStatus(result.code));
       }
 
       return c.json(result.store, 200);

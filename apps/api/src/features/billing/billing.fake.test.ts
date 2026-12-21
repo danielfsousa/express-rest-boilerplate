@@ -39,7 +39,11 @@ describe('Fake / in-memory payment backend', () => {
       signature: undefined,
       db: fakeDb,
     });
-    expect(missing).toEqual({ ok: false, status: 400, error: 'Missing stripe-signature header' });
+    expect(missing).toEqual({
+      ok: false,
+      code: 'VALIDATION_ERROR',
+      message: 'Missing stripe-signature header',
+    });
 
     const badSig = await verifyAndProcessStripeWebhook({
       webhookSecret: 'whsec_test',
@@ -49,8 +53,8 @@ describe('Fake / in-memory payment backend', () => {
     });
     expect(badSig).toEqual({
       ok: false,
-      status: 400,
-      error: 'Invalid fake payment webhook signature',
+      code: 'VALIDATION_ERROR',
+      message: 'Invalid fake payment webhook signature',
     });
 
     const badJson = await verifyAndProcessStripeWebhook({
@@ -59,7 +63,11 @@ describe('Fake / in-memory payment backend', () => {
       signature: 'whsec_test',
       db: fakeDb,
     });
-    expect(badJson).toEqual({ ok: false, status: 400, error: 'Invalid webhook JSON payload' });
+    expect(badJson).toEqual({
+      ok: false,
+      code: 'VALIDATION_ERROR',
+      message: 'Invalid webhook JSON payload',
+    });
 
     const ignoredEvent = await verifyAndProcessStripeWebhook({
       webhookSecret: 'whsec_test',

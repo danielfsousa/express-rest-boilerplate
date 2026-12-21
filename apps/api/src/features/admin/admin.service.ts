@@ -20,6 +20,8 @@ import {
   withTransaction,
 } from '@starter/db';
 import type { Database } from '@starter/db';
+import { fail } from '#/errors.ts';
+import type { DomainResult } from '#/errors.ts';
 
 async function buildAdminStoreSummary(
   db: Database,
@@ -151,9 +153,10 @@ export async function updateAdminStorePlan({
   return await buildAdminStoreSummary(db, storeRow);
 }
 
-export type UpdateAdminUserResult =
-  | { ok: true; user: AdminUserSummary }
-  | { ok: false; status: 400 | 404; error: string };
+export type UpdateAdminUserResult = DomainResult<
+  { user: AdminUserSummary },
+  'VALIDATION_ERROR' | 'NOT_FOUND'
+>;
 
 export interface UpdateAdminUserParams {
   db: Database;
@@ -169,11 +172,7 @@ export async function updateAdminUser({
   input,
 }: UpdateAdminUserParams): Promise<UpdateAdminUserResult> {
   if (actorUserId === userId && (input.banned === true || input.role === 'user')) {
-    return {
-      ok: false,
-      status: 400,
-      error: 'Cannot demote or ban your own admin account',
-    };
+    return fail('VALIDATION_ERROR', 'Cannot demote or ban your own admin account');
   }
 
   const updated = await withTransaction(db, async (repos) => {
@@ -212,7 +211,7 @@ export async function updateAdminUser({
   });
 
   if (!updated) {
-    return { ok: false, status: 404, error: 'User not found' };
+    return fail('NOT_FOUND', 'User not found');
   }
 
   return { ok: true, user: await buildAdminUserSummary(db, updated) };

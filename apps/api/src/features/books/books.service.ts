@@ -18,6 +18,8 @@ import {
 } from '@starter/db';
 import type { Database } from '@starter/db';
 import type { ObjectStorage } from '@starter/runtime/storage';
+import { fail } from '#/errors.ts';
+import type { DomainResult } from '#/errors.ts';
 import type { ResolvedStoreContext } from '#/middleware/store-context.ts';
 import { assertCanPublishBook } from '../billing/billing.service.ts';
 import {
@@ -35,9 +37,7 @@ export interface ListBooksParams {
   query: ListBooksQuery;
 }
 
-export type CreateBookResult =
-  | { ok: true; book: Book }
-  | { ok: false; status: 402 | 409; error: string };
+export type CreateBookResult = DomainResult<{ book: Book }, 'PLAN_LIMIT_EXCEEDED' | 'CONFLICT'>;
 
 export interface CreateBookParams {
   db: Database;
@@ -51,9 +51,10 @@ export interface GetBookParams {
   bookId: string;
 }
 
-export type UpdateBookResult =
-  | { ok: true; book: Book }
-  | { ok: false; status: 402 | 404 | 409; error: string };
+export type UpdateBookResult = DomainResult<
+  { book: Book },
+  'PLAN_LIMIT_EXCEEDED' | 'NOT_FOUND' | 'CONFLICT'
+>;
 
 export interface UpdateBookParams {
   db: Database;
@@ -69,9 +70,10 @@ export interface DeleteBookParams {
   storage: ObjectStorage;
 }
 
-export type UploadCoverResult =
-  | { ok: true; coverKey: string; coverUrl: string }
-  | { ok: false; status: 400 | 404 | 413; error: string };
+export type UploadCoverResult = DomainResult<
+  { coverKey: string; coverUrl: string },
+  'VALIDATION_ERROR' | 'NOT_FOUND' | 'PAYLOAD_TOO_LARGE'
+>;
 
 export interface UploadBookCoverParams {
   db: Database;
@@ -146,7 +148,7 @@ export async function createBookForStore({
           inStoreContext: true,
         });
         if (!check.allowed) {
-          return { ok: false, status: 402, error: check.error };
+          return fail('PLAN_LIMIT_EXCEEDED', check.error);
         }
       }
 
@@ -162,13 +164,13 @@ export async function createBookForStore({
       });
 
       if (!created) {
-        return { ok: false, status: 409, error: 'Could not create book' };
+        return fail('CONFLICT', 'Could not create book');
       }
       return { ok: true, book: toBook(created, store.slug) };
     });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return { ok: false, status: 409, error: 'A book with this SKU already exists in this store' };
+      return fail('CONFLICT', 'A book with this SKU already exists in this store');
     }
     throw error;
   }
@@ -201,20 +203,20 @@ export async function updateBookForStore({
             inStoreContext: true,
           });
           if (!check.allowed) {
-            return { ok: false, status: 402, error: check.error };
+            return fail('PLAN_LIMIT_EXCEEDED', check.error);
           }
         }
       }
 
       const updated = await repos.books.updateById(bookId, patch);
       if (!updated) {
-        return { ok: false, status: 404, error: 'Book not found' };
+        return fail('NOT_FOUND', 'Book not found');
       }
       return { ok: true, book: toBook(updated, store.slug) };
     });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return { ok: false, status: 409, error: 'A book with this SKU already exists in this store' };
+      return fail('CONFLICT', 'A book with this SKU already exists in this store');
     }
     throw error;
   }
@@ -245,15 +247,15 @@ export async function uploadBookCover({
 }: UploadBookCoverParams): Promise<UploadCoverResult> {
   const ext = ALLOWED_COVER_TYPES.get(file.type);
   if (!ext) {
-    return { ok: false, status: 400, error: 'Cover must be image/jpeg, image/png, or image/webp' };
+    return fail('VALIDATION_ERROR', 'Cover must be image/jpeg, image/png, or image/webp');
   }
   if (file.size > MAX_COVER_BYTES) {
-    return { ok: false, status: 413, error: 'Cover image exceeds 5 MB limit' };
+    return fail('PAYLOAD_TOO_LARGE', 'Cover image exceeds 5 MB limit');
   }
 
   const existing = await getBookForStore({ db, store, bookId });
   if (!existing) {
-    return { ok: false, status: 404, error: 'Book not found' };
+    return fail('NOT_FOUND', 'Book not found');
   }
 
   const coverKey = `stores/${store.id}/books/${bookId}/cover.${ext}`;

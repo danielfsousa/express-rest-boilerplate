@@ -1,6 +1,72 @@
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 const HTTP_ERROR_BRAND = Symbol.for('@starter/api/http-error');
+const DOMAIN_ERROR_BRAND = Symbol.for('@starter/api/domain-error');
+
+export type DomainErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'UNAUTHORIZED'
+  | 'PLAN_LIMIT_EXCEEDED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'PAYLOAD_TOO_LARGE'
+  | 'SERVICE_UNAVAILABLE';
+
+export interface DomainFailure<C extends DomainErrorCode = DomainErrorCode> {
+  readonly ok: false;
+  readonly code: C;
+  readonly message: string;
+}
+
+export type DomainResult<T, C extends DomainErrorCode = DomainErrorCode> =
+  | ({ readonly ok: true } & T)
+  | DomainFailure<C>;
+
+export interface DomainError<C extends DomainErrorCode = DomainErrorCode> extends Error {
+  readonly [DOMAIN_ERROR_BRAND]: true;
+  readonly code: C;
+}
+
+export const DOMAIN_ERROR_HTTP_STATUS = {
+  VALIDATION_ERROR: 400,
+  UNAUTHORIZED: 401,
+  PLAN_LIMIT_EXCEEDED: 402,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  PAYLOAD_TOO_LARGE: 413,
+  SERVICE_UNAVAILABLE: 503,
+} as const satisfies Record<DomainErrorCode, ContentfulStatusCode>;
+
+export function fail<C extends DomainErrorCode>(code: C, message: string): DomainFailure<C> {
+  return { ok: false, code, message };
+}
+
+export function createDomainError<C extends DomainErrorCode>(
+  code: C,
+  message: string,
+): DomainError<C> {
+  const baseError = new Error(message);
+  baseError.name = 'DomainError';
+  return Object.assign(baseError, { [DOMAIN_ERROR_BRAND]: true as const, code });
+}
+
+export function isDomainError(value: unknown): value is DomainError {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    DOMAIN_ERROR_BRAND in value &&
+    (value as { [DOMAIN_ERROR_BRAND]?: unknown })[DOMAIN_ERROR_BRAND] === true
+  );
+}
+
+/** Maps a transport-agnostic domain error code to its HTTP status at the route boundary. */
+export function toHttpStatus<C extends DomainErrorCode>(
+  code: C,
+): (typeof DOMAIN_ERROR_HTTP_STATUS)[C] {
+  return DOMAIN_ERROR_HTTP_STATUS[code];
+}
 
 export interface HttpError extends Error {
   readonly [HTTP_ERROR_BRAND]: true;

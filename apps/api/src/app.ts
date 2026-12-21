@@ -11,7 +11,7 @@ import { createRateLimitMiddleware } from '#/middleware/rate-limit.ts';
 import { createTurnstileMiddleware } from '#/middleware/turnstile.ts';
 import { createContainer } from './container.ts';
 import type { AppContainer, CreateContainerOptions, ServiceProvider } from './container.ts';
-import { isHttpError } from './errors.ts';
+import { isDomainError, isHttpError, toHttpStatus } from './errors.ts';
 import { registerDomainEventListeners } from './events.listeners.ts';
 import { registerRealtimeRoute } from './features/realtime/realtime.handlers.ts';
 import { OPENAPI_DOCUMENT_CONFIG, SCALAR_DOCS_CONFIG } from './openapi.ts';
@@ -84,6 +84,12 @@ const apiDocsProvider: ServiceProvider = {
 function registerErrorHandler(app: OpenAPIHono, logger: RuntimeLogger): void {
   app.onError((error, c) => {
     const requestId = c.req.header('x-request-id') ?? crypto.randomUUID();
+    if (isDomainError(error)) {
+      return c.json(
+        { error: error.message, code: error.code, requestId },
+        toHttpStatus(error.code),
+      );
+    }
     if (isHttpError(error)) {
       const payload = error.code
         ? { error: error.message, code: error.code, requestId }

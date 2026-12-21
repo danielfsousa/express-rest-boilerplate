@@ -9,6 +9,8 @@ import type { JobQueue } from '@starter/jobs';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
 import type Stripe from 'stripe';
 import { z } from 'zod';
+import { fail } from '#/errors.ts';
+import type { DomainResult } from '#/errors.ts';
 import type { DomainEventBus } from '#/events.ts';
 import { settlePaidOrder } from '../orders/orders.service.ts';
 
@@ -28,9 +30,7 @@ export interface AssertCanPublishBookParams {
   inStoreContext?: boolean | undefined;
 }
 
-export type WebhookResult =
-  | { ok: true; eventType: string }
-  | { ok: false; status: 400; error: string };
+export type WebhookResult = DomainResult<{ eventType: string }, 'VALIDATION_ERROR'>;
 
 export async function getStoreBillingSummary(
   db: DbExecutor,
@@ -136,7 +136,7 @@ export async function verifyAndProcessStripeWebhook(params: {
   events?: DomainEventBus | undefined;
 }): Promise<WebhookResult> {
   if (!params.signature) {
-    return { ok: false, status: 400, error: 'Missing stripe-signature header' };
+    return fail('VALIDATION_ERROR', 'Missing stripe-signature header');
   }
 
   const parsed = parseWebhookEvent({
@@ -215,9 +215,10 @@ function parseWebhookEvent(params: {
   webhookSecret: string;
   rawBody: string;
   signature: string;
-}):
-  | { ok: true; eventType: string; storeId?: string | undefined; orderId?: string | undefined }
-  | { ok: false; status: 400; error: string } {
+}): DomainResult<
+  { eventType: string; storeId?: string | undefined; orderId?: string | undefined },
+  'VALIDATION_ERROR'
+> {
   if (params.stripe) {
     let event: Stripe.Event;
     try {
@@ -227,7 +228,7 @@ function parseWebhookEvent(params: {
         params.webhookSecret,
       );
     } catch {
-      return { ok: false, status: 400, error: 'Invalid Stripe webhook signature' };
+      return fail('VALIDATION_ERROR', 'Invalid Stripe webhook signature');
     }
     if (event.type === 'checkout.session.completed') {
       const sessionObj = event.data.object;
@@ -242,19 +243,19 @@ function parseWebhookEvent(params: {
   }
 
   if (params.signature !== params.webhookSecret) {
-    return { ok: false, status: 400, error: 'Invalid fake payment webhook signature' };
+    return fail('VALIDATION_ERROR', 'Invalid fake payment webhook signature');
   }
 
   let rawJson: unknown;
   try {
     rawJson = JSON.parse(params.rawBody);
   } catch {
-    return { ok: false, status: 400, error: 'Invalid webhook JSON payload' };
+    return fail('VALIDATION_ERROR', 'Invalid webhook JSON payload');
   }
 
   const parsed = fakeWebhookSchema.safeParse(rawJson);
   if (!parsed.success) {
-    return { ok: false, status: 400, error: 'Invalid webhook JSON payload' };
+    return fail('VALIDATION_ERROR', 'Invalid webhook JSON payload');
   }
 
   return {
