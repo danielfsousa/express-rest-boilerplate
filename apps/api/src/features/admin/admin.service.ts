@@ -18,6 +18,8 @@ import {
 import type { Database, organization, user } from '@starter/db';
 import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
+import { resolveStorePlan } from '../billing/billing.domain.ts';
+import { aggregateAdminOverviewMetrics, validateAdminUserUpdate } from './admin.domain.ts';
 
 export interface UpdateAdminStorePlanParams {
   db: Database;
@@ -47,16 +49,8 @@ export async function getAdminOverview(db: Database): Promise<AdminOverviewRespo
     Promise.all(userRows.map((userRow) => buildAdminUserSummary(db, userRow))),
   ]);
 
-  const activeProStores = stores.filter((s) => s.plan === 'pro').length;
-  const totalOrders = stores.reduce((acc, s) => acc + s.orderCount, 0);
-  const totalRevenueCents = stores.reduce((acc, s) => acc + s.revenueCents, 0);
-
   return {
-    totalStores: stores.length,
-    activeProStores,
-    totalUsers: users.length,
-    totalOrders,
-    totalRevenueCents,
+    ...aggregateAdminOverviewMetrics(stores, users.length),
     stores,
     users,
   };
@@ -95,8 +89,9 @@ export async function updateAdminUser({
   userId,
   input,
 }: UpdateAdminUserParams): Promise<UpdateAdminUserResult> {
-  if (actorUserId === userId && (input.banned === true || input.role === 'user')) {
-    return fail('VALIDATION_ERROR', 'Cannot demote or ban your own admin account');
+  const validation = validateAdminUserUpdate(actorUserId, userId, input);
+  if (!validation.ok) {
+    return validation;
   }
 
   const updated = await withTransaction(db, async (repos) => {
@@ -160,15 +155,14 @@ async function buildAdminStoreSummary(
     tenantMetricsQuery,
   ]);
 
-  const isProActive =
-    subRow && subRow.plan === 'pro' && (subRow.status === 'active' || subRow.status === 'trialing');
+  const { plan, status } = resolveStorePlan(subRow);
 
   return {
     id: storeRow.id,
     slug: storeRow.slug,
     name: storeRow.name,
-    plan: isProActive ? 'pro' : 'free',
-    subscriptionStatus: subRow?.status ?? 'active',
+    plan,
+    subscriptionStatus: status,
     memberCount: memberCountRow?.count ?? 0,
     publishedBookCount: tenantMetrics.publishedBookCount,
     orderCount: tenantMetrics.orderCount,

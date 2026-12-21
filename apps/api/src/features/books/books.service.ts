@@ -22,9 +22,8 @@ import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 import type { ResolvedStoreContext } from '#/middleware/store-context.ts';
 import { assertCanPublishBook } from '../billing/billing.service.ts';
+import { canViewBook, validateBookCoverFile } from './books.domain.ts';
 import {
-  ALLOWED_COVER_TYPES,
-  MAX_COVER_BYTES,
   buildBookCoverUrl,
   buildBookUpdatePatch,
   isUniqueViolation,
@@ -147,8 +146,8 @@ export async function createBookForStore({
           storeId: store.id,
           inStoreContext: true,
         });
-        if (!check.allowed) {
-          return fail('PLAN_LIMIT_EXCEEDED', check.error);
+        if (!check.ok) {
+          return check;
         }
       }
 
@@ -178,7 +177,7 @@ export async function createBookForStore({
 
 export async function getBookForStore({ db, store, bookId }: GetBookParams): Promise<Book | null> {
   const row = await createBooksRepository(db, store.id).findById(bookId);
-  if (!row || (!store.isMember && !row.published)) {
+  if (!row || !canViewBook(row, store.isMember)) {
     return null;
   }
   return toBook(row, store.slug);
@@ -202,8 +201,8 @@ export async function updateBookForStore({
             storeId: store.id,
             inStoreContext: true,
           });
-          if (!check.allowed) {
-            return fail('PLAN_LIMIT_EXCEEDED', check.error);
+          if (!check.ok) {
+            return check;
           }
         }
       }
@@ -245,12 +244,9 @@ export async function uploadBookCover({
   file,
   storage,
 }: UploadBookCoverParams): Promise<UploadCoverResult> {
-  const ext = ALLOWED_COVER_TYPES.get(file.type);
-  if (!ext) {
-    return fail('VALIDATION_ERROR', 'Cover must be image/jpeg, image/png, or image/webp');
-  }
-  if (file.size > MAX_COVER_BYTES) {
-    return fail('PAYLOAD_TOO_LARGE', 'Cover image exceeds 5 MB limit');
+  const validation = validateBookCoverFile(file);
+  if (!validation.ok) {
+    return validation;
   }
 
   const existing = await getBookForStore({ db, store, bookId });
@@ -258,7 +254,7 @@ export async function uploadBookCover({
     return fail('NOT_FOUND', 'Book not found');
   }
 
-  const coverKey = `stores/${store.id}/books/${bookId}/cover.${ext}`;
+  const coverKey = `stores/${store.id}/books/${bookId}/cover.${validation.extension}`;
   await storage.putObject({
     key: coverKey,
     body: new Uint8Array(await file.arrayBuffer()),

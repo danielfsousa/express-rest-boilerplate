@@ -22,7 +22,12 @@ export {
 } from './billing.gateway.ts';
 export type { CreateStripeClientOptions, PaymentGateway } from './billing.gateway.ts';
 
-export const FREE_PLAN_PUBLISHED_BOOK_LIMIT = 25;
+import {
+  FREE_PLAN_PUBLISHED_BOOK_LIMIT,
+  buildStoreBillingSummary,
+  checkPublishBookLimit,
+} from './billing.domain.ts';
+export { FREE_PLAN_PUBLISHED_BOOK_LIMIT };
 
 export interface AssertCanPublishBookParams {
   db: DbExecutor;
@@ -43,7 +48,7 @@ export async function getStoreBillingSummary(
         repos.subscriptions.findByStoreId(storeId),
         repos.books.countPublished(),
       ]);
-      return toBillingSummary(sub, publishedBookCount);
+      return buildStoreBillingSummary(sub, publishedBookCount);
     });
   }
 
@@ -53,24 +58,18 @@ export async function getStoreBillingSummary(
     subsRepo.findByStoreId(storeId),
     booksRepo.countPublished(),
   ]);
-  return toBillingSummary(sub, publishedBookCount);
+  return buildStoreBillingSummary(sub, publishedBookCount);
 }
 
 export async function assertCanPublishBook(
   params: AssertCanPublishBookParams,
-): Promise<{ allowed: true } | { allowed: false; error: string }> {
+): Promise<DomainResult<{ allowed: true }, 'PLAN_LIMIT_EXCEEDED'>> {
   const summary = await getStoreBillingSummary(
     params.db,
     params.storeId,
     params.inStoreContext ?? false,
   );
-  if (summary.bookLimit !== null && summary.publishedBookCount >= summary.bookLimit) {
-    return {
-      allowed: false,
-      error: `Free plan allows up to ${String(summary.bookLimit)} published books. Upgrade to Pro for unlimited books.`,
-    };
-  }
-  return { allowed: true };
+  return checkPublishBookLimit(summary);
 }
 
 export async function upgradeStoreSubscription(params: {
@@ -161,35 +160,6 @@ export async function verifyAndProcessStripeWebhook(params: {
   }
 
   return { ok: true, eventType: parsed.eventType };
-}
-
-function resolvePlan(sub: { plan: string; status: string } | undefined) {
-  if (sub && sub.plan === 'pro' && (sub.status === 'active' || sub.status === 'trialing')) {
-    return { plan: 'pro' as const, status: sub.status };
-  }
-  return { plan: 'free' as const, status: sub?.status ?? 'active' };
-}
-
-function toBillingSummary(
-  sub:
-    | {
-        plan: string;
-        status: string;
-        stripeCustomerId: string | null;
-        stripeSubscriptionId: string | null;
-      }
-    | undefined,
-  publishedBookCount: number,
-): StoreBillingSummary {
-  const { plan, status } = resolvePlan(sub);
-  return {
-    plan,
-    status,
-    publishedBookCount,
-    bookLimit: plan === 'free' ? FREE_PLAN_PUBLISHED_BOOK_LIMIT : null,
-    stripeCustomerId: sub?.stripeCustomerId ?? null,
-    stripeSubscriptionId: sub?.stripeSubscriptionId ?? null,
-  };
 }
 
 const fakeWebhookSchema = z.object({

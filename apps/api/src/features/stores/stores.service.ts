@@ -4,10 +4,7 @@ import type { Database } from '@starter/db';
 import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 import { parseStoreMetadata } from '#/middleware/store-context.ts';
-
-function normalizeRole(role: string): 'owner' | 'staff' {
-  return role === 'owner' ? 'owner' : 'staff';
-}
+import { normalizeStoreRole, requireStoreOwner } from './stores.domain.ts';
 
 function toStore(
   row: {
@@ -28,7 +25,7 @@ function toStore(
     lowStockThreshold: metadata.lowStockThreshold,
   };
   if (role !== undefined) {
-    store.role = normalizeRole(role);
+    store.role = normalizeStoreRole(role);
   }
   return store;
 }
@@ -114,8 +111,9 @@ export async function updateStoreForUser({
   }
 
   const membership = await storesRepo.findMembership(target.id, userId);
-  if (!membership || membership.role !== 'owner') {
-    return fail('FORBIDDEN', 'Owner role required');
+  const ownerCheck = requireStoreOwner(membership);
+  if (!ownerCheck.ok) {
+    return ownerCheck;
   }
 
   const currentMeta = parseStoreMetadata(target.metadata);

@@ -16,8 +16,8 @@ import {
 } from '../realtime/realtime.handlers.ts';
 import {
   calculateOrderTotalCents,
-  canTransitionOrderStatus,
-  shouldRestoreStockOnTransition,
+  transitionOrderState,
+  validateSingleCurrency,
 } from './orders.domain.ts';
 import { normalizeLocale, toOrder, toOrderItem } from './orders.mapper.ts';
 
@@ -144,11 +144,12 @@ export async function settlePaidOrder({
     }
 
     const previousStatus = orderStatusSchema.parse(existing.order.status);
-    if (!canTransitionOrderStatus(previousStatus, 'paid')) {
+    const transition = transitionOrderState({ status: previousStatus }, 'paid');
+    if (!transition.ok) {
       return null;
     }
 
-    await repos.orders.updateStatus(orderId, 'paid');
+    await repos.orders.updateStatus(orderId, transition.nextState.status);
     const [itemRows, storeRow] = await Promise.all([
       repos.orders.listItemsWithBooks(orderId),
       repos.stores.findById(storeId),
@@ -274,14 +275,15 @@ export async function updateOrderStatusForStore({
     }
 
     const prevStatus = orderStatusSchema.parse(existing.order.status);
-    if (!canTransitionOrderStatus(prevStatus, nextStatus)) {
-      return fail('CONFLICT', `Cannot transition order from ${prevStatus} to ${nextStatus}`);
+    const transition = transitionOrderState({ status: prevStatus }, nextStatus);
+    if (!transition.ok) {
+      return transition;
     }
 
-    const updated = await repos.orders.updateStatus(orderId, nextStatus);
+    const updated = await repos.orders.updateStatus(orderId, transition.nextState.status);
     const itemRows = await repos.orders.listItemsWithBooks(orderId);
 
-    if (shouldRestoreStockOnTransition(prevStatus, nextStatus)) {
+    if (transition.restoreStock) {
       for (const entry of itemRows) {
         await repos.books.incrementStock(entry.item.bookId, entry.item.quantity);
       }
@@ -368,16 +370,16 @@ async function reserveStockAndInsertOrder(params: {
       throw createDomainError('CONFLICT', 'Unable to record customer');
     }
 
-    const distinctCurrencies = new Set(resolvedLines.map((line) => line.currency));
-    if (distinctCurrencies.size > 1) {
-      throw createDomainError('CONFLICT', 'All items in an order must share the same currency');
+    const currencyCheck = validateSingleCurrency(resolvedLines);
+    if (!currencyCheck.ok) {
+      throw createDomainError(currencyCheck.code, currencyCheck.message);
     }
 
     const orderRow = await repos.orders.create({
       customerId: customerRow.id,
       status: 'pending_payment',
       totalCents: calculateOrderTotalCents(resolvedLines),
-      currency: resolvedLines[0]?.currency ?? 'USD',
+      currency: currencyCheck.currency,
     });
     if (!orderRow) {
       throw createDomainError('CONFLICT', 'Unable to create order');

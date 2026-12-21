@@ -1,14 +1,6 @@
 import type { Book, UpdateBookInput } from '@starter/contracts';
 import type { books } from '@starter/db';
 
-export const ALLOWED_COVER_TYPES = new Map<string, string>([
-  ['image/jpeg', 'jpg'],
-  ['image/png', 'png'],
-  ['image/webp', 'webp'],
-]);
-
-export const MAX_COVER_BYTES = 5 * 1024 * 1024;
-
 export function toBook(row: typeof books.$inferSelect, storeSlug: string): Book {
   return {
     id: row.id,
