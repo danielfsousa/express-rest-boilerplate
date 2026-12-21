@@ -35,7 +35,7 @@ Application code in `apps/api` and `apps/worker` never imports `node:http` or `B
 
 The API and web app always include multi-store tenancy, billing, platform administration, English and Portuguese localization, and WebSocket updates. The web app does not have environment switches that hide these routes or controls.
 
-- **Billing:** `PAYMENT_MODE=fake` uses the in-memory payment gateway. Set `PAYMENT_MODE=emulate` to use the local Stripe HTTP emulator (`pnpm run dev:emulators`). Free-plan published-book limits and checkout routes remain available in either mode.
+- **Billing:** Always uses the official Stripe SDK (`stripe`). In local development, point `STRIPE_API_HOST` and `STRIPE_API_PORT` at the local Stripe HTTP emulator (`pnpm run dev:emulators`). Leave `STRIPE_API_HOST` empty and configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_PRO_PRICE_ID` to connect directly to a real Stripe test or live account. Free-plan published-book limits, Checkout sessions, and signed webhook settlement work identically in both environments.
 - **Realtime:** `REALTIME_BROKER=memory` uses an in-process broker. Set `REALTIME_BROKER=postgres` to fan out WebSocket events through PostgreSQL `LISTEN` and `NOTIFY` across API instances.
 - **Internationalization:** The locale switcher and localized transactional emails support `en` and `pt-BR` through `@starter/i18n`.
 - **Multi-tenancy and administration:** Stores are scoped by slug and PostgreSQL RLS. The platform admin API and dashboard are mounted with role checks; visibility of admin controls depends on the authenticated user's role.

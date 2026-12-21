@@ -2,15 +2,16 @@ import {
   bookSchema,
   orderSchema,
   storeBillingSummarySchema,
+  storeSchema,
   upgradeStoreResponseSchema,
 } from '@starter/contracts';
 import { extractSessionCookie, startTestPostgres } from '@starter/db/test-harness';
 import type { TestPostgresHarness } from '@starter/db/test-harness';
 import { createLogger } from '@starter/runtime';
+import { createMemoryStorage } from '@starter/runtime/storage';
 import { createEmulator } from 'emulate';
 import Stripe from 'stripe';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
-import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
 import { createStripeClient } from '../../src/features/billing/billing.service.ts';
@@ -34,13 +35,21 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
     await Promise.all([pg?.stop(), stripeEmulator?.close()]);
   }, 30_000);
 
-  test('enforces 25-book cap on free plan, lifts on pro upgrade, and processes Stripe Checkout webhooks', async () => {
+  test('enforces 25-book cap on free plan, upgrades via Stripe Checkout + webhook, settles orders, and handles cancellation', async () => {
     const webhookSecret = 'whsec_test_billing_secret';
     const stripeClient = createStripeClient({
       secretKey: 'sk_test_emulate',
       host: '127.0.0.1',
       port: stripePort,
       protocol: 'http',
+    });
+
+    const proProduct = await stripeClient.products.create({ name: 'Starter Pro Plan' });
+    const proPrice = await stripeClient.prices.create({
+      product: proProduct.id,
+      unit_amount: 2900,
+      currency: 'usd',
+      recurring: { interval: 'month' },
     });
 
     const logger = createLogger({ level: 'silent' });
@@ -51,7 +60,7 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
       trustedOrigins: ['http://localhost'],
       stripeClient,
       stripeWebhookSecret: webhookSecret,
-      proPriceId: 'price_pro_monthly',
+      proPriceId: proPrice.id,
     });
 
     const app = createApp({
@@ -62,7 +71,7 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
       storage: createMemoryStorage(),
       stripeClient,
       stripeWebhookSecret: webhookSecret,
-      stripeProPriceId: 'price_pro_monthly',
+      stripeProPriceId: proPrice.id,
       webOrigin: 'http://localhost',
     });
 
@@ -79,13 +88,15 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
     );
     const cookie = extractSessionCookie(signUp);
 
-    await app.fetch(
+    const storeRes = await app.fetch(
       new Request('http://localhost/api/v1/stores', {
         method: 'POST',
         headers: { 'content-type': 'application/json', cookie },
         body: JSON.stringify({ name: 'Pro Books', slug: 'pro-books' }),
       }),
     );
+    expect(storeRes.status).toBe(201);
+    const store = storeSchema.parse(await storeRes.json());
 
     let firstBookId = '';
     for (let i = 1; i <= 25; i += 1) {
@@ -126,7 +137,7 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
     );
     expect(blocked26.status).toBe(402);
 
-    // Upgrade store to pro
+    // Upgrade initiates a real Stripe Checkout session (still free until webhook confirms)
     const upgradeRes = await app.fetch(
       new Request('http://localhost/api/v1/stores/pro-books/billing/upgrade', {
         method: 'POST',
@@ -134,7 +145,45 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
       }),
     );
     expect(upgradeRes.status).toBe(200);
-    expect(upgradeStoreResponseSchema.parse(await upgradeRes.json()).plan).toBe('pro');
+    const upgradePayload = upgradeStoreResponseSchema.parse(await upgradeRes.json());
+    expect(upgradePayload.plan).toBe('free');
+    expect(upgradePayload.status).toBe('incomplete');
+    expect(upgradePayload.checkoutUrl).toContain('/checkout/cs_');
+
+    // Signed Stripe checkout.session.completed webhook activates Pro
+    const upgradeWebhookPayload = JSON.stringify({
+      id: 'evt_test_upgrade_1',
+      object: 'event',
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: 'cs_test_upgrade_1',
+          mode: 'subscription',
+          customer: 'cus_test_pro_1',
+          subscription: 'sub_test_pro_1',
+          metadata: {
+            type: 'store_upgrade',
+            storeId: store.id,
+            plan: 'pro',
+          },
+        },
+      },
+    });
+    const upgradeSig = Stripe.webhooks.generateTestHeaderString({
+      payload: upgradeWebhookPayload,
+      secret: webhookSecret,
+    });
+    const upgradeWebhookRes = await app.fetch(
+      new Request('http://localhost/api/v1/webhooks/stripe', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'stripe-signature': upgradeSig,
+        },
+        body: upgradeWebhookPayload,
+      }),
+    );
+    expect(upgradeWebhookRes.status).toBe(200);
 
     const summaryRes = await app.fetch(
       new Request('http://localhost/api/v1/stores/pro-books/billing', {
@@ -144,7 +193,9 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
     expect(summaryRes.status).toBe(200);
     const summary = storeBillingSummarySchema.parse(await summaryRes.json());
     expect(summary.plan).toBe('pro');
+    expect(summary.status).toBe('active');
     expect(summary.bookLimit).toBeNull();
+    expect(summary.stripeSubscriptionId).toBe('sub_test_pro_1');
 
     // 26th published book now succeeds
     const allowed26 = await app.fetch(
@@ -233,5 +284,48 @@ describe('Stripe billing, subscriptions, and emulate integration (apps/api)', ()
       ).json(),
     );
     expect(fetchedOrder.status).toBe('paid');
+
+    // Subscription deletion webhook downgrades store back to free
+    const cancelPayload = JSON.stringify({
+      id: 'evt_test_cancel_1',
+      object: 'event',
+      type: 'customer.subscription.deleted',
+      data: {
+        object: {
+          id: 'sub_test_pro_1',
+          customer: 'cus_test_pro_1',
+          status: 'canceled',
+          metadata: { storeId: store.id },
+        },
+      },
+    });
+    const cancelSig = Stripe.webhooks.generateTestHeaderString({
+      payload: cancelPayload,
+      secret: webhookSecret,
+    });
+    const cancelRes = await app.fetch(
+      new Request('http://localhost/api/v1/webhooks/stripe', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'stripe-signature': cancelSig,
+        },
+        body: cancelPayload,
+      }),
+    );
+    expect(cancelRes.status).toBe(200);
+
+    const downgraded = storeBillingSummarySchema.parse(
+      await (
+        await app.fetch(
+          new Request('http://localhost/api/v1/stores/pro-books/billing', {
+            headers: { cookie },
+          }),
+        )
+      ).json(),
+    );
+    expect(downgraded.plan).toBe('free');
+    expect(downgraded.status).toBe('canceled');
+    expect(downgraded.bookLimit).toBe(25);
   });
 });

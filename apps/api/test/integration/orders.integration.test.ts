@@ -6,7 +6,9 @@ import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
+import { createMemoryPaymentGateway } from '../../src/features/billing/billing.service.ts';
 import { settlePaidOrder } from '../../src/features/orders/orders.service.ts';
+import { createTestStripeClient } from '../helpers/test-deps.ts';
 
 describe('Orders, atomic stock, and RLS integration (apps/api)', () => {
   let pg: TestPostgresHarness;
@@ -33,6 +35,8 @@ describe('Orders, atomic stock, and RLS integration (apps/api)', () => {
       db: pg.drizzleHandle.db,
       auth,
       storage: createMemoryStorage(),
+      stripeClient: createTestStripeClient(),
+      paymentGateway: createMemoryPaymentGateway(),
     });
 
     const signUpA = await app.fetch(

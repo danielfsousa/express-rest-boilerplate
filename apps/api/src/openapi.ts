@@ -13,7 +13,7 @@ export const OPENAPI_DOCUMENT_CONFIG = {
       'Tenant-scoped routes under `/api/v1/stores/:storeSlug/*` enforce PostgreSQL Row-Level Security via `withStoreContext`.',
       '',
       '### Local Emulation',
-      'Payments default to an in-memory / `vercel-labs/emulate` fake payment gateway and transactional email supports Console, Resend, or Bird adapters with zero external accounts required.',
+      'Billing always uses the official Stripe SDK — pointed at `vercel-labs/emulate` in local development (`STRIPE_API_HOST` / `STRIPE_API_PORT`) and directly at `api.stripe.com` when configured with a Stripe test or live account. Transactional email supports Console, Resend, or Bird adapters.',
     ].join('\n'),
   },
   servers: [
@@ -26,7 +26,7 @@ export const OPENAPI_DOCUMENT_CONFIG = {
     { name: 'books', description: 'Tenant-scoped catalog CRUD and cover uploads' },
     { name: 'orders', description: 'Customer checkout, order tracking, and fulfillment' },
     { name: 'exports', description: 'Asynchronous CSV exports via pg-boss and S3' },
-    { name: 'billing', description: 'Fake / emulated payment checkout and plan management' },
+    { name: 'billing', description: 'Stripe Checkout, subscriptions, webhooks, and plan limits' },
     { name: 'admin', description: 'Platform administration and user impersonation' },
   ],
 };

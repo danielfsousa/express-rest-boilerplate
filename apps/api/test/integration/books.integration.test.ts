@@ -7,6 +7,7 @@ import { GenericContainer } from 'testcontainers';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
+import { createTestStripeClient } from '../helpers/test-deps.ts';
 
 describe('Books and Floci cover upload integration (apps/api)', () => {
   let pg: TestPostgresHarness;
@@ -53,6 +54,7 @@ describe('Books and Floci cover upload integration (apps/api)', () => {
       db: pg.drizzleHandle.db,
       auth,
       storage,
+      stripeClient: createTestStripeClient(),
     });
 
     const signUpA = await app.fetch(

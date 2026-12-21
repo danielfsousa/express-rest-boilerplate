@@ -60,46 +60,39 @@ export type CoercedEnvSchema = {
   WEB_ORIGIN: string;
   
   /**
-   * **PAYMENT_MODE**  
-   * Payment backend mode (fake for zero-config in-memory payments, or emulate for vercel-labs/emulate)  
-   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M7.885%2010.23L12%203.463l4.116%206.769zm9.606%2011q-1.558%200-2.64-1.081t-1.082-2.64t1.082-2.649t2.64-1.09t2.649%201.09t1.09%202.649t-1.09%202.64t-2.649%201.082m-13.722-.5v-6.462h6.462v6.462z%22%2F%3E%3C%2Fsvg%3E)   
-   */
-  PAYMENT_MODE: "fake" | "emulate";
-  
-  /**
    * **STRIPE_SECRET_KEY** 🔐 _sensitive_  
-   * Stripe secret key (only used when PAYMENT_MODE=emulate)  
+   * Stripe secret key (local emulate default in local; use sk_test_... or sk_live_... for a real Stripe account)  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M29%2022h-5a2.003%202.003%200%200%201-2-2v-6a2%202%200%200%201%202-2h5v2h-5v6h5ZM18%2012h-4V8h-2v14h6a2.003%202.003%200%200%200%202-2v-6a2%202%200%200%200-2-2m-4%208v-6h4v6Zm-6-8H3v2h5v2H4a2%202%200%200%200-2%202v2a2%202%200%200%200%202%202h6v-8a2%202%200%200%200-2-2m0%208H4v-2h4Z%22%2F%3E%3C%2Fsvg%3E)   
    */
   STRIPE_SECRET_KEY: string;
   
   /**
    * **STRIPE_WEBHOOK_SECRET** 🔐 _sensitive_  
-   * Stripe webhook signing secret  
+   * Stripe webhook signing secret (local emulate default in local; use whsec_... from Stripe CLI or Dashboard)  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M29%2022h-5a2.003%202.003%200%200%201-2-2v-6a2%202%200%200%201%202-2h5v2h-5v6h5ZM18%2012h-4V8h-2v14h6a2.003%202.003%200%200%200%202-2v-6a2%202%200%200%200-2-2m-4%208v-6h4v6Zm-6-8H3v2h5v2H4a2%202%200%200%200-2%202v2a2%202%200%200%200%202%202h6v-8a2%202%200%200%200-2-2m0%208H4v-2h4Z%22%2F%3E%3C%2Fsvg%3E)   
    */
   STRIPE_WEBHOOK_SECRET: string;
   
   /**
    * **STRIPE_API_HOST**  
-   * Optional Stripe API host override for vercel-labs/emulate  
+   * Optional Stripe API host override for vercel-labs/emulate (leave empty to connect directly to api.stripe.com)  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M29%2022h-5a2.003%202.003%200%200%201-2-2v-6a2%202%200%200%201%202-2h5v2h-5v6h5ZM18%2012h-4V8h-2v14h6a2.003%202.003%200%200%200%202-2v-6a2%202%200%200%200-2-2m-4%208v-6h4v6Zm-6-8H3v2h5v2H4a2%202%200%200%200-2%202v2a2%202%200%200%200%202%202h6v-8a2%202%200%200%200-2-2m0%208H4v-2h4Z%22%2F%3E%3C%2Fsvg%3E)   
    */
   STRIPE_API_HOST?: string;
   
   /**
    * **STRIPE_API_PROTOCOL**  
-   * Optional Stripe API protocol override for vercel-labs/emulate  
+   * Optional Stripe API protocol override for vercel-labs/emulate (defaults to https when using api.stripe.com)  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M7.885%2010.23L12%203.463l4.116%206.769zm9.606%2011q-1.558%200-2.64-1.081t-1.082-2.64t1.082-2.649t2.64-1.09t2.649%201.09t1.09%202.649t-1.09%202.64t-2.649%201.082m-13.722-.5v-6.462h6.462v6.462z%22%2F%3E%3C%2Fsvg%3E)   
    */
   STRIPE_API_PROTOCOL?: "http" | "https";
   
   /**
    * **STRIPE_PRO_PRICE_ID**  
-   * Stripe recurring Price ID for the Pro store subscription plan  
+   * Stripe recurring Price ID for the Pro store subscription plan (optional with local emulate; required in prod)  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M29%2022h-5a2.003%202.003%200%200%201-2-2v-6a2%202%200%200%201%202-2h5v2h-5v6h5ZM18%2012h-4V8h-2v14h6a2.003%202.003%200%200%200%202-2v-6a2%202%200%200%200-2-2m-4%208v-6h4v6Zm-6-8H3v2h5v2H4a2%202%200%200%200-2%202v2a2%202%200%200%200%202%202h6v-8a2%202%200%200%200-2-2m0%208H4v-2h4Z%22%2F%3E%3C%2Fsvg%3E)   
    */
-  STRIPE_PRO_PRICE_ID: string;
+  STRIPE_PRO_PRICE_ID?: string;
   
   /**
    * **TURNSTILE_SECRET_KEY** 🔐 _sensitive_  
@@ -325,7 +318,7 @@ export type CoercedEnvSchema = {
   
   /**
    * **STRIPE_API_PORT**  
-   * Optional Stripe API port override for vercel-labs/emulate  
+   * Optional Stripe API port override for vercel-labs/emulate (omit when using api.stripe.com)  
    * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M20.95%2022.375L18%2019.425v2.225h-2V16h5.65v2H19.4l2.95%202.95zM12%2022q-2.075%200-3.9-.788t-3.175-2.137T2.788%2015.9T2%2012t.788-3.9t2.137-3.175T8.1%202.788T12%202t3.9.788t3.175%202.137T21.213%208.1T22%2012q0%20.5-.05%201t-.15%201h-2.05q.125-.5.188-1T20%2012t-.062-1t-.188-1h-3.4q.075.5.113%201t.037%201t-.037%201t-.113%201h-2q.075-.5.113-1t.037-1t-.037-1t-.113-1h-4.7q-.075.5-.112%201T9.5%2012t.038%201t.112%201H13v2h-2.9q.3%201.075.775%202.063T12%2019.95q.5%200%201-.062t1-.113v2.05q-.5.05-1%20.113T12%2022m-7.75-8h3.4q-.075-.5-.112-1T7.5%2012t.038-1t.112-1h-3.4q-.125.5-.187%201T4%2012t.063%201t.187%201m.85-6h2.95q.225-.925.563-1.812T9.4%204.45q-1.375.45-2.475%201.363T5.1%208m4.3%2011.55q-.45-.85-.788-1.737T8.05%2016H5.1q.725%201.275%201.825%202.188T9.4%2019.55M10.1%208h3.8q-.3-1.075-.775-2.062T12%204.05q-.65.9-1.125%201.888T10.1%208m5.85%200h2.95q-.725-1.275-1.825-2.187T14.6%204.45q.45.85.788%201.738T15.95%208%22%2F%3E%3C%2Fsvg%3E)   
    */
   STRIPE_API_PORT?: number;
@@ -339,11 +332,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_285a45ee = CoercedEnvSchema;
+type _CoercedEnvSchema_872f849b = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_285a45ee> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_285a45ee, 'HOST' | 'PORT' | 'PORTLESS_URL_API' | 'PORTLESS_URL_WEB' | 'WORKER_INLINE' | 'BETTER_AUTH_URL' | 'WEB_ORIGIN' | 'PAYMENT_MODE' | 'STRIPE_API_HOST' | 'STRIPE_API_PROTOCOL' | 'STRIPE_PRO_PRICE_ID' | 'GITHUB_CLIENT_ID' | 'GOOGLE_CLIENT_ID' | 'OPENAPI_DOCS_ENABLED' | 'REALTIME_BROKER' | 'APP_ENV' | 'NODE_ENV' | 'LOG_LEVEL' | 'LOG_FORMAT' | 'OTEL_ENABLED' | 'OTEL_SERVICE_NAME' | 'OTEL_EXPORTER_OTLP_ENDPOINT' | 'SENTRY_ENVIRONMENT' | 'SENTRY_TRACES_SAMPLE_RATE' | 'S3_ENDPOINT' | 'S3_REGION' | 'S3_BUCKET' | 'EMAIL_PROVIDER' | 'BIRD_API_BASE_URL' | 'BIRD_FROM_EMAIL' | 'BIRD_EMULATOR_PORT' | 'STRIPE_API_PORT' | 'FEATURE_JOBS_ENABLED'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_872f849b> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_872f849b, 'HOST' | 'PORT' | 'PORTLESS_URL_API' | 'PORTLESS_URL_WEB' | 'WORKER_INLINE' | 'BETTER_AUTH_URL' | 'WEB_ORIGIN' | 'STRIPE_API_HOST' | 'STRIPE_API_PROTOCOL' | 'STRIPE_PRO_PRICE_ID' | 'GITHUB_CLIENT_ID' | 'GOOGLE_CLIENT_ID' | 'OPENAPI_DOCS_ENABLED' | 'REALTIME_BROKER' | 'APP_ENV' | 'NODE_ENV' | 'LOG_LEVEL' | 'LOG_FORMAT' | 'OTEL_ENABLED' | 'OTEL_SERVICE_NAME' | 'OTEL_EXPORTER_OTLP_ENDPOINT' | 'SENTRY_ENVIRONMENT' | 'SENTRY_TRACES_SAMPLE_RATE' | 'S3_ENDPOINT' | 'S3_REGION' | 'S3_BUCKET' | 'EMAIL_PROVIDER' | 'BIRD_API_BASE_URL' | 'BIRD_FROM_EMAIL' | 'BIRD_EMULATOR_PORT' | 'STRIPE_API_PORT' | 'FEATURE_JOBS_ENABLED'>> {}
 }
 
 
@@ -353,17 +346,17 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_285a45ee = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_872f849b = EnvSchemaAsStrings;
 declare global {
 
   // add types for global import.meta.env
-  interface ImportMetaEnv extends _EnvSchemaAsStrings_285a45ee {}
+  interface ImportMetaEnv extends _EnvSchemaAsStrings_872f849b {}
   interface ImportMeta {
     readonly env: ImportMetaEnv;
   }
 
   // add types for global process.env
   namespace NodeJS {
-    interface ProcessEnv extends _EnvSchemaAsStrings_285a45ee {}
+    interface ProcessEnv extends _EnvSchemaAsStrings_872f849b {}
   }
 }

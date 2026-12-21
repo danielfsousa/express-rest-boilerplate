@@ -75,9 +75,6 @@ export function createBpCli(rootDir = ROOT_DIR) {
     .option('--email <provider>', 'Default email adapter: console | resend | bird', {
       default: 'console',
     })
-    .option('--payments <mode>', 'Default payment mode: fake | emulate', {
-      default: 'fake',
-    })
     .option('--no-jobs', 'Disable background jobs feature flag in .env.local')
     .option('--repo <url>', 'Override template git repository URL')
     .action(() => {

@@ -14,7 +14,9 @@ import WsClient from 'ws';
 import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
+import { createMemoryPaymentGateway } from '../../src/features/billing/billing.service.ts';
 import { settlePaidOrder } from '../../src/features/orders/orders.service.ts';
+import { createTestStripeClient } from '../helpers/test-deps.ts';
 
 function connectWebSocket(url: string, cookie?: string): Promise<WsClient> {
   return new Promise((resolve, reject) => {
@@ -83,6 +85,8 @@ describe('Hono WebSockets and Postgres LISTEN/NOTIFY realtime integration (apps/
       db: pg.drizzleHandle.db,
       auth,
       storage: createMemoryStorage(),
+      stripeClient: createTestStripeClient(),
+      paymentGateway: createMemoryPaymentGateway(),
       realtimeBroker: broker,
       onWebSocketAdapter: (adapter) => {
         webSocketAdapter = adapter;

@@ -10,10 +10,7 @@ import type Stripe from 'stripe';
 import { createDomainEventBus } from './events.ts';
 import type { DomainEventBus } from './events.ts';
 import type { AuthInstance } from './features/auth/auth.service.ts';
-import {
-  createMemoryPaymentGateway,
-  createStripePaymentGateway,
-} from './features/billing/billing.service.ts';
+import { createStripePaymentGateway } from './features/billing/billing.service.ts';
 import type { PaymentGateway } from './features/billing/billing.service.ts';
 
 export interface AppFeatures {
@@ -25,15 +22,15 @@ export interface AppConfig {
   readonly webOrigin: string;
   readonly trustedOrigins: ReadonlyArray<string>;
   readonly stripeWebhookSecret: string;
-  readonly stripeProPriceId: string;
+  readonly stripeProPriceId?: string | undefined;
   readonly turnstileSecretKey?: string | undefined;
 }
 
 /**
  * Goravel-inspired lightweight application container.
  *
- * Keeps core dependencies (db, auth, storage) required so the app cannot boot
- * in a partially wired state, while staying isolate-safe (no process globals).
+ * Keeps core dependencies (db, auth, storage, stripeClient) required so the app
+ * cannot boot in a partially wired state, while staying isolate-safe (no process globals).
  */
 export interface AppContainer {
   readonly dbHealth: DbClient;
@@ -43,7 +40,7 @@ export interface AppContainer {
   readonly storage: ObjectStorage;
   readonly jobQueue?: JobQueue | undefined;
   readonly realtimeBroker: RealtimeBroker;
-  readonly stripeClient?: Stripe | undefined;
+  readonly stripeClient: Stripe;
   readonly paymentGateway: PaymentGateway;
   readonly botVerifier?: BotVerifier | undefined;
   readonly events: DomainEventBus;
@@ -63,13 +60,13 @@ export interface CreateContainerOptions {
   db: Database;
   auth: AuthInstance;
   storage: ObjectStorage;
+  stripeClient: Stripe;
   jobQueue?: JobQueue | undefined;
   realtimeBroker?: RealtimeBroker | undefined;
   onWebSocketAdapter?: ((adapter: WebSocketAdapter) => void) | undefined;
-  stripeClient?: Stripe | undefined;
   paymentGateway?: PaymentGateway | undefined;
   stripeWebhookSecret?: string;
-  stripeProPriceId?: string;
+  stripeProPriceId?: string | undefined;
   webOrigin?: string;
   trustedOrigins?: Array<string>;
   rateLimitEnabled?: boolean;
@@ -80,11 +77,7 @@ export interface CreateContainerOptions {
 }
 
 export function createContainer(options: CreateContainerOptions): AppContainer {
-  const paymentGateway =
-    options.paymentGateway ??
-    (options.stripeClient
-      ? createStripePaymentGateway(options.stripeClient)
-      : createMemoryPaymentGateway());
+  const paymentGateway = options.paymentGateway ?? createStripePaymentGateway(options.stripeClient);
 
   return {
     dbHealth: options.dbHealth,
@@ -106,8 +99,8 @@ export function createContainer(options: CreateContainerOptions): AppContainer {
     config: {
       webOrigin: options.webOrigin ?? 'http://localhost',
       trustedOrigins: options.trustedOrigins ?? ['http://localhost'],
-      stripeWebhookSecret: options.stripeWebhookSecret ?? 'whsec_local_fake_secret',
-      stripeProPriceId: options.stripeProPriceId ?? 'price_pro_monthly',
+      stripeWebhookSecret: options.stripeWebhookSecret ?? 'whsec_local_emulate_secret',
+      stripeProPriceId: options.stripeProPriceId,
       turnstileSecretKey: options.turnstileSecretKey,
     },
   };

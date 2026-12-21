@@ -67,28 +67,20 @@ variable "bird_from_email" {
 }
 
 variable "stripe_secret_key" {
-  description = "Stripe secret key when payment_mode is emulate."
+  description = "Stripe secret key (sk_test_... or sk_live_...)."
   type        = string
   sensitive   = true
-  default     = ""
-}
-
-variable "payment_mode" {
-  description = "Payment gateway implementation: fake for local-like behavior or emulate for the Stripe emulator."
-  type        = string
-  default     = "fake"
-
-  validation {
-    condition     = contains(["fake", "emulate"], var.payment_mode)
-    error_message = "payment_mode must be fake or emulate."
-  }
 }
 
 variable "stripe_webhook_secret" {
-  description = "Optional Stripe webhook signing secret."
+  description = "Stripe webhook signing secret (whsec_...)."
   type        = string
   sensitive   = true
-  default     = ""
+}
+
+variable "stripe_pro_price_id" {
+  description = "Stripe recurring Price ID for the Pro store subscription plan (price_...)."
+  type        = string
 }
 
 variable "r2_access_key_id" {

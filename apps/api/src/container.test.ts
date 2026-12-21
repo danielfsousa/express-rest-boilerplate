@@ -44,6 +44,7 @@ describe('HttpError and app.onError', () => {
         db: core.db,
         auth: core.auth,
         storage: core.storage,
+        stripeClient: core.stripeClient,
       });
       const app = createAppFromContainer(container, [
         {

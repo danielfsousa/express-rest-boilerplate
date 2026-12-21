@@ -11,7 +11,7 @@ import {
   verifyAndProcessStripeWebhook,
 } from './billing.service.ts';
 
-export function createBillingRouter({ db, auth, stripeClient, config, events }: AppContainer) {
+export function createBillingRouter({ db, auth, stripeClient, config }: AppContainer) {
   const storeRoutes = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
   storeRoutes.get(
     '/',
@@ -37,7 +37,6 @@ export function createBillingRouter({ db, auth, stripeClient, config, events }: 
         proPriceId: config.stripeProPriceId,
         webOrigin: config.webOrigin,
         storeSlug: store.slug,
-        events,
       });
       return c.json(result, 200);
     });

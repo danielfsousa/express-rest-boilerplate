@@ -11,7 +11,7 @@ The API and web app exposed matching environment flags for product capabilities 
 ## Decision
 
 1. Multi-store tenancy, billing, platform administration, localization, and realtime are always included in the application. Their API routes and frontend controls are not gated by environment flags.
-2. Keep configuration that selects an implementation: `PAYMENT_MODE` chooses the fake gateway or Stripe emulator, and `REALTIME_BROKER` chooses the in-memory or PostgreSQL broker.
+2. Keep configuration that selects an implementation: `STRIPE_API_HOST` / `STRIPE_API_PORT` optionally route the real Stripe SDK to the local `vercel-labs/emulate` server instead of `api.stripe.com`, and `REALTIME_BROKER` chooses the in-memory or PostgreSQL broker.
 3. Keep `FEATURE_JOBS_ENABLED` because it selects whether the app uses PostgreSQL-backed `pg-boss` or the inline job queue. This changes infrastructure behavior, not whether a product route is available.
 4. Remove the API and Vite feature-enabled environment variables, container options, UI checks, and CLI options for the always-on modules. Keep authorization checks, such as requiring the platform admin role.
 

@@ -10,7 +10,7 @@ A production-ready, full-stack TypeScript monorepo starter built with **Hono 5**
 - **Multi-Tenant PostgreSQL with RLS:** Drizzle ORM 1.0 (`node-postgres` / `pg`) + UUIDv7 keys + Row-Level Security enforced on `app_user` (`NOSUPERUSER NOBYPASSRLS`) via `withStoreContext` / `withStoreTransaction`.
 - **Complete Auth, Security & Observability:** Better Auth (email/password, reset password, email verification, optional GitHub/Google OAuth, organizations, RBAC, admin impersonation), global `HttpError` handling, `secureHeaders`, `bodyLimit`, rate limiting, optional Cloudflare Turnstile, Pino structured logging, OpenTelemetry (OTLP), and optional **Sentry** across API, Worker, and Web.
 - **Unified Developer & Agent CLI (`pnpm bp`):** `@starter/cli` (`packages/cli`) consolidates workspace setup, health diagnostics (`bp doctor --json`), route inspection (`bp routes --json`), vertical-slice scaffolding (`bp make:feature`), `mise.toml` version syncing (`bp sync:versions`), worktree-safe service execution (`bp env:exec`), and local emulators (`bp emulators`).
-- **Zero-Config Local Emulation & Worktree Safety:** Local PostgreSQL 17 + Floci S3 (`compose.yml`) with dynamic ports, Console/Resend/Bird email adapters (`EMAIL_PROVIDER=console` default), fake/emulated payment backend (`PAYMENT_MODE=fake` default or `vercel-labs/emulate`), and worktree-prefixed local domains via **Portless**.
+- **Zero-Config Local Emulation & Worktree Safety:** Local PostgreSQL 17 + Floci S3 (`compose.yml`) with dynamic ports, Console/Resend/Bird email adapters (`EMAIL_PROVIDER=console` default), real Stripe SDK pointed at `vercel-labs/emulate` locally (or directly at `api.stripe.com` with a Stripe test/live account), and worktree-prefixed local domains via **Portless**.
 - **Unified Fast Tooling:** Node.js 26, Bun 1.5, pnpm 12, and k6 pinned in `mise.toml`, Vite+ (`vp fmt`, `vp lint`, `vp check`, `vp test`), Oxlint (`@cloudflare/oxlint-config`), `ls-lint`, **Varlock** typed `.env.schema` + secret scanning, **Lefthook** pre-commit hooks, **Renovate**, and GitHub Actions workflow lockfiles (`actions.lock`).
 
 ## Getting Started
@@ -154,7 +154,21 @@ docs/
 Environment configuration is managed by **Varlock** using typed `.env.schema` files (zero `.env.example` drift):
 
 - Root [`.env.schema`](./.env.schema): shared database, S3, email (`EMAIL_PROVIDER=console|resend|bird|noop`), telemetry, Sentry (`SENTRY_DSN`), and background-job settings.
-- [`apps/api/.env.schema`](./apps/api/.env.schema): API port, Better Auth secret, payment mode (`PAYMENT_MODE=fake|emulate`), optional OAuth, optional Turnstile, and Scalar docs toggle.
+- [`apps/api/.env.schema`](./apps/api/.env.schema): API port, Better Auth secret, Stripe credentials (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRO_PRICE_ID`) and optional `STRIPE_API_HOST` / `STRIPE_API_PORT` emulator override, optional OAuth, optional Turnstile, and Scalar docs toggle.
+
+#### Using a Real Stripe Test / Demo Account Locally
+
+By default in `local` mode, Stripe requests route to the local `vercel-labs/emulate` server (`pnpm run dev:emulators`, which prints `STRIPE_API_HOST`, `STRIPE_API_PORT`, and `STRIPE_API_PROTOCOL`). To point your local API at a real Stripe test/demo account instead, set these in `apps/api/.env.local` (and forward webhooks with `stripe listen --forward-to <API_URL>/api/v1/webhooks/stripe`):
+
+```bash
+STRIPE_API_HOST=
+STRIPE_API_PORT=
+STRIPE_API_PROTOCOL=https
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_PRO_PRICE_ID=price_...
+```
+
 - [`apps/web/.env.schema`](./apps/web/.env.schema): browser-safe `VITE_*` variables only (`VITE_API_URL`, `VITE_SENTRY_DSN`).
 - [`apps/worker/.env.schema`](./apps/worker/.env.schema) & [`packages/email/.env.schema`](./packages/email/.env.schema): scoped imports from root.
 

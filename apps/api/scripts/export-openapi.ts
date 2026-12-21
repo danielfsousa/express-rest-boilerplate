@@ -7,6 +7,7 @@ import { createLogger } from '@starter/runtime';
 import { createMemoryStorage } from '@starter/runtime/storage';
 import { createContainer } from '../src/container.ts';
 import { createAuth } from '../src/features/auth/auth.service.ts';
+import { createStripeClient } from '../src/features/billing/billing.service.ts';
 import { OPENAPI_DOCUMENT_CONFIG } from '../src/openapi.ts';
 import { registerRoutes } from '../src/routes.ts';
 
@@ -29,6 +30,7 @@ const container = createContainer({
   db: dbHandle.db,
   auth,
   storage: createMemoryStorage(),
+  stripeClient: createStripeClient({ secretKey: 'sk_test_openapi_export' }),
 });
 
 registerRoutes(app, container);

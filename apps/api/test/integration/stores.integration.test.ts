@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
+import { createTestStripeClient } from '../helpers/test-deps.ts';
 
 describe('Auth and Stores integration (apps/api)', () => {
   let pg: TestPostgresHarness;
@@ -33,6 +34,7 @@ describe('Auth and Stores integration (apps/api)', () => {
       db: pg.drizzleHandle.db,
       auth,
       storage: createMemoryStorage(),
+      stripeClient: createTestStripeClient(),
     });
 
     const signUpOwner = await app.fetch(

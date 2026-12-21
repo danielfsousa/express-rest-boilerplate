@@ -16,6 +16,10 @@ import { GenericContainer } from 'testcontainers';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createApp } from '../../../../apps/api/src/app.ts';
 import { createAuth } from '../../../../apps/api/src/features/auth/auth.service.ts';
+import {
+  createMemoryPaymentGateway,
+  createStripeClient,
+} from '../../../../apps/api/src/features/billing/billing.service.ts';
 import { settlePaidOrder } from '../../../../apps/api/src/features/orders/orders.service.ts';
 
 async function waitFor<T>(
@@ -117,6 +121,8 @@ describe('pg-boss worker, emails, and CSV exports integration (apps/worker)', ()
       db: pg.drizzleHandle.db,
       auth,
       storage,
+      stripeClient: createStripeClient({ secretKey: 'sk_test_worker_integration' }),
+      paymentGateway: createMemoryPaymentGateway(),
       jobQueue: apiQueue,
     });
 
@@ -282,6 +288,8 @@ describe('pg-boss worker, emails, and CSV exports integration (apps/worker)', ()
       db: pg.drizzleHandle.db,
       auth,
       storage,
+      stripeClient: createStripeClient({ secretKey: 'sk_test_worker_integration' }),
+      paymentGateway: createMemoryPaymentGateway(),
       jobQueue: inlineQueue,
     });
 

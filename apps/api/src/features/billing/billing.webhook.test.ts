@@ -1,9 +1,14 @@
 import { createDb } from '@starter/db';
+import Stripe from 'stripe';
 import { describe, expect, test } from 'vite-plus/test';
-import { createMemoryPaymentGateway, verifyAndProcessStripeWebhook } from './billing.service.ts';
+import {
+  createMemoryPaymentGateway,
+  createStripeClient,
+  verifyAndProcessStripeWebhook,
+} from './billing.service.ts';
 
-describe('Fake / in-memory payment backend', () => {
-  test('createMemoryPaymentGateway returns deterministic local checkout redirect URL', async () => {
+describe('Stripe client and webhook signature verification', () => {
+  test('createMemoryPaymentGateway test double returns deterministic local checkout URL', async () => {
     const gateway = createMemoryPaymentGateway();
     const session = await gateway.createOrderCheckoutSession({
       storeSlug: 'acme-books',
@@ -29,15 +34,17 @@ describe('Fake / in-memory payment backend', () => {
     expect(session.url).toBe('http://localhost/s/acme-books/orders/ord-123?paid=1');
   });
 
-  test('verifyAndProcessStripeWebhook rejects missing signature, bad signature, and malformed JSON in fake mode', async () => {
+  test('verifyAndProcessStripeWebhook enforces real Stripe HMAC signatures', async () => {
     const handle = createDb('postgres://unused:unused@localhost/unused');
-    const fakeDb = handle.db;
+    const stripe = createStripeClient({ secretKey: 'sk_test_webhook_unit' });
+    const webhookSecret = 'whsec_test_real_hmac_secret';
 
     const missing = await verifyAndProcessStripeWebhook({
-      webhookSecret: 'whsec_test',
+      stripe,
+      webhookSecret,
       rawBody: '{}',
       signature: undefined,
-      db: fakeDb,
+      db: handle.db,
     });
     expect(missing).toEqual({
       ok: false,
@@ -46,34 +53,35 @@ describe('Fake / in-memory payment backend', () => {
     });
 
     const badSig = await verifyAndProcessStripeWebhook({
-      webhookSecret: 'whsec_test',
+      stripe,
+      webhookSecret,
       rawBody: '{}',
-      signature: 'wrong',
-      db: fakeDb,
+      signature: 't=123,v1=invalid',
+      db: handle.db,
     });
     expect(badSig).toEqual({
       ok: false,
       code: 'VALIDATION_ERROR',
-      message: 'Invalid fake payment webhook signature',
+      message: 'Invalid Stripe webhook signature',
     });
 
-    const badJson = await verifyAndProcessStripeWebhook({
-      webhookSecret: 'whsec_test',
-      rawBody: '{not-json',
-      signature: 'whsec_test',
-      db: fakeDb,
+    const payload = JSON.stringify({
+      id: 'evt_unit_1',
+      object: 'event',
+      type: 'payment_intent.created',
+      data: { object: {} },
     });
-    expect(badJson).toEqual({
-      ok: false,
-      code: 'VALIDATION_ERROR',
-      message: 'Invalid webhook JSON payload',
+    const validSig = Stripe.webhooks.generateTestHeaderString({
+      payload,
+      secret: webhookSecret,
     });
 
     const ignoredEvent = await verifyAndProcessStripeWebhook({
-      webhookSecret: 'whsec_test',
-      rawBody: JSON.stringify({ type: 'payment_intent.created' }),
-      signature: 'whsec_test',
-      db: fakeDb,
+      stripe,
+      webhookSecret,
+      rawBody: payload,
+      signature: validSig,
+      db: handle.db,
     });
     expect(ignoredEvent).toEqual({ ok: true, eventType: 'payment_intent.created' });
     await handle.close();

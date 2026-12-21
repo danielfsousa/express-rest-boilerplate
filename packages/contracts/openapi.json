@@ -3,7 +3,7 @@
   "info": {
     "title": "typescript-blueprint API",
     "version": "2.0.0",
-    "description": "Full-stack TypeScript API built with **Hono**, **@hono/zod-openapi**, **Drizzle ORM** (PostgreSQL Row-Level Security), **Better Auth**, and **pg-boss**.\n\n### Authentication\nProtected endpoints use HTTP-only session cookies issued by Better Auth (`/api/auth/*`).\n\n### Multi-Tenancy\nTenant-scoped routes under `/api/v1/stores/:storeSlug/*` enforce PostgreSQL Row-Level Security via `withStoreContext`.\n\n### Local Emulation\nPayments default to an in-memory / `vercel-labs/emulate` fake payment gateway and transactional email supports Console, Resend, or Bird adapters with zero external accounts required."
+    "description": "Full-stack TypeScript API built with **Hono**, **@hono/zod-openapi**, **Drizzle ORM** (PostgreSQL Row-Level Security), **Better Auth**, and **pg-boss**.\n\n### Authentication\nProtected endpoints use HTTP-only session cookies issued by Better Auth (`/api/auth/*`).\n\n### Multi-Tenancy\nTenant-scoped routes under `/api/v1/stores/:storeSlug/*` enforce PostgreSQL Row-Level Security via `withStoreContext`.\n\n### Local Emulation\nBilling always uses the official Stripe SDK — pointed at `vercel-labs/emulate` in local development (`STRIPE_API_HOST` / `STRIPE_API_PORT`) and directly at `api.stripe.com` when configured with a Stripe test or live account. Transactional email supports Console, Resend, or Bird adapters."
   },
   "servers": [
     {
@@ -38,7 +38,7 @@
     },
     {
       "name": "billing",
-      "description": "Fake / emulated payment checkout and plan management"
+      "description": "Stripe Checkout, subscriptions, webhooks, and plan limits"
     },
     {
       "name": "admin",

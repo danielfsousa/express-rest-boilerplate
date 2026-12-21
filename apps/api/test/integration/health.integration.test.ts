@@ -35,6 +35,7 @@ describe('API health integration (@testcontainers/postgresql)', () => {
       db: core.db,
       auth: core.auth,
       storage: core.storage,
+      stripeClient: core.stripeClient,
     });
 
     const readyRes = await app.fetch(new Request('http://localhost/health/ready'));
@@ -54,6 +55,7 @@ describe('API health integration (@testcontainers/postgresql)', () => {
       db: core.db,
       auth: core.auth,
       storage: core.storage,
+      stripeClient: core.stripeClient,
     });
 
     await db.close();

@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { createMemoryStorage } from '@starter/runtime/storage';
 import { createApp } from '../../src/app.ts';
 import { createAuth } from '../../src/features/auth/auth.service.ts';
+import { createTestStripeClient } from '../helpers/test-deps.ts';
 
 const signUpResponseSchema = z.object({
   user: z.object({
@@ -46,6 +47,7 @@ describe('SaaS Platform Admin API & better-auth impersonation (apps/api)', () =>
       db: pg.drizzleHandle.db,
       auth,
       storage: createMemoryStorage(),
+      stripeClient: createTestStripeClient(),
     });
 
     // 1. Sign up a regular merchant and create a store + published book

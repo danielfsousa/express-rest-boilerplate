@@ -36,6 +36,7 @@ describe('GET /health/live, /health/ready, /openapi.json, /docs', () => {
       db: core.db,
       auth: core.auth,
       storage: core.storage,
+      stripeClient: core.stripeClient,
     });
   }
 

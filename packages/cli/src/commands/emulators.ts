@@ -43,11 +43,18 @@ export async function runEmulatorsCommand(): Promise<void> {
     logger,
   });
 
+  const resolvedStripePort = Number.parseInt(new URL(stripeEmulator.url).port, 10);
   logger.info(
     { url: birdServer.url, templates: syncResults.length },
     'Bird email emulator listening',
   );
-  logger.info({ url: stripeEmulator.url }, 'Stripe emulator listening');
+  logger.info(
+    {
+      url: stripeEmulator.url,
+      env: `STRIPE_API_HOST=127.0.0.1 STRIPE_API_PORT=${String(resolvedStripePort)} STRIPE_API_PROTOCOL=http`,
+    },
+    'Stripe emulator listening',
+  );
 
   onShutdown(
     async () => {

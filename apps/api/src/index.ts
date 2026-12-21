@@ -52,15 +52,12 @@ async function main(): Promise<void> {
     apiBaseUrl: ENV.BIRD_API_BASE_URL,
   });
 
-  const stripeClient =
-    ENV.PAYMENT_MODE === 'emulate'
-      ? createStripeClient({
-          secretKey: ENV.STRIPE_SECRET_KEY,
-          host: ENV.STRIPE_API_HOST,
-          port: ENV.STRIPE_API_PORT,
-          protocol: ENV.STRIPE_API_PROTOCOL,
-        })
-      : undefined;
+  const stripeClient = createStripeClient({
+    secretKey: ENV.STRIPE_SECRET_KEY,
+    host: ENV.STRIPE_API_HOST || undefined,
+    port: ENV.STRIPE_API_PORT || undefined,
+    protocol: ENV.STRIPE_API_PROTOCOL,
+  });
 
   const trustedOrigins = [ENV.WEB_ORIGIN, ENV.BETTER_AUTH_URL];
   const auth = createAuth({

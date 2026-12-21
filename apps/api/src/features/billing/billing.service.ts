@@ -1,3 +1,4 @@
+import { parseSubscriptionStatus } from '@starter/contracts';
 import type { StoreBillingSummary, UpgradeStoreResponse } from '@starter/contracts';
 import {
   createBooksRepository,
@@ -8,25 +9,30 @@ import type { Database, DbExecutor } from '@starter/db';
 import type { JobQueue } from '@starter/jobs';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
 import type Stripe from 'stripe';
-import { z } from 'zod';
 import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 import type { DomainEventBus } from '#/events.ts';
 import { settlePaidOrder } from '../orders/orders.service.ts';
+import {
+  FREE_PLAN_PUBLISHED_BOOK_LIMIT,
+  buildStoreBillingSummary,
+  checkPublishBookLimit,
+} from './billing.domain.ts';
+import { createSubscriptionCheckoutSession } from './billing.gateway.ts';
 
 export {
   createMemoryPaymentGateway,
   createOrderCheckoutSession,
   createStripeClient,
   createStripePaymentGateway,
+  createSubscriptionCheckoutSession,
 } from './billing.gateway.ts';
-export type { CreateStripeClientOptions, PaymentGateway } from './billing.gateway.ts';
-
-import {
-  FREE_PLAN_PUBLISHED_BOOK_LIMIT,
-  buildStoreBillingSummary,
-  checkPublishBookLimit,
-} from './billing.domain.ts';
+export type {
+  CreateStripeClientOptions,
+  CreateSubscriptionCheckoutParams,
+  PaymentGateway,
+  SubscriptionCheckoutResult,
+} from './billing.gateway.ts';
 export { FREE_PLAN_PUBLISHED_BOOK_LIMIT };
 
 export interface AssertCanPublishBookParams {
@@ -74,58 +80,43 @@ export async function assertCanPublishBook(
 
 export async function upgradeStoreSubscription(params: {
   db: Database;
-  stripe?: Stripe | undefined;
+  stripe: Stripe;
   storeId: string;
   storeName: string;
-  proPriceId: string;
+  proPriceId?: string | undefined;
   webOrigin: string;
   storeSlug: string;
-  events?: DomainEventBus | undefined;
 }): Promise<UpgradeStoreResponse> {
-  let customerId: string;
-  let subscriptionId: string;
+  const subsRepo = createSubscriptionsRepository(params.db);
+  const existing = await subsRepo.findByStoreId(params.storeId);
 
-  if (params.stripe) {
-    const customer = await params.stripe.customers.create({
-      name: params.storeName,
-      metadata: { storeId: params.storeId },
-    });
-    const stripeSub = await params.stripe.subscriptions.create({
-      customer: customer.id,
-      items: [{ price: params.proPriceId }],
-    });
-    customerId = customer.id;
-    subscriptionId = stripeSub.id;
-  } else {
-    customerId = `cus_fake_${crypto.randomUUID().slice(0, 12)}`;
-    subscriptionId = `sub_fake_${crypto.randomUUID().slice(0, 12)}`;
-  }
-
-  await createSubscriptionsRepository(params.db).upsertForStore({
+  const checkout = await createSubscriptionCheckoutSession({
+    stripe: params.stripe,
     storeId: params.storeId,
-    plan: 'pro',
-    status: 'active',
-    stripeCustomerId: customerId,
-    stripeSubscriptionId: subscriptionId,
+    storeName: params.storeName,
+    storeSlug: params.storeSlug,
+    existingCustomerId: existing?.stripeCustomerId ?? undefined,
+    proPriceId: params.proPriceId,
+    webOrigin: params.webOrigin,
   });
 
-  if (params.events) {
-    await params.events.emit('store.plan_changed', {
-      storeId: params.storeId,
-      plan: 'pro',
-      status: 'active',
-    });
-  }
+  await subsRepo.upsertForStore({
+    storeId: params.storeId,
+    plan: 'pro',
+    status: 'incomplete',
+    stripeCustomerId: checkout.customerId,
+    stripeSubscriptionId: existing?.stripeSubscriptionId ?? undefined,
+  });
 
   return {
-    plan: 'pro',
-    status: 'active',
-    checkoutUrl: `${params.webOrigin}/dashboard/${params.storeSlug}/billing?upgraded=1`,
+    plan: 'free',
+    status: 'incomplete',
+    checkoutUrl: checkout.url,
   };
 }
 
 export async function verifyAndProcessStripeWebhook(params: {
-  stripe?: Stripe | undefined;
+  stripe: Stripe;
   webhookSecret: string;
   rawBody: string;
   signature: string | undefined;
@@ -138,100 +129,161 @@ export async function verifyAndProcessStripeWebhook(params: {
     return fail('VALIDATION_ERROR', 'Missing stripe-signature header');
   }
 
-  const parsed = parseWebhookEvent({
-    stripe: params.stripe,
-    webhookSecret: params.webhookSecret,
-    rawBody: params.rawBody,
-    signature: params.signature,
-  });
-  if (!parsed.ok) {
-    return parsed;
+  let event: Stripe.Event;
+  try {
+    event = params.stripe.webhooks.constructEvent(
+      params.rawBody,
+      params.signature,
+      params.webhookSecret,
+    );
+  } catch {
+    return fail('VALIDATION_ERROR', 'Invalid Stripe webhook signature');
   }
 
-  if (parsed.eventType === 'checkout.session.completed' && parsed.storeId && parsed.orderId) {
+  switch (event.type) {
+    case 'checkout.session.completed': {
+      await handleCheckoutSessionCompleted({
+        session: event.data.object,
+        db: params.db,
+        jobQueue: params.jobQueue,
+        realtimeBroker: params.realtimeBroker,
+        events: params.events,
+      });
+      break;
+    }
+    case 'customer.subscription.updated': {
+      await handleSubscriptionUpdated({
+        subscription: event.data.object,
+        db: params.db,
+        events: params.events,
+      });
+      break;
+    }
+    case 'customer.subscription.deleted': {
+      await handleSubscriptionDeleted({
+        subscription: event.data.object,
+        db: params.db,
+        events: params.events,
+      });
+      break;
+    }
+    default:
+      break;
+  }
+
+  return { ok: true, eventType: event.type };
+}
+
+async function handleCheckoutSessionCompleted(params: {
+  session: Stripe.Checkout.Session;
+  db: Database;
+  jobQueue?: JobQueue | undefined;
+  realtimeBroker?: RealtimeBroker | undefined;
+  events?: DomainEventBus | undefined;
+}): Promise<void> {
+  const storeId = params.session.metadata?.['storeId'];
+  const orderId = params.session.metadata?.['orderId'];
+  const checkoutType = params.session.metadata?.['type'];
+
+  if (storeId && orderId) {
     await settlePaidOrder({
       db: params.db,
-      storeId: parsed.storeId,
-      orderId: parsed.orderId,
+      storeId,
+      orderId,
       jobQueue: params.jobQueue,
       realtimeBroker: params.realtimeBroker,
       events: params.events,
     });
+    return;
   }
 
-  return { ok: true, eventType: parsed.eventType };
+  if (storeId && (checkoutType === 'store_upgrade' || params.session.mode === 'subscription')) {
+    const customerId = resolveStripeObjectId(params.session.customer);
+    const subscriptionId = resolveStripeObjectId(params.session.subscription);
+
+    await createSubscriptionsRepository(params.db).upsertForStore({
+      storeId,
+      plan: 'pro',
+      status: 'active',
+      stripeCustomerId: customerId,
+      stripeSubscriptionId: subscriptionId,
+    });
+
+    if (params.events) {
+      await params.events.emit('store.plan_changed', {
+        storeId,
+        plan: 'pro',
+        status: 'active',
+      });
+    }
+  }
 }
 
-const fakeWebhookSchema = z.object({
-  type: z.string().optional(),
-  data: z
-    .object({
-      object: z
-        .object({
-          metadata: z
-            .object({
-              storeId: z.string().optional(),
-              orderId: z.string().optional(),
-            })
-            .optional(),
-        })
-        .optional(),
-    })
-    .optional(),
-});
-
-function parseWebhookEvent(params: {
-  stripe?: Stripe | undefined;
-  webhookSecret: string;
-  rawBody: string;
-  signature: string;
-}): DomainResult<
-  { eventType: string; storeId?: string | undefined; orderId?: string | undefined },
-  'VALIDATION_ERROR'
-> {
-  if (params.stripe) {
-    let event: Stripe.Event;
-    try {
-      event = params.stripe.webhooks.constructEvent(
-        params.rawBody,
-        params.signature,
-        params.webhookSecret,
-      );
-    } catch {
-      return fail('VALIDATION_ERROR', 'Invalid Stripe webhook signature');
-    }
-    if (event.type === 'checkout.session.completed') {
-      const sessionObj = event.data.object;
-      return {
-        ok: true,
-        eventType: event.type,
-        storeId: sessionObj.metadata?.['storeId'],
-        orderId: sessionObj.metadata?.['orderId'],
-      };
-    }
-    return { ok: true, eventType: event.type };
+async function handleSubscriptionUpdated(params: {
+  subscription: Stripe.Subscription;
+  db: Database;
+  events?: DomainEventBus | undefined;
+}): Promise<void> {
+  const storeId = params.subscription.metadata?.['storeId'];
+  if (!storeId) {
+    return;
   }
 
-  if (params.signature !== params.webhookSecret) {
-    return fail('VALIDATION_ERROR', 'Invalid fake payment webhook signature');
+  const status = parseSubscriptionStatus(params.subscription.status);
+  const plan = status === 'canceled' ? 'free' : 'pro';
+  const customerId = resolveStripeObjectId(params.subscription.customer);
+
+  await createSubscriptionsRepository(params.db).upsertForStore({
+    storeId,
+    plan,
+    status,
+    stripeCustomerId: customerId,
+    stripeSubscriptionId: params.subscription.id,
+  });
+
+  if (params.events) {
+    await params.events.emit('store.plan_changed', {
+      storeId,
+      plan,
+      status,
+    });
+  }
+}
+
+async function handleSubscriptionDeleted(params: {
+  subscription: Stripe.Subscription;
+  db: Database;
+  events?: DomainEventBus | undefined;
+}): Promise<void> {
+  const storeId = params.subscription.metadata?.['storeId'];
+  if (!storeId) {
+    return;
   }
 
-  let rawJson: unknown;
-  try {
-    rawJson = JSON.parse(params.rawBody);
-  } catch {
-    return fail('VALIDATION_ERROR', 'Invalid webhook JSON payload');
-  }
+  const customerId = resolveStripeObjectId(params.subscription.customer);
 
-  const parsed = fakeWebhookSchema.safeParse(rawJson);
-  if (!parsed.success) {
-    return fail('VALIDATION_ERROR', 'Invalid webhook JSON payload');
-  }
+  await createSubscriptionsRepository(params.db).upsertForStore({
+    storeId,
+    plan: 'free',
+    status: 'canceled',
+    stripeCustomerId: customerId,
+    stripeSubscriptionId: params.subscription.id,
+  });
 
-  return {
-    ok: true,
-    eventType: parsed.data.type ?? 'unknown',
-    storeId: parsed.data.data?.object?.metadata?.storeId,
-    orderId: parsed.data.data?.object?.metadata?.orderId,
-  };
+  if (params.events) {
+    await params.events.emit('store.plan_changed', {
+      storeId,
+      plan: 'free',
+      status: 'canceled',
+    });
+  }
+}
+
+function resolveStripeObjectId(
+  value: string | { id: string } | null | undefined,
+): string | undefined {
+  if (!value) {
+    return undefined;
+  }
+  return typeof value === 'string' ? value : value.id;
 }
