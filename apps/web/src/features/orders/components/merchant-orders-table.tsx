@@ -1,3 +1,4 @@
+import { getMerchantOrderActions } from '@starter/contracts';
 import {
   Banner,
   Button,
@@ -7,22 +8,10 @@ import {
   Spinner,
   StatusPill,
 } from '@starter/ui';
-import { formatCurrency } from '#/lib/format.ts';
 import { useOrderRealtime } from '#/features/realtime/index.ts';
+import { formatCurrency } from '#/lib/format.ts';
 import { useOrders, useUpdateOrderStatus } from '../hooks/use-orders.ts';
-
-function orderTone(status: string): 'neutral' | 'info' | 'success' | 'warning' | 'error' {
-  if (status === 'fulfilled') {
-    return 'success';
-  }
-  if (status === 'paid') {
-    return 'info';
-  }
-  if (status === 'cancelled') {
-    return 'error';
-  }
-  return 'neutral';
-}
+import { MERCHANT_ORDER_ACTION_META, ORDER_STATUS_TONE } from '../order-status-ui.ts';
 
 export function MerchantOrdersTable({ storeSlug }: { storeSlug: string }) {
   useOrderRealtime({ storeSlug });
@@ -64,42 +53,40 @@ export function MerchantOrdersTable({ storeSlug }: { storeSlug: string }) {
           isCompact
         />
       ) : null}
-      {data?.orders.map((order) => (
-        <DataRow
-          key={order.id}
-          title={`${order.customerName} (${order.customerEmail})`}
-          subtitle={`Total: ${formatCurrency(order.totalCents, order.currency)} · Items: ${String(order.items.length)}`}
-          status={<StatusPill tone={orderTone(order.status)} label={order.status} />}
-          actions={
-            order.status === 'paid' ? (
-              <>
-                <Button
-                  label="Mark Fulfilled"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    updateStatus.mutate({
-                      orderId: order.id,
-                      input: { status: 'fulfilled' },
-                    });
-                  }}
-                />
-                <Button
-                  label="Cancel"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => {
-                    updateStatus.mutate({
-                      orderId: order.id,
-                      input: { status: 'cancelled' },
-                    });
-                  }}
-                />
-              </>
-            ) : undefined
-          }
-        />
-      ))}
+      {data?.orders.map((order) => {
+        const allowedActions = getMerchantOrderActions(order.status);
+        return (
+          <DataRow
+            key={order.id}
+            title={`${order.customerName} (${order.customerEmail})`}
+            subtitle={`Total: ${formatCurrency(order.totalCents, order.currency)} · Items: ${String(order.items.length)}`}
+            status={<StatusPill tone={ORDER_STATUS_TONE[order.status]} label={order.status} />}
+            actions={
+              allowedActions.length > 0 ? (
+                <>
+                  {allowedActions.map((nextStatus) => {
+                    const meta = MERCHANT_ORDER_ACTION_META[nextStatus];
+                    return (
+                      <Button
+                        key={nextStatus}
+                        label={meta.label}
+                        variant={meta.variant}
+                        size="sm"
+                        onClick={() => {
+                          updateStatus.mutate({
+                            orderId: order.id,
+                            input: { status: nextStatus },
+                          });
+                        }}
+                      />
+                    );
+                  })}
+                </>
+              ) : undefined
+            }
+          />
+        );
+      })}
     </SectionCard>
   );
 }

@@ -15,13 +15,14 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { GetAdminOverview200StoresItemPlan } from './getAdminOverview200StoresItemPlan.ts';
+import type { GetAdminOverview200StoresItemSubscriptionStatus } from './getAdminOverview200StoresItemSubscriptionStatus.ts';
 
 export type GetAdminOverview200StoresItem = {
   id: string;
   slug: string;
   name: string;
   plan: GetAdminOverview200StoresItemPlan;
-  subscriptionStatus: string;
+  subscriptionStatus: GetAdminOverview200StoresItemSubscriptionStatus;
   /** @minimum 0 */
   memberCount: number;
   /** @minimum 0 */

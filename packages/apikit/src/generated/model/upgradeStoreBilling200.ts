@@ -15,10 +15,11 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { UpgradeStoreBilling200Plan } from './upgradeStoreBilling200Plan.ts';
+import type { UpgradeStoreBilling200Status } from './upgradeStoreBilling200Status.ts';
 
 export type UpgradeStoreBilling200 = {
   plan: UpgradeStoreBilling200Plan;
-  status: string;
+  status: UpgradeStoreBilling200Status;
   /** @nullable */
   checkoutUrl: string | null;
 };

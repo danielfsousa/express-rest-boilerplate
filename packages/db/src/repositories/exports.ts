@@ -4,6 +4,10 @@ import { storeExports } from '../schema/index.ts';
 import { StoreScopedRepository } from './shared.ts';
 import type { StoreRepositoryOptions } from './shared.ts';
 
+export type UpdateExportStatusParams =
+  | { exportId: string; status: 'processing' | 'failed' }
+  | { exportId: string; status: 'completed'; fileKey: string; completedAt: Date };
+
 export class ExportsRepository extends StoreScopedRepository {
   async create(requestedByUserId: string) {
     const [inserted] = await this.run((tx) =>
@@ -37,21 +41,17 @@ export class ExportsRepository extends StoreScopedRepository {
     );
   }
 
-  async updateStatus(params: {
-    exportId: string;
-    status: string;
-    fileKey?: string | null | undefined;
-    completedAt?: Date | null | undefined;
-  }) {
-    const patch: Partial<typeof storeExports.$inferInsert> = {
-      status: params.status,
-    };
-    if (params.fileKey !== undefined) {
-      patch.fileKey = params.fileKey;
-    }
-    if (params.completedAt !== undefined) {
-      patch.completedAt = params.completedAt;
-    }
+  async updateStatus(params: UpdateExportStatusParams) {
+    const patch: Partial<typeof storeExports.$inferInsert> =
+      params.status === 'completed'
+        ? {
+            status: params.status,
+            fileKey: params.fileKey,
+            completedAt: params.completedAt,
+          }
+        : {
+            status: params.status,
+          };
     const [updated] = await this.run((tx) =>
       tx
         .update(storeExports)

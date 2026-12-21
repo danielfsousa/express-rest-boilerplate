@@ -191,7 +191,8 @@
                             "enum": ["free", "pro"]
                           },
                           "subscriptionStatus": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": ["incomplete", "active", "trialing", "past_due", "canceled"]
                           },
                           "memberCount": {
                             "type": "integer",
@@ -382,7 +383,8 @@
                       "enum": ["free", "pro"]
                     },
                     "subscriptionStatus": {
-                      "type": "string"
+                      "type": "string",
+                      "enum": ["incomplete", "active", "trialing", "past_due", "canceled"]
                     },
                     "memberCount": {
                       "type": "integer",
@@ -3101,7 +3103,8 @@
                       "enum": ["free", "pro"]
                     },
                     "status": {
-                      "type": "string"
+                      "type": "string",
+                      "enum": ["incomplete", "active", "trialing", "past_due", "canceled"]
                     },
                     "publishedBookCount": {
                       "type": "integer",
@@ -3209,7 +3212,8 @@
                       "enum": ["free", "pro"]
                     },
                     "status": {
-                      "type": "string"
+                      "type": "string",
+                      "enum": ["incomplete", "active", "trialing", "past_due", "canceled"]
                     },
                     "checkoutUrl": {
                       "type": ["string", "null"]

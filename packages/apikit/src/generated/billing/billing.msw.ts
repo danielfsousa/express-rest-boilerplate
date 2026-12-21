@@ -34,9 +34,9 @@ import type {
 } from '../model';
 
 
-export const getGetStoreBillingResponseMock = (overrideResponse: Partial<Extract<GetStoreBilling200, object>> = {}): GetStoreBilling200 => ({plan: faker.helpers.arrayElement(['free','pro'] as const), status: faker.string.alpha({length: {min: 10, max: 20}}), publishedBookCount: faker.number.int({min: 0}), bookLimit: faker.helpers.arrayElement([faker.number.int(), null]), stripeCustomerId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), stripeSubscriptionId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
+export const getGetStoreBillingResponseMock = (overrideResponse: Partial<Extract<GetStoreBilling200, object>> = {}): GetStoreBilling200 => ({plan: faker.helpers.arrayElement(['free','pro'] as const), status: faker.helpers.arrayElement(['incomplete','active','trialing','past_due','canceled'] as const), publishedBookCount: faker.number.int({min: 0}), bookLimit: faker.helpers.arrayElement([faker.number.int(), null]), stripeCustomerId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), stripeSubscriptionId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
 
-export const getUpgradeStoreBillingResponseMock = (overrideResponse: Partial<Extract<UpgradeStoreBilling200, object>> = {}): UpgradeStoreBilling200 => ({plan: faker.helpers.arrayElement(['free','pro'] as const), status: faker.string.alpha({length: {min: 10, max: 20}}), checkoutUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
+export const getUpgradeStoreBillingResponseMock = (overrideResponse: Partial<Extract<UpgradeStoreBilling200, object>> = {}): UpgradeStoreBilling200 => ({plan: faker.helpers.arrayElement(['free','pro'] as const), status: faker.helpers.arrayElement(['incomplete','active','trialing','past_due','canceled'] as const), checkoutUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
 
 
 export const getGetStoreBillingMockHandler = (overrideResponse?: GetStoreBilling200 | ((info: Parameters<HttpResponseResolver<{ storeSlug: string }>>[0]) => Promise<GetStoreBilling200> | GetStoreBilling200), options?: RequestHandlerOptions) => {

@@ -1,4 +1,5 @@
-import type { StoreBillingSummary } from '@starter/contracts';
+import { isProEntitledStatus, parseSubscriptionStatus } from '@starter/contracts';
+import type { StoreBillingSummary, SubscriptionStatus } from '@starter/contracts';
 import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 
@@ -16,14 +17,15 @@ export interface SubscriptionSummaryRecord extends SubscriptionPlanRecord {
 
 export interface ResolvedStorePlan {
   plan: 'free' | 'pro';
-  status: string;
+  status: SubscriptionStatus;
 }
 
 export function resolveStorePlan(sub: SubscriptionPlanRecord | undefined): ResolvedStorePlan {
-  if (sub && sub.plan === 'pro' && (sub.status === 'active' || sub.status === 'trialing')) {
-    return { plan: 'pro', status: sub.status };
+  const status = parseSubscriptionStatus(sub?.status);
+  if (sub && sub.plan === 'pro' && isProEntitledStatus(sub.status)) {
+    return { plan: 'pro', status };
   }
-  return { plan: 'free', status: sub?.status ?? 'active' };
+  return { plan: 'free', status };
 }
 
 export function buildStoreBillingSummary(

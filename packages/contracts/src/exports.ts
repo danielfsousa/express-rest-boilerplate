@@ -4,6 +4,27 @@ export const storeExportStatusSchema = z.enum(['queued', 'processing', 'complete
 
 export type StoreExportStatus = z.infer<typeof storeExportStatusSchema>;
 
+export const STORE_EXPORT_TRANSITIONS: Record<
+  StoreExportStatus,
+  ReadonlyArray<StoreExportStatus>
+> = {
+  queued: ['processing', 'failed'],
+  processing: ['completed', 'failed'],
+  completed: [],
+  failed: ['processing'],
+};
+
+export function canTransitionStoreExportStatus(
+  from: StoreExportStatus,
+  to: StoreExportStatus,
+): boolean {
+  return STORE_EXPORT_TRANSITIONS[from].includes(to);
+}
+
+export function isPendingStoreExportStatus(status: StoreExportStatus): boolean {
+  return status === 'queued' || status === 'processing';
+}
+
 export const storeExportSchema = z.object({
   id: z.uuid(),
   storeId: z.string(),

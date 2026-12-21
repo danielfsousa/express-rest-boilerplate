@@ -15,13 +15,14 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { UpdateAdminStorePlan200Plan } from './updateAdminStorePlan200Plan.ts';
+import type { UpdateAdminStorePlan200SubscriptionStatus } from './updateAdminStorePlan200SubscriptionStatus.ts';
 
 export type UpdateAdminStorePlan200 = {
   id: string;
   slug: string;
   name: string;
   plan: UpdateAdminStorePlan200Plan;
-  subscriptionStatus: string;
+  subscriptionStatus: UpdateAdminStorePlan200SubscriptionStatus;
   /** @minimum 0 */
   memberCount: number;
   /** @minimum 0 */

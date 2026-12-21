@@ -58,6 +58,19 @@ export const updateOrderStatusSchema = z.object({
 });
 
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
+export type MerchantOrderAction = UpdateOrderStatusInput['status'];
+
+export const MERCHANT_ORDER_TRANSITIONS: Record<OrderStatus, ReadonlyArray<MerchantOrderAction>> = {
+  pending_payment: ['cancelled'],
+  paid: ['fulfilled', 'cancelled', 'refunded'],
+  fulfilled: ['refunded'],
+  cancelled: [],
+  refunded: [],
+};
+
+export function getMerchantOrderActions(status: OrderStatus): ReadonlyArray<MerchantOrderAction> {
+  return MERCHANT_ORDER_TRANSITIONS[status];
+}
 
 export const listOrdersResponseSchema = z.object({
   orders: z.array(orderSchema),

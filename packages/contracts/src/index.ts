@@ -13,11 +13,16 @@ export {
   type UserRole,
 } from './admin.ts';
 export {
+  SUBSCRIPTION_PRO_ENTITLED,
+  isProEntitledStatus,
+  parseSubscriptionStatus,
   storeBillingSummarySchema,
   storePlanSchema,
+  subscriptionStatusSchema,
   upgradeStoreResponseSchema,
   type StoreBillingSummary,
   type StorePlan,
+  type SubscriptionStatus,
   type UpgradeStoreResponse,
 } from './billing.ts';
 export {
@@ -39,6 +44,9 @@ export {
   type UploadCoverResponse,
 } from './books.ts';
 export {
+  STORE_EXPORT_TRANSITIONS,
+  canTransitionStoreExportStatus,
+  isPendingStoreExportStatus,
   listStoreExportsResponseSchema,
   storeExportSchema,
   storeExportStatusSchema,
@@ -53,8 +61,10 @@ export {
   type HealthReadyResponse,
 } from './health.ts';
 export {
+  MERCHANT_ORDER_TRANSITIONS,
   createOrderItemInputSchema,
   createOrderSchema,
+  getMerchantOrderActions,
   listOrdersResponseSchema,
   orderItemSchema,
   orderSchema,
@@ -62,6 +72,7 @@ export {
   updateOrderStatusSchema,
   type CreateOrderInput,
   type ListOrdersResponse,
+  type MerchantOrderAction,
   type Order,
   type OrderItem,
   type OrderStatus,

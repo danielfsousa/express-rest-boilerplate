@@ -10,22 +10,10 @@ import {
   VStack,
 } from '@starter/ui';
 import { Link } from '@tanstack/react-router';
-import { formatCurrency } from '#/lib/format.ts';
 import { useOrderRealtime } from '#/features/realtime/index.ts';
+import { formatCurrency } from '#/lib/format.ts';
 import { useOrder } from '../hooks/use-orders.ts';
-
-function orderTone(status: string): 'neutral' | 'info' | 'success' | 'warning' | 'error' {
-  if (status === 'fulfilled') {
-    return 'success';
-  }
-  if (status === 'paid') {
-    return 'info';
-  }
-  if (status === 'cancelled') {
-    return 'error';
-  }
-  return 'neutral';
-}
+import { ORDER_STATUS_TONE } from '../order-status-ui.ts';
 
 export function OrderTracker({ storeSlug, orderId }: { storeSlug: string; orderId: string }) {
   useOrderRealtime({ storeSlug, orderId });
@@ -43,7 +31,7 @@ export function OrderTracker({ storeSlug, orderId }: { storeSlug: string; orderI
     <SectionCard
       title={`Order ${order.id}`}
       description={`Customer: ${order.customerName} (${order.customerEmail})`}
-      headerActions={<StatusPill tone={orderTone(order.status)} label={order.status} />}
+      headerActions={<StatusPill tone={ORDER_STATUS_TONE[order.status]} label={order.status} />}
     >
       <VStack gap={1}>
         {order.items.map((item) => (

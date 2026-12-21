@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { storePlanSchema } from './billing.ts';
+import { storePlanSchema, subscriptionStatusSchema } from './billing.ts';
 
 export const userRoleSchema = z.enum(['user', 'admin']);
 export type UserRole = z.infer<typeof userRoleSchema>;
@@ -9,7 +9,7 @@ export const adminStoreSummarySchema = z.object({
   slug: z.string(),
   name: z.string(),
   plan: storePlanSchema,
-  subscriptionStatus: z.string(),
+  subscriptionStatus: subscriptionStatusSchema,
   memberCount: z.number().int().nonnegative(),
   publishedBookCount: z.number().int().nonnegative(),
   orderCount: z.number().int().nonnegative(),

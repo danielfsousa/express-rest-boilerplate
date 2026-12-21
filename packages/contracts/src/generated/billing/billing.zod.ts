@@ -34,7 +34,7 @@ export const getStoreBillingResponsePublishedBookCountMin = 0;
 
 export const GetStoreBillingResponse = zod.object({
   "plan": zod.enum(['free', 'pro']),
-  "status": zod.string(),
+  "status": zod.enum(['incomplete', 'active', 'trialing', 'past_due', 'canceled']),
   "publishedBookCount": zod.int().min(getStoreBillingResponsePublishedBookCountMin),
   "bookLimit": zod.int().nullable(),
   "stripeCustomerId": zod.string().nullable(),
@@ -54,7 +54,7 @@ export const UpgradeStoreBillingParams = zod.object({
 
 export const UpgradeStoreBillingResponse = zod.object({
   "plan": zod.enum(['free', 'pro']),
-  "status": zod.string(),
+  "status": zod.enum(['incomplete', 'active', 'trialing', 'past_due', 'canceled']),
   "checkoutUrl": zod.string().nullable()
 })
 

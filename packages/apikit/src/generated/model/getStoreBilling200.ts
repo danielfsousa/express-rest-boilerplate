@@ -15,10 +15,11 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { GetStoreBilling200Plan } from './getStoreBilling200Plan.ts';
+import type { GetStoreBilling200Status } from './getStoreBilling200Status.ts';
 
 export type GetStoreBilling200 = {
   plan: GetStoreBilling200Plan;
-  status: string;
+  status: GetStoreBilling200Status;
   /** @minimum 0 */
   publishedBookCount: number;
   /** @nullable */
