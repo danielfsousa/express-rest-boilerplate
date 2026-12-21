@@ -4,6 +4,7 @@ import {
   canTransitionOrderStatus,
   cancelOrder,
   fulfillPaidOrder,
+  getAllowedNextOrderStatuses,
   isNonEmptyArray,
   refundOrder,
   settlePendingOrder,
@@ -68,6 +69,12 @@ describe('orders.domain', () => {
       ok: false,
       code: 'CONFLICT',
     });
+
+    expect(getAllowedNextOrderStatuses('pending_payment')).toEqual(['paid', 'cancelled']);
+    expect(getAllowedNextOrderStatuses('paid')).toEqual(['fulfilled', 'cancelled', 'refunded']);
+    expect(getAllowedNextOrderStatuses('fulfilled')).toEqual(['refunded']);
+    expect(getAllowedNextOrderStatuses('cancelled')).toEqual([]);
+    expect(getAllowedNextOrderStatuses('refunded')).toEqual([]);
   });
 
   test('canTransitionOrderStatus allows valid transitions and rejects invalid ones', () => {

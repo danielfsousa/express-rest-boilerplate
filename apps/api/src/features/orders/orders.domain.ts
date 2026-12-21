@@ -95,71 +95,28 @@ export function transitionOrderState(
   current: OrderState,
   nextStatus: OrderStatus,
 ): DomainResult<OrderTransitionOutcome, 'CONFLICT'> {
-  if (current.status === 'pending_payment') {
-    if (nextStatus === 'paid') {
-      return {
-        ok: true,
-        previousStatus: current.status,
-        nextState: settlePendingOrder(current),
-        restoreStock: false,
-      };
-    }
-    if (nextStatus === 'cancelled') {
-      return {
-        ok: true,
-        previousStatus: current.status,
-        nextState: cancelOrder(current),
-        restoreStock: true,
-      };
-    }
+  const rule = ORDER_TRANSITIONS[current.status][nextStatus];
+  if (!rule) {
+    return fail('CONFLICT', `Cannot transition order from ${current.status} to ${nextStatus}`);
   }
+  return {
+    ok: true,
+    previousStatus: current.status,
+    nextState: { status: nextStatus },
+    restoreStock: rule.restoreStock,
+  };
+}
 
-  if (current.status === 'paid') {
-    if (nextStatus === 'fulfilled') {
-      return {
-        ok: true,
-        previousStatus: current.status,
-        nextState: fulfillPaidOrder(current),
-        restoreStock: false,
-      };
-    }
-    if (nextStatus === 'cancelled') {
-      return {
-        ok: true,
-        previousStatus: current.status,
-        nextState: cancelOrder(current),
-        restoreStock: true,
-      };
-    }
-    if (nextStatus === 'refunded') {
-      return {
-        ok: true,
-        previousStatus: current.status,
-        nextState: refundOrder(current),
-        restoreStock: false,
-      };
-    }
-  }
-
-  if (current.status === 'fulfilled' && nextStatus === 'refunded') {
-    return {
-      ok: true,
-      previousStatus: current.status,
-      nextState: refundOrder(current),
-      restoreStock: false,
-    };
-  }
-
-  return fail('CONFLICT', `Cannot transition order from ${current.status} to ${nextStatus}`);
+export function getAllowedNextOrderStatuses(status: OrderStatus): Array<OrderStatus> {
+  return ALL_ORDER_STATUSES.filter((next) => ORDER_TRANSITIONS[status][next] !== undefined);
 }
 
 export function canTransitionOrderStatus(from: OrderStatus, to: OrderStatus): boolean {
-  return transitionOrderState({ status: from }, to).ok;
+  return ORDER_TRANSITIONS[from][to] !== undefined;
 }
 
 export function shouldRestoreStockOnTransition(from: OrderStatus, to: OrderStatus): boolean {
-  const result = transitionOrderState({ status: from }, to);
-  return result.ok && result.restoreStock;
+  return ORDER_TRANSITIONS[from][to]?.restoreStock ?? false;
 }
 
 export function calculateOrderTotalCents(
@@ -180,3 +137,32 @@ export function validateSingleCurrency(
   }
   return { ok: true, currency: lines[0].currency };
 }
+
+interface OrderTransitionRule {
+  readonly restoreStock: boolean;
+}
+
+const ALL_ORDER_STATUSES: ReadonlyArray<OrderStatus> = [
+  'pending_payment',
+  'paid',
+  'fulfilled',
+  'cancelled',
+  'refunded',
+];
+
+const ORDER_TRANSITIONS: Record<OrderStatus, Partial<Record<OrderStatus, OrderTransitionRule>>> = {
+  pending_payment: {
+    paid: { restoreStock: false },
+    cancelled: { restoreStock: true },
+  },
+  paid: {
+    fulfilled: { restoreStock: false },
+    cancelled: { restoreStock: true },
+    refunded: { restoreStock: false },
+  },
+  fulfilled: {
+    refunded: { restoreStock: false },
+  },
+  cancelled: {},
+  refunded: {},
+};
