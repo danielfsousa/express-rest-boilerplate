@@ -9,7 +9,7 @@ Use this skill whenever a change touches order checkout, Stripe webhook settleme
 
 ## Coverage record
 
-- **Sync commit:** `493d408`
+- **Sync commit:** `45d91ca`
 - **Tool versions:** `everystate 0.4.13` (TLA+ model checker), `@anomaly/tear 0.4.0` (MBT + PBT).
 
 Move the sync commit forward only after confirming that every check below still accurately describes the code at the new commit (every indivisible step in the model matches one indivisible step in the code, and no new write path bypasses the guarded state).
@@ -27,8 +27,8 @@ Move the sync commit forward only after confirming that every check below still 
   - `NoOversell`: available book stock never drops below zero across concurrent checkouts.
   - `IdempotentSettlement`: each order settles at most once (`paidCount[o] <= 1`), even when Stripe webhooks arrive concurrently or retry.
   - `StockConservation`: available stock plus units held by non-cancelled orders (`pending_payment`, `paid`, `fulfilled`, `refunded`) always equals `InitialStock`.
-- **Bounds & assumptions:** `InitialStock = 2`, `Orders = {"o1", "o2"}`, `Workers = {"w1", "w2"}`, single-unit orders, single book SKU, PostgreSQL default `READ COMMITTED` isolation. `CreateOrder` models `decrementPublishedStock` as one atomic SQL conditional `UPDATE`. `settlePaidOrder` and `updateOrderStatusForStore` are modeled as two-step read-then-write (`Begin*` -> `Commit*`) because `findWithCustomerById` does not lock with `FOR UPDATE` and `updateStatus` does not guard `WHERE status = previousStatus` (`CompareAndSwap = FALSE` at commit `493d408`).
-- **Known open finding at commit `493d408`:** `CompareAndSwap = FALSE` reflects the current code and **fails** both `IdempotentSettlement` (6 steps: two concurrent `settlePaidOrder` webhooks read `pending_payment` and both commit `paid`) and `StockConservation` (6 steps: concurrent `settlePaidOrder` and `updateOrderStatusForStore('cancelled')` restore stock and still overwrite status to `paid`). When the product code is fixed to guard `OrdersRepository.updateStatus` with `WHERE status = previousStatus` (or lock the order row with `SELECT ... FOR UPDATE`), flip `CompareAndSwap = TRUE` in `specs/OrderSettlement.cfg` and re-verify (all 4 invariants pass across 1,833 distinct states).
+- **Bounds & assumptions:** `InitialStock = 2`, `Orders = {"o1", "o2"}`, `Workers = {"w1", "w2"}`, single-unit orders, single book SKU, PostgreSQL default `READ COMMITTED` isolation. `CreateOrder` models `decrementPublishedStock` as one atomic SQL conditional `UPDATE`. `settlePaidOrder` and `updateOrderStatusForStore` are modeled as two-step read-then-write (`Begin*` -> `Commit*`) guarded by PostgreSQL compare-and-swap (`UPDATE orders SET status = $next WHERE id = $id AND store_id = $storeId AND status = $expectedStatus`, `CompareAndSwap = TRUE`).
+- **Expected result:** All 4 invariants (`TypeOK`, `NoOversell`, `IdempotentSettlement`, `StockConservation`) pass across `1,833` distinct states (`3,175` generated). Setting `CompareAndSwap = FALSE` reproduces the 6-step `IdempotentSettlement` and `StockConservation` counterexamples.
 - **Reading results:** Read every EveryState / TLA+ result with the `/statechart` skill so invariant violations are shown as shortest paths in plain words and passing models are rendered as state charts.
 - **Not covered:** Multi-item orders across multiple books, Stripe Checkout session creation failures after DB commit, `pg-boss` job delivery retries, and database crashes.
 
@@ -59,7 +59,7 @@ Move the sync commit forward only after confirming that every check below still 
 
 1. **Check whether your diff touches covered code:**
    ```sh
-   git diff 493d408 -- \
+   git diff 45d91ca -- \
      apps/api/src/features/orders/orders.domain.ts \
      apps/api/src/features/orders/orders.service.ts \
      packages/db/src/repositories/books.ts \

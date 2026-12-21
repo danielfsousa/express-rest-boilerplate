@@ -5,7 +5,7 @@ EXTENDS Integers, FiniteSets
   Formal specification for Order Checkout, Stripe Webhook Settlement, and
   Merchant Status Transitions in typescript-blueprint.
 
-  Code mapped by this model (sync commit: 493d408):
+  Code mapped by this model (sync commit: 45d91ca):
   - apps/api/src/features/orders/orders.domain.ts   (transitionOrderState, ORDER_TRANSITIONS)
   - apps/api/src/features/orders/orders.service.ts  (createOrderForStore, settlePaidOrder, updateOrderStatusForStore)
   - packages/db/src/repositories/books.ts           (BooksRepository.decrementPublishedStock, incrementStock)
