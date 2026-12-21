@@ -76,6 +76,7 @@ export default defineConfig({
     rules: {
       ...baseRules,
       'max-params': ['error', { max: 3 }],
+      'typescript/no-deprecated': 'error',
     },
     ignorePatterns: [
       '**/node_modules/**',

@@ -41,7 +41,7 @@ const orderReceiptPayloadSchema = z.object({
   storeId: z.string().min(1),
   storeName: z.string().min(1),
   orderId: z.string().min(1),
-  customerEmail: z.string().email(),
+  customerEmail: z.email(),
   customerName: z.string().min(1),
   locale: localeSchema,
   totalCents: z.number().int().nonnegative(),
@@ -58,7 +58,7 @@ const orderReceiptPayloadSchema = z.object({
 const lowStockAlertPayloadSchema = z.object({
   storeId: z.string().min(1),
   storeName: z.string().min(1),
-  ownerEmail: z.string().email(),
+  ownerEmail: z.email(),
   bookId: z.string().min(1),
   bookTitle: z.string().min(1),
   sku: z.string().min(1),

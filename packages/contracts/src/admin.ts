@@ -22,7 +22,7 @@ export type AdminStoreSummary = z.infer<typeof adminStoreSummarySchema>;
 export const adminUserSummarySchema = z.object({
   id: z.string(),
   name: z.string(),
-  email: z.string().email(),
+  email: z.email(),
   role: userRoleSchema,
   banned: z.boolean(),
   banReason: z.string().nullable(),

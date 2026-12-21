@@ -16,7 +16,7 @@ const storeParamSchema = z.object({
 
 const bookParamSchema = z.object({
   storeSlug: z.string().min(1),
-  bookId: z.string().uuid(),
+  bookId: z.uuid(),
 });
 
 export const listBooksRoute = createRoute({

@@ -13,7 +13,7 @@ const storeParamSchema = z.object({
 
 const orderParamSchema = z.object({
   storeSlug: z.string().min(1),
-  orderId: z.string().uuid(),
+  orderId: z.uuid(),
 });
 
 export const createOrderRoute = createRoute({

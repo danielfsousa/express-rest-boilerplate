@@ -25,7 +25,7 @@ export const orderSchema = z.object({
   id: z.string(),
   storeId: z.string(),
   customerId: z.string(),
-  customerEmail: z.string().email(),
+  customerEmail: z.email(),
   customerName: z.string(),
   status: orderStatusSchema,
   totalCents: z.number().int().min(0),
@@ -40,12 +40,12 @@ export const orderSchema = z.object({
 export type Order = z.infer<typeof orderSchema>;
 
 export const createOrderItemInputSchema = z.object({
-  bookId: z.string().uuid(),
+  bookId: z.uuid(),
   quantity: z.number().int().min(1).max(100),
 });
 
 export const createOrderSchema = z.object({
-  customerEmail: z.string().email(),
+  customerEmail: z.email(),
   customerName: z.string().min(1).max(160),
   customerLocale: z.enum(['en', 'pt-BR']).default('en'),
   items: z.array(createOrderItemInputSchema).min(1).max(50),
