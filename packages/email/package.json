@@ -5,10 +5,12 @@
   "type": "module",
   "exports": {
     ".": {
+      "@starter/source": "./src/index.ts",
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./templates": {
+      "@starter/source": "./src/templates-entry.ts",
       "types": "./src/templates-entry.ts",
       "default": "./dist/templates/index.mjs"
     }

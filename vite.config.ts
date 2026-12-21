@@ -22,6 +22,9 @@ const vitestOverrides = (cloudflare.overrides ?? []).filter((override) =>
 
 export default defineConfig({
   defaultPackage: './apps/web',
+  resolve: {
+    conditions: ['@starter/source'],
+  },
   staged: {
     '*': 'vp check --fix',
   },

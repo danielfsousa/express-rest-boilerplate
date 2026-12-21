@@ -35,6 +35,7 @@ const config: StorybookConfig = {
   async viteFinal(config) {
     return mergeConfig(config, {
       resolve: {
+        conditions: ['@starter/source'],
         alias: [{ find: /^#\//, replacement: webSource }],
       },
       plugins: [...varlockPlugins, tailwindcss()],

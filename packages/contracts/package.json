@@ -5,11 +5,13 @@
   "type": "module",
   "exports": {
     ".": {
+      "@starter/source": "./src/index.ts",
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./openapi.json": "./openapi.json",
     "./generated": {
+      "@starter/source": "./src/generated/index.zod.ts",
       "types": "./src/generated/index.zod.ts",
       "default": "./src/generated/index.zod.ts"
     }

@@ -30,6 +30,7 @@ const apiProxyTarget = process.env['PORTLESS_URL_API'] ?? 'http://localhost';
 export default defineConfig({
   envPrefix: ['VITE_', 'PORTLESS_URL_'],
   resolve: {
+    conditions: ['@starter/source'],
     alias: {
       '#': srcDir,
     },

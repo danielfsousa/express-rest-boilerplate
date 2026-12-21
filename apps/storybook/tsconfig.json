@@ -15,6 +15,7 @@
     "target": "ES2024",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "customConditions": ["@starter/source"],
     "types": ["vite/client", "node"],
     "paths": {
       "#/*": ["../web/src/*"]

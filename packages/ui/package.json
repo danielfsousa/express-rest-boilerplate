@@ -5,22 +5,27 @@
   "type": "module",
   "exports": {
     ".": {
+      "@starter/source": "./src/index.ts",
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./web": {
+      "@starter/source": "./src/web/index.ts",
       "types": "./src/web/index.ts",
       "default": "./src/web/index.ts"
     },
     "./email": {
+      "@starter/source": "./src/email/index.ts",
       "types": "./src/email/index.ts",
       "default": "./src/email/index.ts"
     },
     "./theme": {
+      "@starter/source": "./src/theme.ts",
       "types": "./src/theme.ts",
       "default": "./src/theme.ts"
     },
     "./tokens": {
+      "@starter/source": "./src/tokens.ts",
       "types": "./src/tokens.ts",
       "default": "./src/tokens.ts"
     },

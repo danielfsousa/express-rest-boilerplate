@@ -11,10 +11,12 @@
   "type": "module",
   "exports": {
     ".": {
+      "@starter/source": "./src/index.ts",
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./bp": {
+      "@starter/source": "./src/bp.ts",
       "types": "./src/bp.ts",
       "default": "./src/bp.ts"
     }

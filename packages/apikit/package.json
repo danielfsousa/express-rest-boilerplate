@@ -6,10 +6,12 @@
   "type": "module",
   "exports": {
     ".": {
+      "@starter/source": "./src/index.ts",
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./msw": {
+      "@starter/source": "./src/generated/index.msw.ts",
       "types": "./src/generated/index.msw.ts",
       "default": "./src/generated/index.msw.ts"
     }

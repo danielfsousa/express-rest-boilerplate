@@ -5,14 +5,17 @@
   "type": "module",
   "exports": {
     ".": {
+      "@starter/source": "./src/index.ts",
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./cloudflare": {
+      "@starter/source": "./src/cloudflare-queue.ts",
       "types": "./src/cloudflare-queue.ts",
       "default": "./src/cloudflare-queue.ts"
     },
     "./handlers": {
+      "@starter/source": "./src/handlers/index.ts",
       "types": "./src/handlers/index.ts",
       "default": "./src/handlers/index.ts"
     }

@@ -5,10 +5,12 @@
   "type": "module",
   "exports": {
     ".": {
+      "@starter/source": "./src/index.ts",
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./test-harness": {
+      "@starter/source": "./test/harness.ts",
       "types": "./test/harness.ts",
       "default": "./test/harness.ts"
     }

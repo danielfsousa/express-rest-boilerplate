@@ -7,34 +7,42 @@
     ".": {
       "bun": "./src/bun.ts",
       "node": "./src/node.ts",
+      "@starter/source": "./src/node.ts",
       "types": "./src/types.ts",
       "default": "./src/node.ts"
     },
     "./storage": {
+      "@starter/source": "./src/storage.ts",
       "types": "./src/storage.ts",
       "default": "./src/storage.ts"
     },
     "./realtime": {
+      "@starter/source": "./src/realtime.ts",
       "types": "./src/realtime.ts",
       "default": "./src/realtime.ts"
     },
     "./telemetry": {
+      "@starter/source": "./src/telemetry.ts",
       "types": "./src/telemetry.ts",
       "default": "./src/telemetry.ts"
     },
     "./sentry": {
+      "@starter/source": "./src/sentry.ts",
       "types": "./src/sentry.ts",
       "default": "./src/sentry.ts"
     },
     "./errors": {
+      "@starter/source": "./src/errors.ts",
       "types": "./src/errors.ts",
       "default": "./src/errors.ts"
     },
     "./cloudflare": {
+      "@starter/source": "./src/cloudflare.ts",
       "types": "./src/cloudflare.ts",
       "default": "./src/cloudflare.ts"
     },
     "./types": {
+      "@starter/source": "./src/types.ts",
       "types": "./src/types.ts",
       "default": "./src/types.ts"
     }
