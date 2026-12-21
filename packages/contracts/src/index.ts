@@ -45,8 +45,16 @@ export {
 } from './books.ts';
 export {
   apiErrorTypeSchema,
+  conflictErrorSchema,
+  createErrorResponseSchema,
   errorDetailSchema,
   errorResponseSchema,
+  forbiddenErrorSchema,
+  payloadTooLargeErrorSchema,
+  planLimitErrorSchema,
+  storeNotFoundErrorSchema,
+  unauthorizedErrorSchema,
+  validationErrorSchema,
   type ApiErrorType,
   type ErrorDetail,
   type ErrorResponse,

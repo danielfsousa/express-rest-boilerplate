@@ -1,7 +1,9 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import {
-  errorResponseSchema,
+  forbiddenErrorSchema,
   storeBillingSummarySchema,
+  storeNotFoundErrorSchema,
+  unauthorizedErrorSchema,
   upgradeStoreResponseSchema,
 } from '@starter/contracts';
 
@@ -25,15 +27,15 @@ export const getStoreBillingRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
   },
 });
@@ -54,15 +56,15 @@ export const upgradeStoreBillingRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
   },
 });

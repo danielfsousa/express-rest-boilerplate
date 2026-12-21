@@ -1,11 +1,15 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import {
+  conflictErrorSchema,
   createOrderSchema,
-  errorResponseSchema,
+  forbiddenErrorSchema,
   listOrdersResponseSchema,
   orderSchema,
+  storeNotFoundErrorSchema,
+  unauthorizedErrorSchema,
   updateOrderStatusSchema,
 } from '@starter/contracts';
+import { createOrderNotFoundErrorSchema, orderNotFoundErrorSchema } from './orders.errors.ts';
 
 const storeParamSchema = z.object({
   storeSlug: z.string().min(1),
@@ -36,11 +40,11 @@ export const createOrderRoute = createRoute({
     },
     404: {
       description: 'Store or book not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: createOrderNotFoundErrorSchema } },
     },
     409: {
       description: 'Insufficient stock',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: conflictErrorSchema } },
     },
   },
 });
@@ -61,15 +65,15 @@ export const listOrdersRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
   },
 });
@@ -90,7 +94,7 @@ export const getOrderRoute = createRoute({
     },
     404: {
       description: 'Order or store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: orderNotFoundErrorSchema } },
     },
   },
 });
@@ -115,19 +119,19 @@ export const updateOrderStatusRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Order or store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: orderNotFoundErrorSchema } },
     },
     409: {
       description: 'Invalid order status transition',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: conflictErrorSchema } },
     },
   },
 });

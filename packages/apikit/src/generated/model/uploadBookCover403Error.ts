@@ -14,12 +14,13 @@
  * Billing always uses the official Stripe SDK — pointed at `vercel-labs/emulate` in local development (`STRIPE_API_HOST` / `STRIPE_API_PORT`) and directly at `api.stripe.com` when configured with a Stripe test or live account. Transactional email supports Console, Resend, or Bird adapters.
  * OpenAPI spec version: 2.0.0
  */
+import type { UploadBookCover403ErrorCode } from './uploadBookCover403ErrorCode.ts';
 import type { UploadBookCover403ErrorDetailsItem } from './uploadBookCover403ErrorDetailsItem.ts';
 import type { UploadBookCover403ErrorType } from './uploadBookCover403ErrorType.ts';
 
 export type UploadBookCover403Error = {
   type: UploadBookCover403ErrorType;
-  code: string;
+  code: UploadBookCover403ErrorCode;
   message: string;
   details?: UploadBookCover403ErrorDetailsItem[];
   requestId?: string;

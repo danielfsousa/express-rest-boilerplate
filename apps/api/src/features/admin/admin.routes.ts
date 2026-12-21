@@ -5,8 +5,12 @@ import {
   adminUpdateStorePlanSchema,
   adminUpdateUserSchema,
   adminUserSummarySchema,
-  errorResponseSchema,
+  createErrorResponseSchema,
+  forbiddenErrorSchema,
+  storeNotFoundErrorSchema,
   storeSlugSchema,
+  unauthorizedErrorSchema,
+  validationErrorSchema,
 } from '@starter/contracts';
 
 const storeParamSchema = z.object({
@@ -15,6 +19,11 @@ const storeParamSchema = z.object({
 
 const userParamSchema = z.object({
   userId: z.string().min(1),
+});
+
+const userNotFoundErrorSchema = createErrorResponseSchema({
+  type: 'invalid_request_error',
+  codes: ['not_found'],
 });
 
 export const getAdminOverviewRoute = createRoute({
@@ -30,11 +39,11 @@ export const getAdminOverviewRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Admin role required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
   },
 });
@@ -58,15 +67,15 @@ export const updateAdminStorePlanRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Admin role required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
   },
 });
@@ -90,19 +99,19 @@ export const updateAdminUserRoute = createRoute({
     },
     400: {
       description: 'Invalid admin user mutation',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: validationErrorSchema } },
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Admin role required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'User not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: userNotFoundErrorSchema } },
     },
   },
 });

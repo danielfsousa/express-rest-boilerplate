@@ -1,5 +1,16 @@
+import { createErrorResponseSchema } from '@starter/contracts';
 import type { ErrorResponse } from '@starter/contracts';
 import { formatErrorResponse } from '#/errors.ts';
+
+export const exportNotFoundErrorSchema = createErrorResponseSchema({
+  type: 'invalid_request_error',
+  codes: ['store_not_found', 'export_not_found'],
+});
+
+export const exportFileNotFoundErrorSchema = createErrorResponseSchema({
+  type: 'invalid_request_error',
+  codes: ['store_not_found', 'export_file_not_found'],
+});
 
 export function exportNotFoundError(exportId: string): ErrorResponse {
   const message = `Export "${exportId}" not found`;

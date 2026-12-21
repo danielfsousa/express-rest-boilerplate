@@ -20,9 +20,4 @@ export type ListOrders404ErrorType = typeof ListOrders404ErrorType[keyof typeof 
 
 export const ListOrders404ErrorType = {
   invalid_request_error: 'invalid_request_error',
-  authentication_error: 'authentication_error',
-  authorization_error: 'authorization_error',
-  billing_error: 'billing_error',
-  rate_limit_error: 'rate_limit_error',
-  api_error: 'api_error',
 } as const;

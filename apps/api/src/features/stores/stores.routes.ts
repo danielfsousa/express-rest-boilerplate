@@ -1,9 +1,12 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import {
+  conflictErrorSchema,
   createStoreSchema,
-  errorResponseSchema,
+  forbiddenErrorSchema,
   storeListResponseSchema,
+  storeNotFoundErrorSchema,
   storeSchema,
+  unauthorizedErrorSchema,
   updateStoreSchema,
 } from '@starter/contracts';
 
@@ -24,7 +27,7 @@ export const listStoresRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
   },
 });
@@ -48,15 +51,15 @@ export const createStoreRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Multi-tenancy disabled',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     409: {
       description: 'Slug already exists',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: conflictErrorSchema } },
     },
   },
 });
@@ -77,7 +80,7 @@ export const getStoreRoute = createRoute({
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
   },
 });
@@ -102,15 +105,15 @@ export const updateStoreRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Owner role required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
   },
 });

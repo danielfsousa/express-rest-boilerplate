@@ -19,10 +19,5 @@ export type UpdateBook403ErrorType = typeof UpdateBook403ErrorType[keyof typeof 
 
 
 export const UpdateBook403ErrorType = {
-  invalid_request_error: 'invalid_request_error',
-  authentication_error: 'authentication_error',
   authorization_error: 'authorization_error',
-  billing_error: 'billing_error',
-  rate_limit_error: 'rate_limit_error',
-  api_error: 'api_error',
 } as const;

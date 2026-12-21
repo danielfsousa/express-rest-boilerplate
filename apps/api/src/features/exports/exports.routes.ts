@@ -1,10 +1,13 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import {
-  errorResponseSchema,
+  forbiddenErrorSchema,
   listStoreExportsResponseSchema,
   storeExportSchema,
+  storeNotFoundErrorSchema,
   storeSlugSchema,
+  unauthorizedErrorSchema,
 } from '@starter/contracts';
+import { exportFileNotFoundErrorSchema, exportNotFoundErrorSchema } from './exports.errors.ts';
 
 const storeExportParamsSchema = z.object({
   storeSlug: storeSlugSchema,
@@ -30,15 +33,15 @@ export const createBooksExportRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
   },
 });
@@ -58,15 +61,15 @@ export const listExportsRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
   },
 });
@@ -86,15 +89,15 @@ export const getExportRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Export or store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: exportNotFoundErrorSchema } },
     },
   },
 });
@@ -119,15 +122,15 @@ export const downloadExportRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Export file or store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: exportFileNotFoundErrorSchema } },
     },
   },
 });

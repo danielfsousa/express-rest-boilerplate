@@ -14,12 +14,13 @@
  * Billing always uses the official Stripe SDK — pointed at `vercel-labs/emulate` in local development (`STRIPE_API_HOST` / `STRIPE_API_PORT`) and directly at `api.stripe.com` when configured with a Stripe test or live account. Transactional email supports Console, Resend, or Bird adapters.
  * OpenAPI spec version: 2.0.0
  */
+import type { CreateBook403ErrorCode } from './createBook403ErrorCode.ts';
 import type { CreateBook403ErrorDetailsItem } from './createBook403ErrorDetailsItem.ts';
 import type { CreateBook403ErrorType } from './createBook403ErrorType.ts';
 
 export type CreateBook403Error = {
   type: CreateBook403ErrorType;
-  code: string;
+  code: CreateBook403ErrorCode;
   message: string;
   details?: CreateBook403ErrorDetailsItem[];
   requestId?: string;

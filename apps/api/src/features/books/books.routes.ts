@@ -1,14 +1,24 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import {
   bookSchema,
+  conflictErrorSchema,
   createBookSchema,
   deleteBookResponseSchema,
-  errorResponseSchema,
+  forbiddenErrorSchema,
   listBooksQuerySchema,
   listBooksResponseSchema,
+  payloadTooLargeErrorSchema,
+  planLimitErrorSchema,
+  storeNotFoundErrorSchema,
+  unauthorizedErrorSchema,
   updateBookSchema,
   uploadCoverResponseSchema,
 } from '@starter/contracts';
+import {
+  bookNotFoundErrorSchema,
+  coverNotFoundErrorSchema,
+  uploadCoverValidationErrorSchema,
+} from './books.errors.ts';
 
 const storeParamSchema = z.object({
   storeSlug: z.string().min(1),
@@ -36,7 +46,7 @@ export const listBooksRoute = createRoute({
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
   },
 });
@@ -61,23 +71,23 @@ export const createBookRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     402: {
       description: 'Store plan book limit reached',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: planLimitErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: storeNotFoundErrorSchema } },
     },
     409: {
       description: 'Duplicate SKU in store',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: conflictErrorSchema } },
     },
   },
 });
@@ -98,7 +108,7 @@ export const getBookRoute = createRoute({
     },
     404: {
       description: 'Book or store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: bookNotFoundErrorSchema } },
     },
   },
 });
@@ -123,23 +133,23 @@ export const updateBookRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     402: {
       description: 'Store plan book limit reached',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: planLimitErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Book or store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: bookNotFoundErrorSchema } },
     },
     409: {
       description: 'Duplicate SKU in store',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: conflictErrorSchema } },
     },
   },
 });
@@ -160,15 +170,15 @@ export const deleteBookRoute = createRoute({
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Book or store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: bookNotFoundErrorSchema } },
     },
   },
 });
@@ -199,23 +209,23 @@ export const uploadBookCoverRoute = createRoute({
     },
     400: {
       description: 'Invalid cover file',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: uploadCoverValidationErrorSchema } },
     },
     401: {
       description: 'Authentication required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: unauthorizedErrorSchema } },
     },
     403: {
       description: 'Store membership required',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: forbiddenErrorSchema } },
     },
     404: {
       description: 'Book or store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: bookNotFoundErrorSchema } },
     },
     413: {
       description: 'Cover exceeds 5 MB',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: payloadTooLargeErrorSchema } },
     },
   },
 });
@@ -240,7 +250,7 @@ export const getBookCoverRoute = createRoute({
     },
     404: {
       description: 'Cover or store not found',
-      content: { 'application/json': { schema: errorResponseSchema } },
+      content: { 'application/json': { schema: coverNotFoundErrorSchema } },
     },
   },
 });

@@ -299,17 +299,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -356,17 +350,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -516,17 +504,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -573,17 +555,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -630,17 +606,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -778,17 +748,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["validation_failed", "validation_error"]
                         },
                         "message": {
                           "type": "string"
@@ -835,17 +799,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -892,17 +850,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -949,17 +901,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -1059,17 +1005,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -1189,17 +1129,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -1246,17 +1180,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -1303,17 +1231,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -1411,17 +1333,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -1538,17 +1454,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -1595,17 +1505,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -1652,17 +1556,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["conflict"]
                         },
                         "message": {
                           "type": "string"
@@ -1862,17 +1760,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -2063,17 +1955,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -2120,17 +2006,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["billing_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["plan_limit_exceeded"]
                         },
                         "message": {
                           "type": "string"
@@ -2177,17 +2057,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -2234,17 +2108,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -2291,17 +2159,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["conflict"]
                         },
                         "message": {
                           "type": "string"
@@ -2451,17 +2313,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "book_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -2656,17 +2512,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -2713,17 +2563,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["billing_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["plan_limit_exceeded"]
                         },
                         "message": {
                           "type": "string"
@@ -2770,17 +2614,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -2827,17 +2665,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "book_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -2884,17 +2716,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["conflict"]
                         },
                         "message": {
                           "type": "string"
@@ -2985,17 +2811,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -3042,17 +2862,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -3099,17 +2913,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "book_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -3220,17 +3028,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["book_cover_missing", "validation_error", "validation_failed"]
                         },
                         "message": {
                           "type": "string"
@@ -3277,17 +3079,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -3334,17 +3130,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -3391,17 +3181,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "book_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -3448,17 +3232,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["payload_too_large"]
                         },
                         "message": {
                           "type": "string"
@@ -3543,17 +3321,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "book_cover_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -3763,17 +3535,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -3820,17 +3586,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["conflict"]
                         },
                         "message": {
                           "type": "string"
@@ -4013,17 +3773,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -4070,17 +3824,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -4127,17 +3875,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -4309,17 +4051,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "order_not_found", "not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -4508,17 +4244,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -4565,17 +4295,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -4622,17 +4346,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "order_not_found", "not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -4679,17 +4397,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["conflict"]
                         },
                         "message": {
                           "type": "string"
@@ -4805,17 +4517,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -4862,17 +4568,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -4919,17 +4619,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -5054,17 +4748,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -5111,17 +4799,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -5168,17 +4850,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -5303,17 +4979,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -5360,17 +5030,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -5417,17 +5081,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "export_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -5515,17 +5173,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -5572,17 +5224,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -5629,17 +5275,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found", "export_file_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -5747,17 +5387,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -5804,17 +5438,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -5861,17 +5489,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"
@@ -5962,17 +5584,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authentication_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["unauthorized"]
                         },
                         "message": {
                           "type": "string"
@@ -6019,17 +5635,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["authorization_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["forbidden"]
                         },
                         "message": {
                           "type": "string"
@@ -6076,17 +5686,11 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "invalid_request_error",
-                            "authentication_error",
-                            "authorization_error",
-                            "billing_error",
-                            "rate_limit_error",
-                            "api_error"
-                          ]
+                          "enum": ["invalid_request_error"]
                         },
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["store_not_found"]
                         },
                         "message": {
                           "type": "string"

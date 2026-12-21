@@ -14,12 +14,13 @@
  * Billing always uses the official Stripe SDK — pointed at `vercel-labs/emulate` in local development (`STRIPE_API_HOST` / `STRIPE_API_PORT`) and directly at `api.stripe.com` when configured with a Stripe test or live account. Transactional email supports Console, Resend, or Bird adapters.
  * OpenAPI spec version: 2.0.0
  */
+import type { UpdateAdminUser404ErrorCode } from './updateAdminUser404ErrorCode.ts';
 import type { UpdateAdminUser404ErrorDetailsItem } from './updateAdminUser404ErrorDetailsItem.ts';
 import type { UpdateAdminUser404ErrorType } from './updateAdminUser404ErrorType.ts';
 
 export type UpdateAdminUser404Error = {
   type: UpdateAdminUser404ErrorType;
-  code: string;
+  code: UpdateAdminUser404ErrorCode;
   message: string;
   details?: UpdateAdminUser404ErrorDetailsItem[];
   requestId?: string;
