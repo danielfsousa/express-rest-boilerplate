@@ -11,17 +11,19 @@ import {
 } from './billing.service.ts';
 
 export function createBillingRouter({ db, auth, stripeClient, config }: AppContainer) {
+  const requireMerchant = createRequireMerchantStoreMiddleware({
+    db,
+    auth,
+    permissions: { billing: ['read'] },
+  });
+
   const routes = [
     defineOpenAPIRoute({
       route: {
         ...getStoreBillingRoute,
-        middleware: createRequireMerchantStoreMiddleware({
-          db,
-          auth,
-          permissions: { billing: ['read'] },
-        }),
+        middleware: requireMerchant,
       },
-      handler: async (c) => {
+      async handler(c) {
         const summary = await getStoreBillingSummary(db, c.get('store').id);
         return c.json(summary, 200);
       },

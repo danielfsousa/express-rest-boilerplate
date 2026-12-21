@@ -66,7 +66,7 @@ export interface CloudflareKvNamespace {
 export function createCloudflareKvCache(kv: CloudflareKvNamespace): KeyValueCache {
   return {
     get: (key) => kv.get(key),
-    set: async ({ key, value, ttlSeconds }) => {
+    async set({ key, value, ttlSeconds }) {
       if (typeof ttlSeconds === 'number') {
         await kv.put(key, value, { expirationTtl: ttlSeconds });
         return;

@@ -19,7 +19,7 @@ export function StoreSettingsForm({
       name: initialName,
       threshold: String(initialThreshold),
     },
-    onSubmit: async ({ value }) => {
+    async onSubmit({ value }) {
       const parsedThreshold = Number.parseInt(value.threshold, 10);
       try {
         await updateStore.mutateAsync({

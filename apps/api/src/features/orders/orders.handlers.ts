@@ -32,7 +32,7 @@ export function createOrdersRouter({
   const routes = [
     defineOpenAPIRoute({
       route: createOrderRoute,
-      handler: async (c) => {
+      async handler(c) {
         const { storeSlug } = c.req.valid('param');
         const store = await resolvePublicStore({
           db,
@@ -62,7 +62,7 @@ export function createOrdersRouter({
     }),
     defineOpenAPIRoute({
       route: getOrderRoute,
-      handler: async (c) => {
+      async handler(c) {
         const { storeSlug, orderId } = c.req.valid('param');
         const store = await resolvePublicStore({
           db,
@@ -90,7 +90,7 @@ export function createOrdersRouter({
           permissions: { order: ['read'] },
         }),
       },
-      handler: async (c) => {
+      async handler(c) {
         const items = await listOrdersForStore(db, c.get('store'));
         return c.json({ orders: items }, 200);
       },
@@ -105,7 +105,7 @@ export function createOrdersRouter({
           permissions: { order: ['update'] },
         }),
       },
-      handler: async (c) => {
+      async handler(c) {
         const { orderId } = c.req.valid('param');
         const { status } = c.req.valid('json');
         const result = await updateOrderStatusForStore({

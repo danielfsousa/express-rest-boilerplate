@@ -18,7 +18,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       newPassword: '',
       confirmPassword: '',
     },
-    onSubmit: async ({ value }) => {
+    async onSubmit({ value }) {
       setErrorMessage(null);
       if (!token) {
         setErrorMessage('Missing password reset token. Request a new reset link.');

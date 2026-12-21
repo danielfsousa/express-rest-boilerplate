@@ -23,7 +23,7 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
   const routes = [
     defineOpenAPIRoute({
       route: { ...createBooksExportRoute, middleware: requireCreateExport },
-      handler: async (c) => {
+      async handler(c) {
         const created = await createBooksExportForStore({
           db,
           store: c.get('store'),
@@ -36,7 +36,7 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
     }),
     defineOpenAPIRoute({
       route: { ...listExportsRoute, middleware: requireReadExport },
-      handler: async (c) => {
+      async handler(c) {
         const items = await listExportsForStore({ db, store: c.get('store') });
         return c.json({ items }, 200);
       },
@@ -44,7 +44,7 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
     }),
     defineOpenAPIRoute({
       route: { ...getExportRoute, middleware: requireReadExport },
-      handler: async (c) => {
+      async handler(c) {
         const { exportId } = c.req.valid('param');
         const exp = await getExportForStore({ db, store: c.get('store'), exportId });
         if (!exp) {

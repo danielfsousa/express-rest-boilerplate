@@ -16,7 +16,7 @@ export function BookForm({ storeSlug }: { storeSlug: string }) {
       stock: '10',
       published: true,
     },
-    onSubmit: async ({ value }) => {
+    async onSubmit({ value }) {
       const parsedPrice = Math.round(Number.parseFloat(value.priceDollars) * 100);
       const parsedStock = Number.parseInt(value.stock, 10);
 

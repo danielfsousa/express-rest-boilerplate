@@ -22,7 +22,7 @@ export function useUpdateAdminStorePlan() {
   return useMutation({
     mutationFn: ({ storeSlug, input }: { storeSlug: string; input: AdminUpdateStorePlanInput }) =>
       updateAdminStorePlan(storeSlug, input),
-    onSuccess: async () => {
+    async onSuccess() {
       await queryClient.invalidateQueries({ queryKey: adminKeys.overview });
     },
   });
@@ -33,7 +33,7 @@ export function useUpdateAdminUser() {
   return useMutation({
     mutationFn: ({ userId, input }: { userId: string; input: UpdateAdminUserBody }) =>
       updateAdminUser(userId, input),
-    onSuccess: async () => {
+    async onSuccess() {
       await queryClient.invalidateQueries({ queryKey: adminKeys.overview });
     },
   });
@@ -41,7 +41,7 @@ export function useUpdateAdminUser() {
 
 export function useImpersonateUser() {
   return useMutation({
-    mutationFn: async (userId: string) => {
+    async mutationFn(userId: string) {
       const result = await authClient.admin.impersonateUser({ userId });
       if (result.error) {
         throw new Error(result.error.message ?? 'Failed to impersonate user');

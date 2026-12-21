@@ -35,7 +35,7 @@ export function createServer(options: RuntimeServerOptions): Promise<RuntimeServ
     port: resolvedPort,
     hostname: resolvedHostname,
     url: `http://${resolvedHostname}:${String(resolvedPort)}`,
-    close: async () => {
+    async close() {
       await server.stop(true);
     },
   });

@@ -24,7 +24,7 @@ export function useCreateStore() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateStoreInput) => createStore(input),
-    onSuccess: () => {
+    onSuccess() {
       void queryClient.invalidateQueries({ queryKey: getListStoresQueryKey() });
     },
   });
@@ -34,7 +34,7 @@ export function useUpdateStore(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateStoreBody) => updateStore(storeSlug, input),
-    onSuccess: () => {
+    onSuccess() {
       void queryClient.invalidateQueries({ queryKey: getListStoresQueryKey() });
       void queryClient.invalidateQueries({ queryKey: getGetStoreQueryKey(storeSlug) });
     },

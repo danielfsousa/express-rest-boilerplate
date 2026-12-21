@@ -13,7 +13,7 @@ export function ForgotPasswordForm() {
     defaultValues: {
       email: '',
     },
-    onSubmit: async ({ value }) => {
+    async onSubmit({ value }) {
       setErrorMessage(null);
       try {
         const result = await authClient.requestPasswordReset({

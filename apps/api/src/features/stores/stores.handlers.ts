@@ -21,7 +21,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
   const routes = [
     defineOpenAPIRoute({
       route: getStoreRoute,
-      handler: async (c) => {
+      async handler(c) {
         const { storeSlug } = c.req.valid('param');
         const store = await getStoreBySlug({
           db,
@@ -36,7 +36,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
     }),
     defineOpenAPIRoute({
       route: { ...listStoresRoute, middleware: requireAuth },
-      handler: async (c) => {
+      async handler(c) {
         const stores = await listStoresForUser({
           db,
           userId: c.get('user').id,
@@ -47,7 +47,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
     }),
     defineOpenAPIRoute({
       route: { ...createStoreRoute, middleware: requireAuth },
-      handler: async (c) => {
+      async handler(c) {
         const body = c.req.valid('json');
         const result = await createStoreForUser({
           db,
@@ -65,7 +65,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
     }),
     defineOpenAPIRoute({
       route: { ...updateStoreRoute, middleware: requireAuth },
-      handler: async (c) => {
+      async handler(c) {
         const { storeSlug } = c.req.valid('param');
         const body = c.req.valid('json');
         const result = await updateStoreForUser({

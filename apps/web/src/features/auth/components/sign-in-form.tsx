@@ -14,7 +14,7 @@ export function SignInForm() {
       email: '',
       password: '',
     },
-    onSubmit: async ({ value }) => {
+    async onSubmit({ value }) {
       setErrorMessage(null);
       try {
         const result = await authClient.signIn.email({

@@ -23,7 +23,7 @@ export function initServerSentry(options: InitServerSentryOptions): ServerSentry
   if (!dsn) {
     return {
       enabled: false,
-      flush: async () => {},
+      async flush() {},
     };
   }
 

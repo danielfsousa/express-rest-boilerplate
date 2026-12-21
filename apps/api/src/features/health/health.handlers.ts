@@ -30,7 +30,7 @@ export function createHealthRouter(db: DbClient) {
     }),
     defineOpenAPIRoute({
       route: healthReadyRoute,
-      handler: async (c) => {
+      async handler(c) {
         const ok = await db.ping(DB_PROBE_TIMEOUT_MS);
         if (ok) {
           return c.json(healthReadyResponses.healthy, 200);

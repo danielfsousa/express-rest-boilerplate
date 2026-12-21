@@ -67,7 +67,7 @@ export function create${pascalName}Router() {
   const routes = [
     defineOpenAPIRoute({
       route: list${pascalName}Route,
-      handler: async (c) => {
+      async handler(c) {
         const items = await list${pascalName}Items();
         return c.json({ items }, 200);
       },

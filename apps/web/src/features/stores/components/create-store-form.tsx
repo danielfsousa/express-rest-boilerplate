@@ -13,7 +13,7 @@ export function CreateStoreForm() {
       name: '',
       slug: '',
     },
-    onSubmit: async ({ value }) => {
+    async onSubmit({ value }) {
       try {
         const created = await createStore.mutateAsync({
           name: value.name,

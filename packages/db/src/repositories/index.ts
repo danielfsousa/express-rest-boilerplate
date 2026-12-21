@@ -71,7 +71,7 @@ export async function withTransaction<T>(
     return await fn({
       tx,
       ...base,
-      withStore: async (storeId, storeFn) => {
+      async withStore(storeId, storeFn) {
         await tx.execute(sql`SELECT set_config('app.current_store_id', ${storeId}, true)`);
         return await storeFn(createStoreScopedRepos(tx, storeId));
       },

@@ -16,7 +16,7 @@ export function createAdminRouter({ db, auth }: AppContainer) {
         ...getAdminOverviewRoute,
         middleware: createRequireAdminMiddleware(auth, { platformStore: ['read'] }),
       },
-      handler: async (c) => {
+      async handler(c) {
         const overview = await getAdminOverview(db);
         return c.json(overview, 200);
       },
@@ -27,7 +27,7 @@ export function createAdminRouter({ db, auth }: AppContainer) {
         ...updateAdminStorePlanRoute,
         middleware: createRequireAdminMiddleware(auth, { platformStore: ['managePlan'] }),
       },
-      handler: async (c) => {
+      async handler(c) {
         const { storeSlug } = c.req.valid('param');
         const body = c.req.valid('json');
 
@@ -49,7 +49,7 @@ export function createAdminRouter({ db, auth }: AppContainer) {
         ...updateAdminUserRoute,
         middleware: createRequireAdminMiddleware(auth, { platformUser: ['manage'] }),
       },
-      handler: async (c) => {
+      async handler(c) {
         const { userId } = c.req.valid('param');
         const body = c.req.valid('json');
 

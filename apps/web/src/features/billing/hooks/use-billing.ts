@@ -15,7 +15,7 @@ export function useUpgradeStore(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => upgradeStoreBilling(storeSlug),
-    onSuccess: async () => {
+    async onSuccess() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: getGetStoreBillingQueryKey(storeSlug) }),
         queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) }),

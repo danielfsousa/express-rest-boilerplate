@@ -468,7 +468,7 @@ export function createBirdEmulator(): BirdEmulator {
         publishedVersionNumber: record.publishedVersionNumber,
         languages: [...record.publishedLanguages.keys()],
       })),
-    clear: () => {
+    clear() {
       messages.length = 0;
     },
   };

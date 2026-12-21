@@ -18,7 +18,7 @@ export function CheckoutForm({ storeSlug, bookId }: { storeSlug: string; bookId:
       customerEmail: '',
       quantity: '1',
     },
-    onSubmit: async ({ value }) => {
+    async onSubmit({ value }) {
       const parsedQuantity = Number.parseInt(value.quantity, 10);
       try {
         const order = await createOrder.mutateAsync({

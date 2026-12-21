@@ -126,7 +126,7 @@ async function main(): Promise<void> {
     storage,
     jobQueue,
     realtimeBroker,
-    onWebSocketAdapter: (adapter) => {
+    onWebSocketAdapter(adapter) {
       webSocketAdapter = adapter;
     },
     stripeClient,

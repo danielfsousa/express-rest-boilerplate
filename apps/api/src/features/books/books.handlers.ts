@@ -27,7 +27,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
   const routes = [
     defineOpenAPIRoute({
       route: listBooksRoute,
-      handler: async (c) => {
+      async handler(c) {
         const { storeSlug } = c.req.valid('param');
         const store = await resolvePublicStore({
           db,
@@ -47,7 +47,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
     }),
     defineOpenAPIRoute({
       route: getBookRoute,
-      handler: async (c) => {
+      async handler(c) {
         const { storeSlug, bookId } = c.req.valid('param');
         const store = await resolvePublicStore({
           db,
@@ -77,7 +77,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           permissions: { book: ['create'] },
         }),
       },
-      handler: async (c) => {
+      async handler(c) {
         const body = c.req.valid('json');
         const result = await createBookForStore({
           db,
@@ -101,7 +101,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           permissions: { book: ['update'] },
         }),
       },
-      handler: async (c) => {
+      async handler(c) {
         const { bookId } = c.req.valid('param');
         const body = c.req.valid('json');
         const result = await updateBookForStore({
@@ -127,7 +127,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           permissions: { book: ['delete'] },
         }),
       },
-      handler: async (c) => {
+      async handler(c) {
         const { bookId } = c.req.valid('param');
         const deleted = await deleteBookForStore({ db, store: c.get('store'), bookId, storage });
         if (!deleted) {
@@ -147,7 +147,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           permissions: { book: ['update'] },
         }),
       },
-      handler: async (c) => {
+      async handler(c) {
         const { bookId } = c.req.valid('param');
         const formData = await c.req.formData();
         const fileEntry = formData.get('file');

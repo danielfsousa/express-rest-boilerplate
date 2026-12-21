@@ -50,7 +50,7 @@ export function useCreateBook(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateBookInput) => createBook(storeSlug, input),
-    onSuccess: () => {
+    onSuccess() {
       void queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) });
     },
   });
@@ -61,7 +61,7 @@ export function useUpdateBook(storeSlug: string) {
   return useMutation({
     mutationFn: ({ bookId, input }: { bookId: string; input: UpdateBookBody }) =>
       updateBook(storeSlug, bookId, input),
-    onSuccess: (_data, variables) => {
+    onSuccess(_data, variables) {
       void queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) });
       void queryClient.invalidateQueries({
         queryKey: getGetBookQueryKey(storeSlug, variables.bookId),
@@ -74,7 +74,7 @@ export function useDeleteBook(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (bookId: string) => deleteBook(storeSlug, bookId),
-    onSuccess: () => {
+    onSuccess() {
       void queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) });
     },
   });
@@ -85,7 +85,7 @@ export function useUploadBookCover(storeSlug: string) {
   return useMutation({
     mutationFn: ({ bookId, file }: { bookId: string; file: File }) =>
       uploadBookCover(storeSlug, bookId, { file }),
-    onSuccess: (_data, variables) => {
+    onSuccess(_data, variables) {
       void queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) });
       void queryClient.invalidateQueries({
         queryKey: getGetBookQueryKey(storeSlug, variables.bookId),

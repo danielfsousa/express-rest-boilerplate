@@ -23,7 +23,7 @@ export function useCreateOrder(storeSlug: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateOrderInput) => createOrder(storeSlug, input),
-    onSuccess: () => {
+    onSuccess() {
       void queryClient.invalidateQueries({ queryKey: getListBooksQueryKey(storeSlug) });
       void queryClient.invalidateQueries({ queryKey: getListOrdersQueryKey(storeSlug) });
     },
@@ -35,7 +35,7 @@ export function useUpdateOrderStatus(storeSlug: string) {
   return useMutation({
     mutationFn: ({ orderId, input }: { orderId: string; input: UpdateOrderStatusInput }) =>
       updateOrderStatus(storeSlug, orderId, input),
-    onSuccess: (_data, variables) => {
+    onSuccess(_data, variables) {
       void queryClient.invalidateQueries({ queryKey: getListOrdersQueryKey(storeSlug) });
       void queryClient.invalidateQueries({
         queryKey: getGetOrderQueryKey(storeSlug, variables.orderId),

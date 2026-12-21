@@ -29,7 +29,7 @@ export function createWebSocketAdapter<E extends Env, S extends Schema, BasePath
   const nodeWs = createNodeWebSocket({ app });
   return {
     upgradeWebSocket: nodeWs.upgradeWebSocket,
-    attachServer: (server: unknown) => {
+    attachServer(server: unknown) {
       if (isNodeHttpServer(server)) {
         nodeWs.injectWebSocket(server);
       }
