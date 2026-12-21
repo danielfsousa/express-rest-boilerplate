@@ -86,12 +86,18 @@ export class OrdersRepository extends StoreScopedRepository {
     return updated;
   }
 
-  async updateStatus(orderId: string, status: string) {
+  async updateStatus(orderId: string, expectedStatus: string, status: string) {
     const [updated] = await this.run((tx) =>
       tx
         .update(orders)
         .set({ status, updatedAt: new Date() })
-        .where(and(eq(orders.id, orderId), eq(orders.storeId, this.storeId)))
+        .where(
+          and(
+            eq(orders.id, orderId),
+            eq(orders.storeId, this.storeId),
+            eq(orders.status, expectedStatus),
+          ),
+        )
         .returning(),
     );
     return updated;

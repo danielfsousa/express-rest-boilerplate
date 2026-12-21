@@ -149,7 +149,14 @@ export async function settlePaidOrder({
       return null;
     }
 
-    await repos.orders.updateStatus(orderId, transition.nextState.status);
+    const updated = await repos.orders.updateStatus(
+      orderId,
+      previousStatus,
+      transition.nextState.status,
+    );
+    if (!updated) {
+      return null;
+    }
     const [itemRows, storeRow] = await Promise.all([
       repos.orders.listItemsWithBooks(orderId),
       repos.stores.findById(storeId),
@@ -280,7 +287,14 @@ export async function updateOrderStatusForStore({
       return transition;
     }
 
-    const updated = await repos.orders.updateStatus(orderId, transition.nextState.status);
+    const updated = await repos.orders.updateStatus(
+      orderId,
+      prevStatus,
+      transition.nextState.status,
+    );
+    if (!updated) {
+      return fail('CONFLICT', 'Order status was modified concurrently; please retry');
+    }
     const itemRows = await repos.orders.listItemsWithBooks(orderId);
 
     if (transition.restoreStock) {
@@ -293,7 +307,7 @@ export async function updateOrderStatusForStore({
       ok: true as const,
       prevStatus,
       order: toOrder(
-        updated ?? existing.order,
+        updated,
         { email: existing.customerEmail, name: existing.customerName },
         itemRows.map((entry) => toOrderItem(entry.item, { title: entry.title, sku: entry.sku })),
       ),
