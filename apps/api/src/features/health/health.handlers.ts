@@ -26,7 +26,7 @@ export function createHealthRouter(db: DbClient) {
   return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: healthLiveRoute,
-      handler: (c) => c.json(healthLiveResponse, 200),
+      handler: () => healthLiveResponse,
     }),
     defineApiRoute({
       route: healthReadyRoute,

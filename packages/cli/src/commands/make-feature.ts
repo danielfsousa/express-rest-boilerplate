@@ -68,9 +68,9 @@ export function create${pascalName}Router() {
   return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: list${pascalName}Route,
-      async handler(c) {
+      async handler() {
         const items = await list${pascalName}Items();
-        return c.json({ items }, 200);
+        return { items };
       },
     }),
   ]);

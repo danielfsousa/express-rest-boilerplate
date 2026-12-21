@@ -45,99 +45,95 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
   return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: listBooksRoute,
-      async handler(c) {
-        const { storeSlug } = c.req.valid('param');
+      async handler(c, { param, query }) {
         const store = await resolvePublicStore({
           db,
           auth,
           headers: c.req.raw.headers,
-          storeSlug,
+          storeSlug: param.storeSlug,
         });
         if (!store) {
           return c.json({ error: 'Store not found' }, 404);
         }
 
-        const query = c.req.valid('query');
-        const result = await listBooksForStore({ db, store, query });
-        return c.json(result, 200);
+        return await listBooksForStore({ db, store, query });
       },
     }),
     defineApiRoute({
       route: getBookRoute,
-      async handler(c) {
-        const { storeSlug, bookId } = c.req.valid('param');
+      async handler(c, { param }) {
         const store = await resolvePublicStore({
           db,
           auth,
           headers: c.req.raw.headers,
-          storeSlug,
+          storeSlug: param.storeSlug,
         });
         if (!store) {
           return c.json({ error: 'Store not found' }, 404);
         }
 
-        const book = await getBookForStore({ db, store, bookId });
+        const book = await getBookForStore({ db, store, bookId: param.bookId });
         if (!book) {
           return c.json({ error: 'Book not found' }, 404);
         }
 
-        return c.json(book, 200);
+        return book;
       },
     }),
     defineApiRoute({
       route: createBookRoute,
       middleware: requireCreateBook,
-      async handler(c) {
-        const body = c.req.valid('json');
+      async handler(c, { json }) {
         const result = await createBookForStore({
           db,
           store: c.get('store'),
-          input: body,
+          input: json,
         });
         if (!result.ok) {
           return c.json({ error: result.message }, toHttpStatus(result.code));
         }
 
-        return c.json(result.book, 201);
+        return result.book;
       },
     }),
     defineApiRoute({
       route: updateBookRoute,
       middleware: requireUpdateBook,
-      async handler(c) {
-        const { bookId } = c.req.valid('param');
-        const body = c.req.valid('json');
+      async handler(c, { param, json }) {
         const result = await updateBookForStore({
           db,
           store: c.get('store'),
-          bookId,
-          input: body,
+          bookId: param.bookId,
+          input: json,
         });
         if (!result.ok) {
           return c.json({ error: result.message }, toHttpStatus(result.code));
         }
 
-        return c.json(result.book, 200);
+        return result.book;
       },
     }),
     defineApiRoute({
       route: deleteBookRoute,
       middleware: requireDeleteBook,
-      async handler(c) {
-        const { bookId } = c.req.valid('param');
-        const deleted = await deleteBookForStore({ db, store: c.get('store'), bookId, storage });
+      async handler(c, { param }) {
+        const deleted = await deleteBookForStore({
+          db,
+          store: c.get('store'),
+          bookId: param.bookId,
+          storage,
+        });
         if (!deleted) {
           return c.json({ error: 'Book not found' }, 404);
         }
 
-        return c.json({ deleted: true as const }, 200);
+        return { deleted: true as const };
       },
     }),
     defineApiRoute({
       route: uploadBookCoverRoute,
       middleware: requireUpdateBook,
-      async handler(c) {
-        const { bookId } = c.req.valid('param');
+      async handler(c, { param }) {
         const formData = await c.req.formData();
         const fileEntry = formData.get('file');
         if (!isUploadedFile(fileEntry)) {
@@ -147,7 +143,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         const result = await uploadBookCover({
           db,
           store: c.get('store'),
-          bookId,
+          bookId: param.bookId,
           file: fileEntry,
           storage,
         });
@@ -155,24 +151,23 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           return c.json({ error: result.message }, toHttpStatus(result.code));
         }
 
-        return c.json({ coverKey: result.coverKey, coverUrl: result.coverUrl }, 200);
+        return { coverKey: result.coverKey, coverUrl: result.coverUrl };
       },
     }),
     defineApiRoute({
       route: getBookCoverRoute,
-      async handler(c) {
-        const { storeSlug, bookId } = c.req.valid('param');
+      async handler(c, { param }) {
         const store = await resolvePublicStore({
           db,
           auth,
           headers: c.req.raw.headers,
-          storeSlug,
+          storeSlug: param.storeSlug,
         });
         if (!store) {
           return c.json({ error: 'Store not found' }, 404);
         }
 
-        const cover = await getBookCover({ db, store, bookId, storage });
+        const cover = await getBookCover({ db, store, bookId: param.bookId, storage });
         if (!cover) {
           return c.json({ error: 'Cover not found' }, 404);
         }

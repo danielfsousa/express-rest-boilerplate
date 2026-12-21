@@ -28,8 +28,7 @@ export function createBillingRouter({ db, auth, stripeClient, config }: AppConta
       route: getStoreBillingRoute,
       middleware: requireBillingRead,
       async handler(c) {
-        const summary = await getStoreBillingSummary(db, c.get('store').id);
-        return c.json(summary, 200);
+        return await getStoreBillingSummary(db, c.get('store').id);
       },
     }),
     defineApiRoute({
@@ -37,7 +36,7 @@ export function createBillingRouter({ db, auth, stripeClient, config }: AppConta
       middleware: requireBillingManage,
       async handler(c) {
         const store = c.get('store');
-        const result = await upgradeStoreSubscription({
+        return await upgradeStoreSubscription({
           db,
           stripe: stripeClient,
           storeId: store.id,
@@ -46,7 +45,6 @@ export function createBillingRouter({ db, auth, stripeClient, config }: AppConta
           webOrigin: config.webOrigin,
           storeSlug: store.slug,
         });
-        return c.json(result, 200);
       },
     }),
   ]);

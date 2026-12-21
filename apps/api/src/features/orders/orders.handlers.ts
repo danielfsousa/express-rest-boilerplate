@@ -43,21 +43,19 @@ export function createOrdersRouter({
   return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: createOrderRoute,
-      async handler(c) {
-        const { storeSlug } = c.req.valid('param');
+      async handler(c, { param, json }) {
         const store = await resolvePublicStore({
           db,
-          storeSlug,
+          storeSlug: param.storeSlug,
         });
         if (!store) {
           return c.json({ error: 'Store not found' }, 404);
         }
 
-        const body = c.req.valid('json');
         const result = await createOrderForStore({
           db,
           store,
-          input: body,
+          input: json,
           billing,
           jobQueue,
           realtimeBroker,
@@ -67,27 +65,26 @@ export function createOrdersRouter({
           return c.json({ error: result.message }, toHttpStatus(result.code));
         }
 
-        return c.json(result.order, 201);
+        return result.order;
       },
     }),
     defineApiRoute({
       route: getOrderRoute,
-      async handler(c) {
-        const { storeSlug, orderId } = c.req.valid('param');
+      async handler(c, { param }) {
         const store = await resolvePublicStore({
           db,
-          storeSlug,
+          storeSlug: param.storeSlug,
         });
         if (!store) {
           return c.json({ error: 'Store not found' }, 404);
         }
 
-        const order = await getOrderForStore({ db, store, orderId });
+        const order = await getOrderForStore({ db, store, orderId: param.orderId });
         if (!order) {
           return c.json({ error: 'Order not found' }, 404);
         }
 
-        return c.json(order, 200);
+        return order;
       },
     }),
     defineApiRoute({
@@ -95,20 +92,18 @@ export function createOrdersRouter({
       middleware: requireReadOrders,
       async handler(c) {
         const items = await listOrdersForStore(db, c.get('store'));
-        return c.json({ orders: items }, 200);
+        return { orders: items };
       },
     }),
     defineApiRoute({
       route: updateOrderStatusRoute,
       middleware: requireUpdateOrders,
-      async handler(c) {
-        const { orderId } = c.req.valid('param');
-        const { status } = c.req.valid('json');
+      async handler(c, { param, json }) {
         const result = await updateOrderStatusForStore({
           db,
           store: c.get('store'),
-          orderId,
-          nextStatus: status,
+          orderId: param.orderId,
+          nextStatus: json.status,
           realtimeBroker,
           events,
         });
@@ -116,7 +111,7 @@ export function createOrdersRouter({
           return c.json({ error: result.message }, toHttpStatus(result.code));
         }
 
-        return c.json(result.order, 200);
+        return result.order;
       },
     }),
   ]);

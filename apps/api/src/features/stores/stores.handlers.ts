@@ -22,16 +22,15 @@ export function createStoresRouter({ db, auth }: AppContainer) {
   return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: getStoreRoute,
-      async handler(c) {
-        const { storeSlug } = c.req.valid('param');
+      async handler(c, { param }) {
         const store = await getStoreBySlug({
           db,
-          slug: storeSlug,
+          slug: param.storeSlug,
         });
         if (!store) {
           return c.json({ error: 'Store not found' }, 404);
         }
-        return c.json(store, 200);
+        return store;
       },
     }),
     defineApiRoute({
@@ -42,45 +41,42 @@ export function createStoresRouter({ db, auth }: AppContainer) {
           db,
           userId: c.get('user').id,
         });
-        return c.json({ stores }, 200);
+        return { stores };
       },
     }),
     defineApiRoute({
       route: createStoreRoute,
       middleware: requireAuth,
-      async handler(c) {
-        const body = c.req.valid('json');
+      async handler(c, { json }) {
         const result = await createStoreForUser({
           db,
           userId: c.get('user').id,
-          input: body,
+          input: json,
         });
 
         if (!result.ok) {
           return c.json({ error: result.message }, toHttpStatus(result.code));
         }
 
-        return c.json(result.store, 201);
+        return result.store;
       },
     }),
     defineApiRoute({
       route: updateStoreRoute,
       middleware: requireAuth,
-      async handler(c) {
-        const { storeSlug } = c.req.valid('param');
-        const body = c.req.valid('json');
+      async handler(c, { param, json }) {
         const result = await updateStoreForUser({
           db,
           userId: c.get('user').id,
-          slug: storeSlug,
-          input: body,
+          slug: param.storeSlug,
+          input: json,
         });
 
         if (!result.ok) {
           return c.json({ error: result.message }, toHttpStatus(result.code));
         }
 
-        return c.json(result.store, 200);
+        return result.store;
       },
     }),
   ]);

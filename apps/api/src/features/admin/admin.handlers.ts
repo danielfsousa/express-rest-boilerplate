@@ -25,48 +25,41 @@ export function createAdminRouter({ db, auth }: AppContainer) {
     defineApiRoute({
       route: getAdminOverviewRoute,
       middleware: requireReadPlatformStores,
-      async handler(c) {
-        const overview = await getAdminOverview(db);
-        return c.json(overview, 200);
+      async handler() {
+        return await getAdminOverview(db);
       },
     }),
     defineApiRoute({
       route: updateAdminStorePlanRoute,
       middleware: requireManageStorePlan,
-      async handler(c) {
-        const { storeSlug } = c.req.valid('param');
-        const body = c.req.valid('json');
-
+      async handler(c, { param, json }) {
         const summary = await updateAdminStorePlan({
           db,
-          storeSlug,
-          input: body,
+          storeSlug: param.storeSlug,
+          input: json,
         });
         if (!summary) {
           return c.json({ error: 'Store not found' }, 404);
         }
 
-        return c.json(summary, 200);
+        return summary;
       },
     }),
     defineApiRoute({
       route: updateAdminUserRoute,
       middleware: requireManageUsers,
-      async handler(c) {
-        const { userId } = c.req.valid('param');
-        const body = c.req.valid('json');
-
+      async handler(c, { param, json }) {
         const result = await updateAdminUser({
           db,
           actorUserId: c.get('user').id,
-          userId,
-          input: body,
+          userId: param.userId,
+          input: json,
         });
         if (!result.ok) {
           return c.json({ error: result.message }, toHttpStatus(result.code));
         }
 
-        return c.json(result.user, 200);
+        return result.user;
       },
     }),
   ]);

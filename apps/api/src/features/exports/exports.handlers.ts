@@ -31,13 +31,12 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
       route: createBooksExportRoute,
       middleware: requireCreateExport,
       async handler(c) {
-        const created = await createBooksExportForStore({
+        return await createBooksExportForStore({
           db,
           store: c.get('store'),
           userId: c.get('user').id,
           jobQueue,
         });
-        return c.json(created, 202);
       },
     }),
     defineApiRoute({
@@ -45,28 +44,30 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
       middleware: requireReadExport,
       async handler(c) {
         const items = await listExportsForStore({ db, store: c.get('store') });
-        return c.json({ items }, 200);
+        return { items };
       },
     }),
     defineApiRoute({
       route: getExportRoute,
       middleware: requireReadExport,
-      async handler(c) {
-        const { exportId } = c.req.valid('param');
-        const exp = await getExportForStore({ db, store: c.get('store'), exportId });
+      async handler(c, { param }) {
+        const exp = await getExportForStore({
+          db,
+          store: c.get('store'),
+          exportId: param.exportId,
+        });
         if (!exp) {
           return c.json({ error: 'Export not found' }, 404);
         }
-        return c.json(exp, 200);
+        return exp;
       },
     }),
     defineApiRoute({
       route: downloadExportRoute,
       middleware: requireReadExport,
-      async handler(c) {
-        const { exportId } = c.req.valid('param');
+      async handler(c, { param }) {
         const store = c.get('store');
-        const exp = await getExportForStore({ db, store, exportId });
+        const exp = await getExportForStore({ db, store, exportId: param.exportId });
         if (!exp || !exp.fileKey) {
           return c.json({ error: 'Export file not found' }, 404);
         }
