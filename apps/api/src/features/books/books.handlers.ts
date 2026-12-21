@@ -1,4 +1,4 @@
-import { OpenAPIHono } from '@hono/zod-openapi';
+import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { toHttpStatus } from '#/errors.ts';
 import {
@@ -24,8 +24,10 @@ import {
   uploadBookCover,
 } from './books.service.ts';
 
+type MerchantEnv = { Variables: MerchantStoreVariables };
+
 export function createBooksRouter({ db, auth, storage }: AppContainer) {
-  const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
+  const merchantRouter = new OpenAPIHono<MerchantEnv>();
   merchantRouter.post(
     '/',
     createRequireMerchantStoreMiddleware({ db, auth, permissions: { book: ['create'] } }),
@@ -43,102 +45,131 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
     createRequireMerchantStoreMiddleware({ db, auth, permissions: { book: ['update'] } }),
   );
 
-  const merchantRoutes = merchantRouter
-    .openapi(createBookRoute, async (c) => {
-      const body = c.req.valid('json');
-      const result = await createBookForStore({
-        db,
-        store: c.get('store'),
-        input: body,
-      });
-      if (!result.ok) {
-        return c.json({ error: result.message }, toHttpStatus(result.code));
-      }
+  const merchantRoutes = [
+    defineOpenAPIRoute<typeof createBookRoute, MerchantEnv, true>({
+      route: createBookRoute,
+      handler: async (c) => {
+        const body = c.req.valid('json');
+        const result = await createBookForStore({
+          db,
+          store: c.get('store'),
+          input: body,
+        });
+        if (!result.ok) {
+          return c.json({ error: result.message }, toHttpStatus(result.code));
+        }
 
-      return c.json(result.book, 201);
-    })
-    .openapi(updateBookRoute, async (c) => {
-      const { bookId } = c.req.valid('param');
-      const body = c.req.valid('json');
-      const result = await updateBookForStore({
-        db,
-        store: c.get('store'),
-        bookId,
-        input: body,
-      });
-      if (!result.ok) {
-        return c.json({ error: result.message }, toHttpStatus(result.code));
-      }
+        return c.json(result.book, 201);
+      },
+      addRoute: true,
+    }),
+    defineOpenAPIRoute<typeof updateBookRoute, MerchantEnv, true>({
+      route: updateBookRoute,
+      handler: async (c) => {
+        const { bookId } = c.req.valid('param');
+        const body = c.req.valid('json');
+        const result = await updateBookForStore({
+          db,
+          store: c.get('store'),
+          bookId,
+          input: body,
+        });
+        if (!result.ok) {
+          return c.json({ error: result.message }, toHttpStatus(result.code));
+        }
 
-      return c.json(result.book, 200);
-    })
-    .openapi(deleteBookRoute, async (c) => {
-      const { bookId } = c.req.valid('param');
-      const deleted = await deleteBookForStore({ db, store: c.get('store'), bookId, storage });
-      if (!deleted) {
-        return c.json({ error: 'Book not found' }, 404);
-      }
+        return c.json(result.book, 200);
+      },
+      addRoute: true,
+    }),
+    defineOpenAPIRoute<typeof deleteBookRoute, MerchantEnv, true>({
+      route: deleteBookRoute,
+      handler: async (c) => {
+        const { bookId } = c.req.valid('param');
+        const deleted = await deleteBookForStore({ db, store: c.get('store'), bookId, storage });
+        if (!deleted) {
+          return c.json({ error: 'Book not found' }, 404);
+        }
 
-      return c.json({ deleted: true as const }, 200);
-    })
-    .openapi(uploadBookCoverRoute, async (c) => {
-      const { bookId } = c.req.valid('param');
-      const formData = await c.req.formData();
-      const fileEntry = formData.get('file');
-      if (!isUploadedFile(fileEntry)) {
-        return c.json({ error: 'Missing file field in multipart form data' }, 400);
-      }
+        return c.json({ deleted: true as const }, 200);
+      },
+      addRoute: true,
+    }),
+    defineOpenAPIRoute<typeof uploadBookCoverRoute, MerchantEnv, true>({
+      route: uploadBookCoverRoute,
+      handler: async (c) => {
+        const { bookId } = c.req.valid('param');
+        const formData = await c.req.formData();
+        const fileEntry = formData.get('file');
+        if (!isUploadedFile(fileEntry)) {
+          return c.json({ error: 'Missing file field in multipart form data' }, 400);
+        }
 
-      const result = await uploadBookCover({
-        db,
-        store: c.get('store'),
-        bookId,
-        file: fileEntry,
-        storage,
-      });
-      if (!result.ok) {
-        return c.json({ error: result.message }, toHttpStatus(result.code));
-      }
+        const result = await uploadBookCover({
+          db,
+          store: c.get('store'),
+          bookId,
+          file: fileEntry,
+          storage,
+        });
+        if (!result.ok) {
+          return c.json({ error: result.message }, toHttpStatus(result.code));
+        }
 
-      return c.json({ coverKey: result.coverKey, coverUrl: result.coverUrl }, 200);
-    });
+        return c.json({ coverKey: result.coverKey, coverUrl: result.coverUrl }, 200);
+      },
+      addRoute: true,
+    }),
+  ] as const;
+
+  const publicRoutes = [
+    defineOpenAPIRoute({
+      route: listBooksRoute,
+      handler: async (c) => {
+        const { storeSlug } = c.req.valid('param');
+        const store = await resolvePublicStore({
+          db,
+          auth,
+          headers: c.req.raw.headers,
+          storeSlug,
+        });
+        if (!store) {
+          return c.json({ error: 'Store not found' }, 404);
+        }
+
+        const query = c.req.valid('query');
+        const result = await listBooksForStore({ db, store, query });
+        return c.json(result, 200);
+      },
+      addRoute: true,
+    }),
+    defineOpenAPIRoute({
+      route: getBookRoute,
+      handler: async (c) => {
+        const { storeSlug, bookId } = c.req.valid('param');
+        const store = await resolvePublicStore({
+          db,
+          auth,
+          headers: c.req.raw.headers,
+          storeSlug,
+        });
+        if (!store) {
+          return c.json({ error: 'Store not found' }, 404);
+        }
+
+        const book = await getBookForStore({ db, store, bookId });
+        if (!book) {
+          return c.json({ error: 'Book not found' }, 404);
+        }
+
+        return c.json(book, 200);
+      },
+      addRoute: true,
+    }),
+  ] as const;
 
   return new OpenAPIHono()
-    .openapi(listBooksRoute, async (c) => {
-      const { storeSlug } = c.req.valid('param');
-      const store = await resolvePublicStore({
-        db,
-        auth,
-        headers: c.req.raw.headers,
-        storeSlug,
-      });
-      if (!store) {
-        return c.json({ error: 'Store not found' }, 404);
-      }
-
-      const query = c.req.valid('query');
-      const result = await listBooksForStore({ db, store, query });
-      return c.json(result, 200);
-    })
-    .openapi(getBookRoute, async (c) => {
-      const { storeSlug, bookId } = c.req.valid('param');
-      const store = await resolvePublicStore({
-        db,
-        auth,
-        headers: c.req.raw.headers,
-        storeSlug,
-      });
-      if (!store) {
-        return c.json({ error: 'Store not found' }, 404);
-      }
-
-      const book = await getBookForStore({ db, store, bookId });
-      if (!book) {
-        return c.json({ error: 'Book not found' }, 404);
-      }
-
-      return c.json(book, 200);
-    })
+    .openapiRoutes(publicRoutes)
     .get('/:bookId/cover', async (c) => {
       const store = await resolvePublicStore({
         db,
@@ -169,7 +200,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         },
       });
     })
-    .route('/', merchantRoutes);
+    .route('/', merchantRouter.openapiRoutes(merchantRoutes));
 }
 
 function isUploadedFile(value: unknown): value is File {
