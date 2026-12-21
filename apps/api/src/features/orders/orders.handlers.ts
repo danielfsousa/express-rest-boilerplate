@@ -28,6 +28,16 @@ export function createOrdersRouter({
   events,
 }: AppContainer) {
   const billing = { paymentGateway, webOrigin: config.webOrigin };
+  const requireReadOrders = createRequireMerchantStoreMiddleware({
+    db,
+    auth,
+    permissions: { order: ['read'] },
+  });
+  const requireUpdateOrders = createRequireMerchantStoreMiddleware({
+    db,
+    auth,
+    permissions: { order: ['update'] },
+  });
 
   const routes = [
     defineOpenAPIRoute({
@@ -82,14 +92,7 @@ export function createOrdersRouter({
       addRoute: true,
     }),
     defineOpenAPIRoute({
-      route: {
-        ...listOrdersRoute,
-        middleware: createRequireMerchantStoreMiddleware({
-          db,
-          auth,
-          permissions: { order: ['read'] },
-        }),
-      },
+      route: { ...listOrdersRoute, middleware: requireReadOrders },
       async handler(c) {
         const items = await listOrdersForStore(db, c.get('store'));
         return c.json({ orders: items }, 200);
@@ -97,14 +100,7 @@ export function createOrdersRouter({
       addRoute: true,
     }),
     defineOpenAPIRoute({
-      route: {
-        ...updateOrderStatusRoute,
-        middleware: createRequireMerchantStoreMiddleware({
-          db,
-          auth,
-          permissions: { order: ['update'] },
-        }),
-      },
+      route: { ...updateOrderStatusRoute, middleware: requireUpdateOrders },
       async handler(c) {
         const { orderId } = c.req.valid('param');
         const { status } = c.req.valid('json');

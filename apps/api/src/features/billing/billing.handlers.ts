@@ -11,18 +11,20 @@ import {
 } from './billing.service.ts';
 
 export function createBillingRouter({ db, auth, stripeClient, config }: AppContainer) {
-  const requireMerchant = createRequireMerchantStoreMiddleware({
+  const requireBillingRead = createRequireMerchantStoreMiddleware({
     db,
     auth,
     permissions: { billing: ['read'] },
   });
+  const requireBillingManage = createRequireMerchantStoreMiddleware({
+    db,
+    auth,
+    permissions: { billing: ['manage'] },
+  });
 
   const routes = [
     defineOpenAPIRoute({
-      route: {
-        ...getStoreBillingRoute,
-        middleware: requireMerchant,
-      },
+      route: { ...getStoreBillingRoute, middleware: requireBillingRead },
       async handler(c) {
         const summary = await getStoreBillingSummary(db, c.get('store').id);
         return c.json(summary, 200);
@@ -30,14 +32,7 @@ export function createBillingRouter({ db, auth, stripeClient, config }: AppConta
       addRoute: true,
     }),
     defineOpenAPIRoute({
-      route: {
-        ...upgradeStoreBillingRoute,
-        middleware: createRequireMerchantStoreMiddleware({
-          db,
-          auth,
-          permissions: { billing: ['manage'] },
-        }),
-      },
+      route: { ...upgradeStoreBillingRoute, middleware: requireBillingManage },
       async handler(c) {
         const store = c.get('store');
         const result = await upgradeStoreSubscription({

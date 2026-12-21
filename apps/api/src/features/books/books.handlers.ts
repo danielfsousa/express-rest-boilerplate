@@ -24,6 +24,22 @@ import {
 } from './books.service.ts';
 
 export function createBooksRouter({ db, auth, storage }: AppContainer) {
+  const requireCreateBook = createRequireMerchantStoreMiddleware({
+    db,
+    auth,
+    permissions: { book: ['create'] },
+  });
+  const requireUpdateBook = createRequireMerchantStoreMiddleware({
+    db,
+    auth,
+    permissions: { book: ['update'] },
+  });
+  const requireDeleteBook = createRequireMerchantStoreMiddleware({
+    db,
+    auth,
+    permissions: { book: ['delete'] },
+  });
+
   const routes = [
     defineOpenAPIRoute({
       route: listBooksRoute,
@@ -69,14 +85,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
       addRoute: true,
     }),
     defineOpenAPIRoute({
-      route: {
-        ...createBookRoute,
-        middleware: createRequireMerchantStoreMiddleware({
-          db,
-          auth,
-          permissions: { book: ['create'] },
-        }),
-      },
+      route: { ...createBookRoute, middleware: requireCreateBook },
       async handler(c) {
         const body = c.req.valid('json');
         const result = await createBookForStore({
@@ -93,14 +102,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
       addRoute: true,
     }),
     defineOpenAPIRoute({
-      route: {
-        ...updateBookRoute,
-        middleware: createRequireMerchantStoreMiddleware({
-          db,
-          auth,
-          permissions: { book: ['update'] },
-        }),
-      },
+      route: { ...updateBookRoute, middleware: requireUpdateBook },
       async handler(c) {
         const { bookId } = c.req.valid('param');
         const body = c.req.valid('json');
@@ -119,14 +121,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
       addRoute: true,
     }),
     defineOpenAPIRoute({
-      route: {
-        ...deleteBookRoute,
-        middleware: createRequireMerchantStoreMiddleware({
-          db,
-          auth,
-          permissions: { book: ['delete'] },
-        }),
-      },
+      route: { ...deleteBookRoute, middleware: requireDeleteBook },
       async handler(c) {
         const { bookId } = c.req.valid('param');
         const deleted = await deleteBookForStore({ db, store: c.get('store'), bookId, storage });
@@ -139,14 +134,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
       addRoute: true,
     }),
     defineOpenAPIRoute({
-      route: {
-        ...uploadBookCoverRoute,
-        middleware: createRequireMerchantStoreMiddleware({
-          db,
-          auth,
-          permissions: { book: ['update'] },
-        }),
-      },
+      route: { ...uploadBookCoverRoute, middleware: requireUpdateBook },
       async handler(c) {
         const { bookId } = c.req.valid('param');
         const formData = await c.req.formData();

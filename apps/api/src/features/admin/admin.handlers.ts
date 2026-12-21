@@ -10,12 +10,19 @@ import {
 import { getAdminOverview, updateAdminStorePlan, updateAdminUser } from './admin.service.ts';
 
 export function createAdminRouter({ db, auth }: AppContainer) {
+  const requireReadPlatformStores = createRequireAdminMiddleware(auth, {
+    platformStore: ['read'],
+  });
+  const requireManageStorePlan = createRequireAdminMiddleware(auth, {
+    platformStore: ['managePlan'],
+  });
+  const requireManageUsers = createRequireAdminMiddleware(auth, {
+    platformUser: ['manage'],
+  });
+
   const routes = [
     defineOpenAPIRoute({
-      route: {
-        ...getAdminOverviewRoute,
-        middleware: createRequireAdminMiddleware(auth, { platformStore: ['read'] }),
-      },
+      route: { ...getAdminOverviewRoute, middleware: requireReadPlatformStores },
       async handler(c) {
         const overview = await getAdminOverview(db);
         return c.json(overview, 200);
@@ -23,10 +30,7 @@ export function createAdminRouter({ db, auth }: AppContainer) {
       addRoute: true,
     }),
     defineOpenAPIRoute({
-      route: {
-        ...updateAdminStorePlanRoute,
-        middleware: createRequireAdminMiddleware(auth, { platformStore: ['managePlan'] }),
-      },
+      route: { ...updateAdminStorePlanRoute, middleware: requireManageStorePlan },
       async handler(c) {
         const { storeSlug } = c.req.valid('param');
         const body = c.req.valid('json');
@@ -45,10 +49,7 @@ export function createAdminRouter({ db, auth }: AppContainer) {
       addRoute: true,
     }),
     defineOpenAPIRoute({
-      route: {
-        ...updateAdminUserRoute,
-        middleware: createRequireAdminMiddleware(auth, { platformUser: ['manage'] }),
-      },
+      route: { ...updateAdminUserRoute, middleware: requireManageUsers },
       async handler(c) {
         const { userId } = c.req.valid('param');
         const body = c.req.valid('json');
