@@ -3,8 +3,15 @@ import type { StoreMetadata } from '@starter/contracts';
 import { createStoresRepository } from '@starter/db';
 import type { Database } from '@starter/db';
 import { defineMiddleware } from 'hono/handler';
+import { fail, toHttpStatus } from '../errors.ts';
+import type { DomainResult } from '../errors.ts';
 import { getSessionUser } from '../features/auth/auth.service.ts';
 import type { AuthInstance } from '../features/auth/auth.service.ts';
+import { hasPlatformPermission, hasStorePermission } from '../features/auth/permissions.ts';
+import type {
+  PlatformPermissionRequest,
+  StorePermissionRequest,
+} from '../features/auth/permissions.ts';
 
 export type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
 
@@ -37,9 +44,7 @@ export function parseStoreMetadata(raw: string | null): StoreMetadata {
   }
 }
 
-export type ResolveAuthUserResult =
-  | { ok: true; user: SessionUser }
-  | { ok: false; status: 401; error: string };
+export type ResolveAuthUserResult = DomainResult<{ user: SessionUser }, 'UNAUTHORIZED'>;
 
 export async function resolveAuthenticatedUser(
   auth: AuthInstance,
@@ -47,25 +52,27 @@ export async function resolveAuthenticatedUser(
 ): Promise<ResolveAuthUserResult> {
   const user = await getSessionUser(auth, headers);
   if (!user) {
-    return { ok: false, status: 401, error: 'Authentication required' };
+    return fail('UNAUTHORIZED', 'Authentication required');
   }
   return { ok: true, user };
 }
 
-export type ResolvePlatformAdminResult =
-  | { ok: true; user: SessionUser }
-  | { ok: false; status: 401 | 403; error: string };
+export type ResolvePlatformAdminResult = DomainResult<
+  { user: SessionUser },
+  'UNAUTHORIZED' | 'FORBIDDEN'
+>;
 
 export async function resolvePlatformAdmin(
   auth: AuthInstance,
   headers: Headers,
+  permissions: PlatformPermissionRequest = { platformStore: ['read'] },
 ): Promise<ResolvePlatformAdminResult> {
   const authResult = await resolveAuthenticatedUser(auth, headers);
   if (!authResult.ok) {
     return authResult;
   }
-  if (authResult.user.role !== 'admin') {
-    return { ok: false, status: 403, error: 'Admin role required' };
+  if (!hasPlatformPermission(authResult.user.role, permissions)) {
+    return fail('FORBIDDEN', 'Admin role required');
   }
   return authResult;
 }
@@ -118,17 +125,20 @@ export interface ResolveMerchantStoreParams {
   auth: AuthInstance;
   headers: Headers;
   storeSlug: string;
+  permissions?: StorePermissionRequest | undefined;
 }
 
-export type ResolveMerchantStoreResult =
-  | { ok: true; user: SessionUser; store: ResolvedStoreContext }
-  | { ok: false; status: 401 | 403 | 404; error: string };
+export type ResolveMerchantStoreResult = DomainResult<
+  { user: SessionUser; store: ResolvedStoreContext },
+  'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND'
+>;
 
 export async function resolveMerchantStore({
   db,
   auth,
   headers,
   storeSlug,
+  permissions,
 }: ResolveMerchantStoreParams): Promise<ResolveMerchantStoreResult> {
   const authResult = await resolveAuthenticatedUser(auth, headers);
   if (!authResult.ok) {
@@ -142,10 +152,14 @@ export async function resolveMerchantStore({
     userId: user.id,
   });
   if (!store) {
-    return { ok: false, status: 404, error: 'Store not found' };
+    return fail('NOT_FOUND', 'Store not found');
   }
-  if (!store.isMember && user.role !== 'admin') {
-    return { ok: false, status: 403, error: 'Store membership required' };
+  const isPlatformAdmin = hasPlatformPermission(user.role, { platformStore: ['read'] });
+  if (!store.isMember && !isPlatformAdmin) {
+    return fail('FORBIDDEN', 'Store membership required');
+  }
+  if (permissions && !isPlatformAdmin && !hasStorePermission(store.memberRole, permissions)) {
+    return fail('FORBIDDEN', 'Insufficient store permissions');
   }
 
   return { ok: true, user, store };
@@ -176,18 +190,21 @@ export function createRequireAuthMiddleware(auth: AuthInstance) {
   return defineMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
     const authResult = await resolveAuthenticatedUser(auth, c.req.raw.headers);
     if (!authResult.ok) {
-      return c.json({ error: authResult.error }, authResult.status);
+      return c.json({ error: authResult.message }, toHttpStatus(authResult.code));
     }
     c.set('user', authResult.user);
     await next();
   });
 }
 
-export function createRequireAdminMiddleware(auth: AuthInstance) {
+export function createRequireAdminMiddleware(
+  auth: AuthInstance,
+  permissions?: PlatformPermissionRequest,
+) {
   return defineMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
-    const adminResult = await resolvePlatformAdmin(auth, c.req.raw.headers);
+    const adminResult = await resolvePlatformAdmin(auth, c.req.raw.headers, permissions);
     if (!adminResult.ok) {
-      return c.json({ error: adminResult.error }, adminResult.status);
+      return c.json({ error: adminResult.message }, toHttpStatus(adminResult.code));
     }
     c.set('user', adminResult.user);
     await next();
@@ -197,11 +214,13 @@ export function createRequireAdminMiddleware(auth: AuthInstance) {
 export interface CreateRequireMerchantStoreMiddlewareOptions {
   db: Database;
   auth: AuthInstance;
+  permissions?: StorePermissionRequest | undefined;
 }
 
 export function createRequireMerchantStoreMiddleware({
   db,
   auth,
+  permissions,
 }: CreateRequireMerchantStoreMiddlewareOptions) {
   return defineMiddleware<{ Variables: MerchantStoreVariables }>(async (c, next) => {
     const storeSlug = c.req.param('storeSlug');
@@ -213,9 +232,10 @@ export function createRequireMerchantStoreMiddleware({
       auth,
       headers: c.req.raw.headers,
       storeSlug,
+      permissions,
     });
     if (!ctx.ok) {
-      return c.json({ error: ctx.error }, ctx.status);
+      return c.json({ error: ctx.message }, toHttpStatus(ctx.code));
     }
     c.set('user', ctx.user);
     c.set('store', ctx.store);

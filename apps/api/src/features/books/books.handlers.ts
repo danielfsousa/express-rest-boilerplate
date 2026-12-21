@@ -25,13 +25,23 @@ import {
 } from './books.service.ts';
 
 export function createBooksRouter({ db, auth, storage }: AppContainer) {
-  const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
-
   const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
-  merchantRouter.post('/', requireStore);
-  merchantRouter.patch('/:bookId', requireStore);
-  merchantRouter.delete('/:bookId', requireStore);
-  merchantRouter.post('/:bookId/cover', requireStore);
+  merchantRouter.post(
+    '/',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { book: ['create'] } }),
+  );
+  merchantRouter.patch(
+    '/:bookId',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { book: ['update'] } }),
+  );
+  merchantRouter.delete(
+    '/:bookId',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { book: ['delete'] } }),
+  );
+  merchantRouter.post(
+    '/:bookId/cover',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { book: ['update'] } }),
+  );
 
   const merchantRoutes = merchantRouter
     .openapi(createBookRoute, async (c) => {

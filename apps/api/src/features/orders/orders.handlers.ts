@@ -29,11 +29,15 @@ export function createOrdersRouter({
   events,
 }: AppContainer) {
   const billing = { paymentGateway, webOrigin: config.webOrigin };
-  const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
-
   const merchantRouter = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
-  merchantRouter.get('/', requireStore);
-  merchantRouter.patch('/:orderId/status', requireStore);
+  merchantRouter.get(
+    '/',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { order: ['read'] } }),
+  );
+  merchantRouter.patch(
+    '/:orderId/status',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { order: ['update'] } }),
+  );
 
   const merchantRoutes = merchantRouter
     .openapi(listOrdersRoute, async (c) => {

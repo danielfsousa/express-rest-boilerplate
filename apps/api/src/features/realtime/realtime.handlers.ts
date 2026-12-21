@@ -3,6 +3,7 @@ import type { Order, OrderStatus, RealtimeEvent } from '@starter/contracts';
 import type { Database } from '@starter/db';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
 import type { WebSocketAdapter } from '@starter/runtime/types';
+import { toHttpStatus } from '#/errors.ts';
 import { resolveMerchantStore, resolvePublicStore } from '#/middleware/store-context.ts';
 import { getSessionUser } from '../auth/auth.service.ts';
 import type { AuthInstance } from '../auth/auth.service.ts';
@@ -118,9 +119,10 @@ export function registerRealtimeRoute({
         auth,
         headers: c.req.raw.headers,
         storeSlug,
+        permissions: { order: ['read'] },
       });
       if (!ctx.ok) {
-        return c.json({ error: ctx.error }, ctx.status);
+        return c.json({ error: ctx.message }, toHttpStatus(ctx.code));
       }
       channel = storeOrdersChannel(ctx.store.id);
     }

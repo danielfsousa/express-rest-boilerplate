@@ -17,6 +17,12 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin as adminPlugin, organization as organizationPlugin } from 'better-auth/plugins';
 import type Stripe from 'stripe';
+import {
+  platformAccessControl,
+  platformRoles,
+  storeAccessControl,
+  storeRoles,
+} from './permissions.ts';
 
 export interface SocialOAuthConfig {
   github?: { clientId: string; clientSecret: string } | undefined;
@@ -50,6 +56,8 @@ export function createAuth({
 }: CreateAuthOptions) {
   const plugins = [
     organizationPlugin({
+      ac: storeAccessControl,
+      roles: storeRoles,
       async sendInvitationEmail(data) {
         if (!mailer) {
           return;
@@ -63,7 +71,10 @@ export function createAuth({
         });
       },
     }),
-    adminPlugin(),
+    adminPlugin({
+      ac: platformAccessControl,
+      roles: platformRoles,
+    }),
     ...(stripeClient && stripeWebhookSecret
       ? [
           stripePlugin({

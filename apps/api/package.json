@@ -11,6 +11,11 @@
       "@starter/source": "./src/app.ts",
       "types": "./src/app.ts",
       "default": "./src/app.ts"
+    },
+    "./permissions": {
+      "@starter/source": "./src/features/auth/permissions.ts",
+      "types": "./src/features/auth/permissions.ts",
+      "default": "./src/features/auth/permissions.ts"
     }
   },
   "scripts": {

@@ -10,9 +10,15 @@ import {
 } from './exports.service.ts';
 
 export function createExportsRouter({ db, auth, storage, jobQueue }: AppContainer) {
-  const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
   const router = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
-  router.use('*', requireStore);
+  router.post(
+    '/books',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { export: ['create'] } }),
+  );
+  router.get(
+    '*',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { export: ['read'] } }),
+  );
 
   return router
     .openapi(createBooksExportRoute, async (c) => {

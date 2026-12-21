@@ -11,9 +11,13 @@ import {
 import { getAdminOverview, updateAdminStorePlan, updateAdminUser } from './admin.service.ts';
 
 export function createAdminRouter({ db, auth }: AppContainer) {
-  const requireAdmin = createRequireAdminMiddleware(auth);
   const router = new OpenAPIHono<{ Variables: AuthVariables }>();
-  router.use('*', requireAdmin);
+  router.get('/overview', createRequireAdminMiddleware(auth, { platformStore: ['read'] }));
+  router.patch(
+    '/stores/:storeSlug/plan',
+    createRequireAdminMiddleware(auth, { platformStore: ['managePlan'] }),
+  );
+  router.patch('/users/:userId', createRequireAdminMiddleware(auth, { platformUser: ['manage'] }));
 
   return router
     .openapi(getAdminOverviewRoute, async (c) => {

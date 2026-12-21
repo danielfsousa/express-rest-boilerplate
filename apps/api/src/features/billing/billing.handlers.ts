@@ -12,10 +12,15 @@ import {
 } from './billing.service.ts';
 
 export function createBillingRouter({ db, auth, stripeClient, config, events }: AppContainer) {
-  const requireStore = createRequireMerchantStoreMiddleware({ db, auth });
-
   const storeRoutes = new OpenAPIHono<{ Variables: MerchantStoreVariables }>();
-  storeRoutes.use('*', requireStore);
+  storeRoutes.get(
+    '/',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { billing: ['read'] } }),
+  );
+  storeRoutes.post(
+    '/upgrade',
+    createRequireMerchantStoreMiddleware({ db, auth, permissions: { billing: ['manage'] } }),
+  );
 
   return storeRoutes
     .openapi(getStoreBillingRoute, async (c) => {
