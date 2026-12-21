@@ -1,6 +1,7 @@
-import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import type { HealthLiveResponse, HealthReadyResponse } from '@starter/contracts';
 import type { DbClient } from '@starter/runtime/types';
+import { defineApiRoute } from '#/openapi.ts';
 import { healthLiveRoute, healthReadyRoute } from './health.routes.ts';
 
 const DB_PROBE_TIMEOUT_MS = 2000;
@@ -23,12 +24,11 @@ const healthReadyResponses = {
 
 export function createHealthRouter(db: DbClient) {
   const routes = [
-    defineOpenAPIRoute({
+    defineApiRoute({
       route: healthLiveRoute,
       handler: (c) => c.json(healthLiveResponse, 200),
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
+    defineApiRoute({
       route: healthReadyRoute,
       async handler(c) {
         const ok = await db.ping(DB_PROBE_TIMEOUT_MS);
@@ -38,7 +38,6 @@ export function createHealthRouter(db: DbClient) {
 
         return c.json(healthReadyResponses.degraded, 503);
       },
-      addRoute: true,
     }),
   ] as const;
 

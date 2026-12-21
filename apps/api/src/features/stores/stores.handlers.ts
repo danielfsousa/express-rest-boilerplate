@@ -1,7 +1,8 @@
-import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { toHttpStatus } from '#/errors.ts';
 import { createRequireAuthMiddleware } from '#/middleware/store-context.ts';
+import { defineApiRoute } from '#/openapi.ts';
 import {
   createStoreRoute,
   getStoreRoute,
@@ -19,7 +20,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
   const requireAuth = createRequireAuthMiddleware(auth);
 
   const routes = [
-    defineOpenAPIRoute({
+    defineApiRoute({
       route: getStoreRoute,
       async handler(c) {
         const { storeSlug } = c.req.valid('param');
@@ -32,10 +33,10 @@ export function createStoresRouter({ db, auth }: AppContainer) {
         }
         return c.json(store, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...listStoresRoute, middleware: requireAuth },
+    defineApiRoute({
+      route: listStoresRoute,
+      middleware: requireAuth,
       async handler(c) {
         const stores = await listStoresForUser({
           db,
@@ -43,10 +44,10 @@ export function createStoresRouter({ db, auth }: AppContainer) {
         });
         return c.json({ stores }, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...createStoreRoute, middleware: requireAuth },
+    defineApiRoute({
+      route: createStoreRoute,
+      middleware: requireAuth,
       async handler(c) {
         const body = c.req.valid('json');
         const result = await createStoreForUser({
@@ -61,10 +62,10 @@ export function createStoresRouter({ db, auth }: AppContainer) {
 
         return c.json(result.store, 201);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...updateStoreRoute, middleware: requireAuth },
+    defineApiRoute({
+      route: updateStoreRoute,
+      middleware: requireAuth,
       async handler(c) {
         const { storeSlug } = c.req.valid('param');
         const body = c.req.valid('json');
@@ -81,7 +82,6 @@ export function createStoresRouter({ db, auth }: AppContainer) {
 
         return c.json(result.store, 200);
       },
-      addRoute: true,
     }),
   ] as const;
 

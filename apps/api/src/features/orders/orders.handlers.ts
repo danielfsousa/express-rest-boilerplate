@@ -1,10 +1,11 @@
-import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { toHttpStatus } from '#/errors.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
 } from '#/middleware/store-context.ts';
+import { defineApiRoute } from '#/openapi.ts';
 import {
   createOrderRoute,
   getOrderRoute,
@@ -40,7 +41,7 @@ export function createOrdersRouter({
   });
 
   const routes = [
-    defineOpenAPIRoute({
+    defineApiRoute({
       route: createOrderRoute,
       async handler(c) {
         const { storeSlug } = c.req.valid('param');
@@ -68,9 +69,8 @@ export function createOrdersRouter({
 
         return c.json(result.order, 201);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
+    defineApiRoute({
       route: getOrderRoute,
       async handler(c) {
         const { storeSlug, orderId } = c.req.valid('param');
@@ -89,18 +89,18 @@ export function createOrdersRouter({
 
         return c.json(order, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...listOrdersRoute, middleware: requireReadOrders },
+    defineApiRoute({
+      route: listOrdersRoute,
+      middleware: requireReadOrders,
       async handler(c) {
         const items = await listOrdersForStore(db, c.get('store'));
         return c.json({ orders: items }, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...updateOrderStatusRoute, middleware: requireUpdateOrders },
+    defineApiRoute({
+      route: updateOrderStatusRoute,
+      middleware: requireUpdateOrders,
       async handler(c) {
         const { orderId } = c.req.valid('param');
         const { status } = c.req.valid('json');
@@ -118,7 +118,6 @@ export function createOrdersRouter({
 
         return c.json(result.order, 200);
       },
-      addRoute: true,
     }),
   ] as const;
 

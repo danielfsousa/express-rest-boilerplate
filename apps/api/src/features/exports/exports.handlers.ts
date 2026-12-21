@@ -1,6 +1,7 @@
-import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
+import { defineApiRoute } from '#/openapi.ts';
 import { createBooksExportRoute, getExportRoute, listExportsRoute } from './exports.routes.ts';
 import {
   createBooksExportForStore,
@@ -21,8 +22,9 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
   });
 
   const routes = [
-    defineOpenAPIRoute({
-      route: { ...createBooksExportRoute, middleware: requireCreateExport },
+    defineApiRoute({
+      route: createBooksExportRoute,
+      middleware: requireCreateExport,
       async handler(c) {
         const created = await createBooksExportForStore({
           db,
@@ -32,18 +34,18 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
         });
         return c.json(created, 202);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...listExportsRoute, middleware: requireReadExport },
+    defineApiRoute({
+      route: listExportsRoute,
+      middleware: requireReadExport,
       async handler(c) {
         const items = await listExportsForStore({ db, store: c.get('store') });
         return c.json({ items }, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...getExportRoute, middleware: requireReadExport },
+    defineApiRoute({
+      route: getExportRoute,
+      middleware: requireReadExport,
       async handler(c) {
         const { exportId } = c.req.valid('param');
         const exp = await getExportForStore({ db, store: c.get('store'), exportId });
@@ -52,7 +54,6 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
         }
         return c.json(exp, 200);
       },
-      addRoute: true,
     }),
   ] as const;
 

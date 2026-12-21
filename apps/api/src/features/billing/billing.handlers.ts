@@ -1,8 +1,9 @@
-import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { defineHandler } from 'hono/handler';
 import type { AppContainer } from '#/container.ts';
 import { toHttpStatus } from '#/errors.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
+import { defineApiRoute } from '#/openapi.ts';
 import { getStoreBillingRoute, upgradeStoreBillingRoute } from './billing.routes.ts';
 import {
   getStoreBillingSummary,
@@ -23,16 +24,17 @@ export function createBillingRouter({ db, auth, stripeClient, config }: AppConta
   });
 
   const routes = [
-    defineOpenAPIRoute({
-      route: { ...getStoreBillingRoute, middleware: requireBillingRead },
+    defineApiRoute({
+      route: getStoreBillingRoute,
+      middleware: requireBillingRead,
       async handler(c) {
         const summary = await getStoreBillingSummary(db, c.get('store').id);
         return c.json(summary, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...upgradeStoreBillingRoute, middleware: requireBillingManage },
+    defineApiRoute({
+      route: upgradeStoreBillingRoute,
+      middleware: requireBillingManage,
       async handler(c) {
         const store = c.get('store');
         const result = await upgradeStoreSubscription({
@@ -46,7 +48,6 @@ export function createBillingRouter({ db, auth, stripeClient, config }: AppConta
         });
         return c.json(result, 200);
       },
-      addRoute: true,
     }),
   ] as const;
 

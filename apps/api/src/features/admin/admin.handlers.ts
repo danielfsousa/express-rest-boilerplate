@@ -1,7 +1,8 @@
-import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { toHttpStatus } from '#/errors.ts';
 import { createRequireAdminMiddleware } from '#/middleware/store-context.ts';
+import { defineApiRoute } from '#/openapi.ts';
 import {
   getAdminOverviewRoute,
   updateAdminStorePlanRoute,
@@ -21,16 +22,17 @@ export function createAdminRouter({ db, auth }: AppContainer) {
   });
 
   const routes = [
-    defineOpenAPIRoute({
-      route: { ...getAdminOverviewRoute, middleware: requireReadPlatformStores },
+    defineApiRoute({
+      route: getAdminOverviewRoute,
+      middleware: requireReadPlatformStores,
       async handler(c) {
         const overview = await getAdminOverview(db);
         return c.json(overview, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...updateAdminStorePlanRoute, middleware: requireManageStorePlan },
+    defineApiRoute({
+      route: updateAdminStorePlanRoute,
+      middleware: requireManageStorePlan,
       async handler(c) {
         const { storeSlug } = c.req.valid('param');
         const body = c.req.valid('json');
@@ -46,10 +48,10 @@ export function createAdminRouter({ db, auth }: AppContainer) {
 
         return c.json(summary, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...updateAdminUserRoute, middleware: requireManageUsers },
+    defineApiRoute({
+      route: updateAdminUserRoute,
+      middleware: requireManageUsers,
       async handler(c) {
         const { userId } = c.req.valid('param');
         const body = c.req.valid('json');
@@ -66,7 +68,6 @@ export function createAdminRouter({ db, auth }: AppContainer) {
 
         return c.json(result.user, 200);
       },
-      addRoute: true,
     }),
   ] as const;
 

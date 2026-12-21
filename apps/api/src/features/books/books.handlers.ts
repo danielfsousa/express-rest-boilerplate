@@ -1,10 +1,11 @@
-import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { toHttpStatus } from '#/errors.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
 } from '#/middleware/store-context.ts';
+import { defineApiRoute } from '#/openapi.ts';
 import {
   createBookRoute,
   deleteBookRoute,
@@ -41,7 +42,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
   });
 
   const routes = [
-    defineOpenAPIRoute({
+    defineApiRoute({
       route: listBooksRoute,
       async handler(c) {
         const { storeSlug } = c.req.valid('param');
@@ -59,9 +60,8 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         const result = await listBooksForStore({ db, store, query });
         return c.json(result, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
+    defineApiRoute({
       route: getBookRoute,
       async handler(c) {
         const { storeSlug, bookId } = c.req.valid('param');
@@ -82,10 +82,10 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
 
         return c.json(book, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...createBookRoute, middleware: requireCreateBook },
+    defineApiRoute({
+      route: createBookRoute,
+      middleware: requireCreateBook,
       async handler(c) {
         const body = c.req.valid('json');
         const result = await createBookForStore({
@@ -99,10 +99,10 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
 
         return c.json(result.book, 201);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...updateBookRoute, middleware: requireUpdateBook },
+    defineApiRoute({
+      route: updateBookRoute,
+      middleware: requireUpdateBook,
       async handler(c) {
         const { bookId } = c.req.valid('param');
         const body = c.req.valid('json');
@@ -118,10 +118,10 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
 
         return c.json(result.book, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...deleteBookRoute, middleware: requireDeleteBook },
+    defineApiRoute({
+      route: deleteBookRoute,
+      middleware: requireDeleteBook,
       async handler(c) {
         const { bookId } = c.req.valid('param');
         const deleted = await deleteBookForStore({ db, store: c.get('store'), bookId, storage });
@@ -131,10 +131,10 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
 
         return c.json({ deleted: true as const }, 200);
       },
-      addRoute: true,
     }),
-    defineOpenAPIRoute({
-      route: { ...uploadBookCoverRoute, middleware: requireUpdateBook },
+    defineApiRoute({
+      route: uploadBookCoverRoute,
+      middleware: requireUpdateBook,
       async handler(c) {
         const { bookId } = c.req.valid('param');
         const formData = await c.req.formData();
@@ -156,7 +156,6 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
 
         return c.json({ coverKey: result.coverKey, coverUrl: result.coverUrl }, 200);
       },
-      addRoute: true,
     }),
   ] as const;
 

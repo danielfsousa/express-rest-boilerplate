@@ -59,19 +59,19 @@ export async function list${pascalName}Items(): Promise<Array<${pascalName}Item>
 }
 `;
 
-  const handlersFile = `import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
+  const handlersFile = `import { OpenAPIHono } from '@hono/zod-openapi';
+import { defineApiRoute } from '#/openapi.ts';
 import { list${pascalName}Route } from './${featureName}.routes.ts';
 import { list${pascalName}Items } from './${featureName}.service.ts';
 
 export function create${pascalName}Router() {
   const routes = [
-    defineOpenAPIRoute({
+    defineApiRoute({
       route: list${pascalName}Route,
       async handler(c) {
         const items = await list${pascalName}Items();
         return c.json({ items }, 200);
       },
-      addRoute: true,
     }),
   ] as const;
 

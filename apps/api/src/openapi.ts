@@ -1,3 +1,35 @@
+import { defineOpenAPIRoute } from '@hono/zod-openapi';
+import type { OpenAPIRoute, RouteConfig, RouteHandler } from '@hono/zod-openapi';
+import type { Env, MiddlewareHandler } from 'hono';
+
+export function defineApiRoute<R extends RouteConfig, E extends Env>(def: {
+  route: R;
+  middleware: MiddlewareHandler<E>;
+  handler: RouteHandler<R & { middleware: MiddlewareHandler<E> }>;
+}): OpenAPIRoute<R & { middleware: MiddlewareHandler<E> }, Env, true>;
+export function defineApiRoute<R extends RouteConfig>(def: {
+  route: R;
+  handler: RouteHandler<R>;
+}): OpenAPIRoute<R, Env, true>;
+export function defineApiRoute<R extends RouteConfig, E extends Env = Env>(def: {
+  route: R;
+  middleware?: MiddlewareHandler<E>;
+  handler: RouteHandler<R, E>;
+}) {
+  if (def.middleware) {
+    return defineOpenAPIRoute({
+      route: { ...def.route, middleware: def.middleware },
+      handler: def.handler,
+      addRoute: true,
+    });
+  }
+  return defineOpenAPIRoute({
+    route: def.route,
+    handler: def.handler,
+    addRoute: true,
+  });
+}
+
 export const OPENAPI_DOCUMENT_CONFIG = {
   openapi: '3.1.0',
   info: {
