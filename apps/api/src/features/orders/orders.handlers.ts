@@ -40,7 +40,7 @@ export function createOrdersRouter({
     permissions: { order: ['update'] },
   });
 
-  const routes = [
+  return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: createOrderRoute,
       async handler(c) {
@@ -119,7 +119,5 @@ export function createOrdersRouter({
         return c.json(result.order, 200);
       },
     }),
-  ] as const;
-
-  return new OpenAPIHono().openapiRoutes(routes);
+  ]);
 }

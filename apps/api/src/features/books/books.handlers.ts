@@ -42,7 +42,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
     permissions: { book: ['delete'] },
   });
 
-  const routes = [
+  return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: listBooksRoute,
       async handler(c) {
@@ -186,9 +186,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         });
       },
     }),
-  ] as const;
-
-  return new OpenAPIHono().openapiRoutes(routes);
+  ]);
 }
 
 function isUploadedFile(value: unknown): value is File {

@@ -21,7 +21,7 @@ export function createAdminRouter({ db, auth }: AppContainer) {
     platformUser: ['manage'],
   });
 
-  const routes = [
+  return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: getAdminOverviewRoute,
       middleware: requireReadPlatformStores,
@@ -69,7 +69,5 @@ export function createAdminRouter({ db, auth }: AppContainer) {
         return c.json(result.user, 200);
       },
     }),
-  ] as const;
-
-  return new OpenAPIHono().openapiRoutes(routes);
+  ]);
 }

@@ -23,7 +23,7 @@ export function createBillingRouter({ db, auth, stripeClient, config }: AppConta
     permissions: { billing: ['manage'] },
   });
 
-  const routes = [
+  return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: getStoreBillingRoute,
       middleware: requireBillingRead,
@@ -49,9 +49,7 @@ export function createBillingRouter({ db, auth, stripeClient, config }: AppConta
         return c.json(result, 200);
       },
     }),
-  ] as const;
-
-  return new OpenAPIHono().openapiRoutes(routes);
+  ]);
 }
 
 export function createBillingWebhookRouter({

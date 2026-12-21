@@ -26,7 +26,7 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
     permissions: { export: ['create'] },
   });
 
-  const routes = [
+  return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: createBooksExportRoute,
       middleware: requireCreateExport,
@@ -85,7 +85,5 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
         });
       },
     }),
-  ] as const;
-
-  return new OpenAPIHono().openapiRoutes(routes);
+  ]);
 }

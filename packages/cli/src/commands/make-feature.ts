@@ -65,7 +65,7 @@ import { list${pascalName}Route } from './${featureName}.routes.ts';
 import { list${pascalName}Items } from './${featureName}.service.ts';
 
 export function create${pascalName}Router() {
-  const routes = [
+  return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: list${pascalName}Route,
       async handler(c) {
@@ -73,9 +73,7 @@ export function create${pascalName}Router() {
         return c.json({ items }, 200);
       },
     }),
-  ] as const;
-
-  return new OpenAPIHono().openapiRoutes(routes);
+  ]);
 }
 `;
 

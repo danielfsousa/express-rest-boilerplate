@@ -19,7 +19,7 @@ import {
 export function createStoresRouter({ db, auth }: AppContainer) {
   const requireAuth = createRequireAuthMiddleware(auth);
 
-  const routes = [
+  return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: getStoreRoute,
       async handler(c) {
@@ -83,7 +83,5 @@ export function createStoresRouter({ db, auth }: AppContainer) {
         return c.json(result.store, 200);
       },
     }),
-  ] as const;
-
-  return new OpenAPIHono().openapiRoutes(routes);
+  ]);
 }

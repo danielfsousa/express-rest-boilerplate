@@ -23,7 +23,7 @@ const healthReadyResponses = {
 };
 
 export function createHealthRouter(db: DbClient) {
-  const routes = [
+  return new OpenAPIHono().openapiRoutes([
     defineApiRoute({
       route: healthLiveRoute,
       handler: (c) => c.json(healthLiveResponse, 200),
@@ -39,7 +39,5 @@ export function createHealthRouter(db: DbClient) {
         return c.json(healthReadyResponses.degraded, 503);
       },
     }),
-  ] as const;
-
-  return new OpenAPIHono().openapiRoutes(routes);
+  ]);
 }
