@@ -3,7 +3,6 @@ import { defineHandler } from 'hono/handler';
 import type { AppContainer } from '#/container.ts';
 import { toHttpStatus } from '#/errors.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
-import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
 import { getStoreBillingRoute, upgradeStoreBillingRoute } from './billing.routes.ts';
 import {
   getStoreBillingSummary,
@@ -11,31 +10,33 @@ import {
   verifyAndProcessStripeWebhook,
 } from './billing.service.ts';
 
-type MerchantEnv = { Variables: MerchantStoreVariables };
-
 export function createBillingRouter({ db, auth, stripeClient, config }: AppContainer) {
-  const storeRoutes = new OpenAPIHono<MerchantEnv>();
-  storeRoutes.get(
-    '/',
-    createRequireMerchantStoreMiddleware({ db, auth, permissions: { billing: ['read'] } }),
-  );
-  storeRoutes.post(
-    '/upgrade',
-    createRequireMerchantStoreMiddleware({ db, auth, permissions: { billing: ['manage'] } }),
-  );
-
   const routes = [
-    defineOpenAPIRoute<typeof getStoreBillingRoute, MerchantEnv, true>({
-      route: getStoreBillingRoute,
+    defineOpenAPIRoute({
+      route: {
+        ...getStoreBillingRoute,
+        middleware: createRequireMerchantStoreMiddleware({
+          db,
+          auth,
+          permissions: { billing: ['read'] },
+        }),
+      },
       handler: async (c) => {
         const summary = await getStoreBillingSummary(db, c.get('store').id);
         return c.json(summary, 200);
       },
       addRoute: true,
     }),
-    defineOpenAPIRoute<typeof upgradeStoreBillingRoute, MerchantEnv, true>({
-      route: upgradeStoreBillingRoute,
-      handler: async (c) => {
+    defineOpenAPIRoute({
+      route: {
+        ...upgradeStoreBillingRoute,
+        middleware: createRequireMerchantStoreMiddleware({
+          db,
+          auth,
+          permissions: { billing: ['manage'] },
+        }),
+      },
+      async handler(c) {
         const store = c.get('store');
         const result = await upgradeStoreSubscription({
           db,
@@ -52,7 +53,7 @@ export function createBillingRouter({ db, auth, stripeClient, config }: AppConta
     }),
   ] as const;
 
-  return storeRoutes.openapiRoutes(routes);
+  return new OpenAPIHono().openapiRoutes(routes);
 }
 
 export function createBillingWebhookRouter({

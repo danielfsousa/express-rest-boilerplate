@@ -5,7 +5,6 @@ import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
 } from '#/middleware/store-context.ts';
-import type { MerchantStoreVariables } from '#/middleware/store-context.ts';
 import {
   createOrderRoute,
   getOrderRoute,
@@ -19,8 +18,6 @@ import {
   updateOrderStatusForStore,
 } from './orders.service.ts';
 
-type MerchantEnv = { Variables: MerchantStoreVariables };
-
 export function createOrdersRouter({
   db,
   auth,
@@ -31,49 +28,8 @@ export function createOrdersRouter({
   events,
 }: AppContainer) {
   const billing = { paymentGateway, webOrigin: config.webOrigin };
-  const merchantRouter = new OpenAPIHono<MerchantEnv>();
-  merchantRouter.get(
-    '/',
-    createRequireMerchantStoreMiddleware({ db, auth, permissions: { order: ['read'] } }),
-  );
-  merchantRouter.patch(
-    '/:orderId/status',
-    createRequireMerchantStoreMiddleware({ db, auth, permissions: { order: ['update'] } }),
-  );
 
-  const merchantRoutes = [
-    defineOpenAPIRoute<typeof listOrdersRoute, MerchantEnv, true>({
-      route: listOrdersRoute,
-      handler: async (c) => {
-        const items = await listOrdersForStore(db, c.get('store'));
-        return c.json({ orders: items }, 200);
-      },
-      addRoute: true,
-    }),
-    defineOpenAPIRoute<typeof updateOrderStatusRoute, MerchantEnv, true>({
-      route: updateOrderStatusRoute,
-      handler: async (c) => {
-        const { orderId } = c.req.valid('param');
-        const { status } = c.req.valid('json');
-        const result = await updateOrderStatusForStore({
-          db,
-          store: c.get('store'),
-          orderId,
-          nextStatus: status,
-          realtimeBroker,
-          events,
-        });
-        if (!result.ok) {
-          return c.json({ error: result.message }, toHttpStatus(result.code));
-        }
-
-        return c.json(result.order, 200);
-      },
-      addRoute: true,
-    }),
-  ] as const;
-
-  const publicRoutes = [
+  const routes = [
     defineOpenAPIRoute({
       route: createOrderRoute,
       handler: async (c) => {
@@ -125,9 +81,50 @@ export function createOrdersRouter({
       },
       addRoute: true,
     }),
+    defineOpenAPIRoute({
+      route: {
+        ...listOrdersRoute,
+        middleware: createRequireMerchantStoreMiddleware({
+          db,
+          auth,
+          permissions: { order: ['read'] },
+        }),
+      },
+      handler: async (c) => {
+        const items = await listOrdersForStore(db, c.get('store'));
+        return c.json({ orders: items }, 200);
+      },
+      addRoute: true,
+    }),
+    defineOpenAPIRoute({
+      route: {
+        ...updateOrderStatusRoute,
+        middleware: createRequireMerchantStoreMiddleware({
+          db,
+          auth,
+          permissions: { order: ['update'] },
+        }),
+      },
+      handler: async (c) => {
+        const { orderId } = c.req.valid('param');
+        const { status } = c.req.valid('json');
+        const result = await updateOrderStatusForStore({
+          db,
+          store: c.get('store'),
+          orderId,
+          nextStatus: status,
+          realtimeBroker,
+          events,
+        });
+        if (!result.ok) {
+          return c.json({ error: result.message }, toHttpStatus(result.code));
+        }
+
+        return c.json(result.order, 200);
+      },
+      addRoute: true,
+    }),
   ] as const;
 
-  return new OpenAPIHono()
-    .openapiRoutes(publicRoutes)
-    .route('/', merchantRouter.openapiRoutes(merchantRoutes));
+  return new OpenAPIHono().openapiRoutes(routes);
 }

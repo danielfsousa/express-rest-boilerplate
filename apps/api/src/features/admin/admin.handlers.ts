@@ -2,7 +2,6 @@ import { OpenAPIHono, defineOpenAPIRoute } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { toHttpStatus } from '#/errors.ts';
 import { createRequireAdminMiddleware } from '#/middleware/store-context.ts';
-import type { AuthVariables } from '#/middleware/store-context.ts';
 import {
   getAdminOverviewRoute,
   updateAdminStorePlanRoute,
@@ -10,28 +9,24 @@ import {
 } from './admin.routes.ts';
 import { getAdminOverview, updateAdminStorePlan, updateAdminUser } from './admin.service.ts';
 
-type AdminEnv = { Variables: AuthVariables };
-
 export function createAdminRouter({ db, auth }: AppContainer) {
-  const router = new OpenAPIHono<AdminEnv>();
-  router.get('/overview', createRequireAdminMiddleware(auth, { platformStore: ['read'] }));
-  router.patch(
-    '/stores/:storeSlug/plan',
-    createRequireAdminMiddleware(auth, { platformStore: ['managePlan'] }),
-  );
-  router.patch('/users/:userId', createRequireAdminMiddleware(auth, { platformUser: ['manage'] }));
-
   const routes = [
-    defineOpenAPIRoute<typeof getAdminOverviewRoute, AdminEnv, true>({
-      route: getAdminOverviewRoute,
+    defineOpenAPIRoute({
+      route: {
+        ...getAdminOverviewRoute,
+        middleware: createRequireAdminMiddleware(auth, { platformStore: ['read'] }),
+      },
       handler: async (c) => {
         const overview = await getAdminOverview(db);
         return c.json(overview, 200);
       },
       addRoute: true,
     }),
-    defineOpenAPIRoute<typeof updateAdminStorePlanRoute, AdminEnv, true>({
-      route: updateAdminStorePlanRoute,
+    defineOpenAPIRoute({
+      route: {
+        ...updateAdminStorePlanRoute,
+        middleware: createRequireAdminMiddleware(auth, { platformStore: ['managePlan'] }),
+      },
       handler: async (c) => {
         const { storeSlug } = c.req.valid('param');
         const body = c.req.valid('json');
@@ -49,8 +44,11 @@ export function createAdminRouter({ db, auth }: AppContainer) {
       },
       addRoute: true,
     }),
-    defineOpenAPIRoute<typeof updateAdminUserRoute, AdminEnv, true>({
-      route: updateAdminUserRoute,
+    defineOpenAPIRoute({
+      route: {
+        ...updateAdminUserRoute,
+        middleware: createRequireAdminMiddleware(auth, { platformUser: ['manage'] }),
+      },
       handler: async (c) => {
         const { userId } = c.req.valid('param');
         const body = c.req.valid('json');
@@ -71,5 +69,5 @@ export function createAdminRouter({ db, auth }: AppContainer) {
     }),
   ] as const;
 
-  return router.openapiRoutes(routes);
+  return new OpenAPIHono().openapiRoutes(routes);
 }
