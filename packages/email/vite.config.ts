@@ -7,7 +7,7 @@ export default defineConfig({
     },
     outDir: 'dist/templates',
     format: 'esm',
-    dts: true,
+    dts: false,
     deps: {
       alwaysBundle: [/^@starter\/ui/],
     },
