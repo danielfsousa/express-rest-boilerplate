@@ -10,8 +10,7 @@ export class UsersRepository {
   }
 
   async findById(userId: string) {
-    const [row] = await this.db.select().from(user).where(eq(user.id, userId)).limit(1);
-    return row;
+    return await this.db.query.user.findFirst({ where: { id: userId } });
   }
 
   async updateById(userId: string, patch: Partial<typeof user.$inferInsert>) {

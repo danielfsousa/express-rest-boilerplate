@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { DbExecutor } from '../client.ts';
 import { storeExports } from '../schema/index.ts';
 import { StoreScopedRepository } from './shared.ts';
@@ -20,24 +20,20 @@ export class ExportsRepository extends StoreScopedRepository {
   }
 
   async findById(exportId: string) {
-    const [row] = await this.run((tx) =>
-      tx
-        .select()
-        .from(storeExports)
-        .where(and(eq(storeExports.id, exportId), eq(storeExports.storeId, this.storeId)))
-        .limit(1),
+    return await this.run((tx) =>
+      tx.query.storeExports.findFirst({
+        where: { id: exportId, storeId: this.storeId },
+      }),
     );
-    return row;
   }
 
   async list(limit = 25) {
     return await this.run((tx) =>
-      tx
-        .select()
-        .from(storeExports)
-        .where(eq(storeExports.storeId, this.storeId))
-        .orderBy(desc(storeExports.createdAt))
-        .limit(limit),
+      tx.query.storeExports.findMany({
+        where: { storeId: this.storeId },
+        orderBy: { createdAt: 'desc' },
+        limit,
+      }),
     );
   }
 

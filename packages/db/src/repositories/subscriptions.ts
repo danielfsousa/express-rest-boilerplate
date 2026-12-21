@@ -10,12 +10,9 @@ export class SubscriptionsRepository {
   }
 
   async findByStoreId(storeId: string) {
-    const [row] = await this.db
-      .select()
-      .from(subscription)
-      .where(eq(subscription.referenceId, storeId))
-      .limit(1);
-    return row;
+    return await this.db.query.subscription.findFirst({
+      where: { referenceId: storeId },
+    });
   }
 
   async upsertForStore(params: {

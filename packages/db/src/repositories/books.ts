@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, sql } from 'drizzle-orm';
+import { and, eq, gte, sql } from 'drizzle-orm';
 import type { DbExecutor } from '../client.ts';
 import { books } from '../schema/index.ts';
 import { StoreScopedRepository } from './shared.ts';
@@ -6,32 +6,29 @@ import type { StoreRepositoryOptions } from './shared.ts';
 
 export class BooksRepository extends StoreScopedRepository {
   async findById(bookId: string) {
-    const [row] = await this.run((tx) =>
-      tx
-        .select()
-        .from(books)
-        .where(and(eq(books.id, bookId), eq(books.storeId, this.storeId)))
-        .limit(1),
+    return await this.run((tx) =>
+      tx.query.books.findFirst({
+        where: { id: bookId, storeId: this.storeId },
+      }),
     );
-    return row;
   }
 
   async listAllOrdered() {
     return await this.run((tx) =>
-      tx
-        .select({
-          id: books.id,
-          sku: books.sku,
-          title: books.title,
-          author: books.author,
-          priceCents: books.priceCents,
-          currency: books.currency,
-          stock: books.stock,
-          published: books.published,
-        })
-        .from(books)
-        .where(eq(books.storeId, this.storeId))
-        .orderBy(asc(books.createdAt)),
+      tx.query.books.findMany({
+        where: { storeId: this.storeId },
+        columns: {
+          id: true,
+          sku: true,
+          title: true,
+          author: true,
+          priceCents: true,
+          currency: true,
+          stock: true,
+          published: true,
+        },
+        orderBy: { createdAt: 'asc' },
+      }),
     );
   }
 

@@ -11,40 +11,22 @@ export class StoresRepository {
   }
 
   async findBySlug(slug: string) {
-    const [row] = await this.db
-      .select()
-      .from(organization)
-      .where(eq(organization.slug, slug))
-      .limit(1);
-    return row;
+    return await this.db.query.organization.findFirst({ where: { slug } });
   }
 
   async findById(storeId: string) {
-    const [row] = await this.db
-      .select()
-      .from(organization)
-      .where(eq(organization.id, storeId))
-      .limit(1);
-    return row;
+    return await this.db.query.organization.findFirst({ where: { id: storeId } });
   }
 
   async findDefaultStore() {
     await ensureDefaultStore(this.db);
-    const [row] = await this.db
-      .select()
-      .from(organization)
-      .where(eq(organization.id, DEFAULT_STORE_ID))
-      .limit(1);
-    return row;
+    return await this.db.query.organization.findFirst({ where: { id: DEFAULT_STORE_ID } });
   }
 
   async findMembership(storeId: string, userId: string) {
-    const [row] = await this.db
-      .select()
-      .from(member)
-      .where(and(eq(member.organizationId, storeId), eq(member.userId, userId)))
-      .limit(1);
-    return row;
+    return await this.db.query.member.findFirst({
+      where: { organizationId: storeId, userId },
+    });
   }
 
   async listForUser(userId: string) {
