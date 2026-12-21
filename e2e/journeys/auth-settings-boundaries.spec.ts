@@ -46,6 +46,10 @@ test.describe('J4: Auth Recovery, Settings & Error Boundaries', () => {
 
     await page.goto('/settings');
     await expect(page.getByText('merchant@blueprint.test')).toBeVisible();
+    await page.getByRole('button', { name: 'Dark', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click();
     await page.waitForURL('/');
 

@@ -10,6 +10,7 @@ import { Section } from './section.tsx';
 import { Switch } from './switch.tsx';
 import { TextArea } from './text-area.tsx';
 import { TextInput } from './text-input.tsx';
+import { StarterThemeProvider } from '../starter-theme-provider.tsx';
 import { Theme, useTheme } from './theme.tsx';
 
 if (globalThis.PointerEvent === undefined) {
@@ -119,5 +120,37 @@ describe('@starter/ui Tailwind v4 + Base UI primitives', () => {
       </Theme>,
     );
     expect(screen.getByRole('button', { name: 'mode:light' })).toBeTruthy();
+  });
+
+  test('StarterThemeProvider persists uncontrolled theme to localStorage and respects same-tab clear', () => {
+    window.localStorage.removeItem('starter-theme');
+
+    const { unmount } = render(
+      <StarterThemeProvider>
+        <ThemeToggleProbe />
+      </StarterThemeProvider>,
+    );
+
+    expect(screen.getByRole('button', { name: 'mode:system' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'mode:system' }));
+    expect(screen.getByRole('button', { name: 'mode:dark' })).toBeTruthy();
+    expect(window.localStorage.getItem('starter-theme')).toBe('dark');
+    unmount();
+
+    const restored = render(
+      <StarterThemeProvider>
+        <ThemeToggleProbe />
+      </StarterThemeProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'mode:dark' })).toBeTruthy();
+    restored.unmount();
+
+    window.localStorage.removeItem('starter-theme');
+    render(
+      <StarterThemeProvider>
+        <ThemeToggleProbe />
+      </StarterThemeProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'mode:system' })).toBeTruthy();
   });
 });

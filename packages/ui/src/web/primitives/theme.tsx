@@ -139,14 +139,16 @@ function readStoredTheme(): ThemeMode | null {
 }
 
 function writeStoredTheme(mode: ThemeMode): void {
-  inMemoryTheme = mode;
   if (typeof window === 'undefined') {
+    inMemoryTheme = mode;
     return;
   }
   try {
     window.localStorage.setItem(STORAGE_KEY, mode);
+    inMemoryTheme = null;
   } catch {
     // Storage unavailable (restricted context); inMemoryTheme holds the selection.
+    inMemoryTheme = mode;
   }
 }
 

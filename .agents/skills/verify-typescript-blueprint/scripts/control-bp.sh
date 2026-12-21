@@ -58,6 +58,9 @@ start_bg_process() {
 }
 
 cleanup_pids_file() {
+  local API_PID=''
+  local WEB_PID=''
+  local WORKER_PID=''
   if [ -f "${PID_FILE}" ]; then
     # shellcheck disable=SC1090
     source "${PID_FILE}"
@@ -69,6 +72,9 @@ cleanup_pids_file() {
 
 cmd_launch() {
   if [ -f "${PID_FILE}" ]; then
+    local API_PID=''
+    local WEB_PID=''
+    local WORKER_PID=''
     # shellcheck disable=SC1090
     source "${PID_FILE}"
     for var in API_PID WEB_PID WORKER_PID; do

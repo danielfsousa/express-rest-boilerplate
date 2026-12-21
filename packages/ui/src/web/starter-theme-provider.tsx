@@ -8,6 +8,9 @@ export interface StarterThemeProviderProps {
 }
 
 /** Root Starter Stone theme provider wrapping the web app and Storybook stories. */
-export function StarterThemeProvider({ mode = 'system', children }: StarterThemeProviderProps) {
-  return <Theme mode={mode}>{children}</Theme>;
+export function StarterThemeProvider({ mode, children }: StarterThemeProviderProps) {
+  if (mode !== undefined) {
+    return <Theme mode={mode}>{children}</Theme>;
+  }
+  return <Theme>{children}</Theme>;
 }
