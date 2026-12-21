@@ -3,11 +3,16 @@ pre-commit:
   commands:
     fmt:
       glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,yml,yaml,css,md}'
-      exclude: '(^pnpm-lock\.yaml$|^\.agents/|^\.claude/)'
-      run: pnpm exec vp fmt --check {staged_files}
+      exclude:
+        - 'pnpm-lock.yaml'
+        - '.agents/**'
+        - '.claude/**'
+      run: pnpm exec vp fmt --check --no-error-on-unmatched-pattern {staged_files}
     lint:
       glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
-      exclude: '(^\.agents/|^\.claude/)'
+      exclude:
+        - '.agents/**'
+        - '.claude/**'
       run: pnpm exec vp lint {staged_files}
     typecheck:
       glob: '*.{ts,tsx,mts,cts}'
