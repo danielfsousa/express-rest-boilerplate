@@ -53,6 +53,37 @@ export const DOMAIN_ERROR_TYPE: Record<DomainErrorCode, ApiErrorType> = {
   SERVICE_UNAVAILABLE: 'api_error',
 };
 
+export const API_ERROR_EXAMPLES = {
+  unauthorized: {
+    error: {
+      type: 'authentication_error',
+      code: 'unauthorized',
+      message: 'Authentication required',
+    },
+  },
+  forbidden: {
+    error: {
+      type: 'authorization_error',
+      code: 'forbidden',
+      message: 'You do not have permission to perform this action',
+    },
+  },
+  planLimitExceeded: {
+    error: {
+      type: 'billing_error',
+      code: 'plan_limit_exceeded',
+      message: 'Free plan is limited to 25 published books. Upgrade to Pro for unlimited books.',
+    },
+  },
+  payloadTooLarge: {
+    error: {
+      type: 'invalid_request_error',
+      code: 'payload_too_large',
+      message: 'Cover image exceeds the 5 MB upload limit',
+    },
+  },
+} as const satisfies Record<string, ErrorResponse>;
+
 export interface FormatErrorParams {
   type?: ApiErrorType | undefined;
   code: string;

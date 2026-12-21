@@ -15,10 +15,6 @@
  * OpenAPI spec version: 2.0.0
  */
 import {
-  faker
-} from '@faker-js/faker';
-
-import {
   HttpResponse,
   delay,
   http
@@ -35,13 +31,13 @@ import type {
 } from '../model';
 
 
-export const getCreateBooksExportResponseMock = (overrideResponse: Partial<Extract<CreateBooksExport202, object>> = {}): CreateBooksExport202 => ({id: faker.string.uuid(), storeId: faker.string.alpha({length: {min: 10, max: 20}}), requestedByUserId: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.helpers.arrayElement(['queued','processing','completed','failed'] as const), fileKey: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), downloadUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), createdAt: faker.string.alpha({length: {min: 10, max: 20}}), completedAt: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
+export const getCreateBooksExportResponseMock = (): CreateBooksExport202 => ({"id":"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d","storeId":"org_01J9X8K2M4N5P6Q7R8S9T0V1W2","requestedByUserId":"usr_01J9X8K2M4N5P6Q7R8S9T0V1W2","status":"queued","fileKey":null,"downloadUrl":null,"createdAt":"2026-01-15T12:00:00.000Z","completedAt":null})
 
-export const getListStoreExportsResponseMock = (overrideResponse: Partial<Extract<ListStoreExports200, object>> = {}): ListStoreExports200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.uuid(), storeId: faker.string.alpha({length: {min: 10, max: 20}}), requestedByUserId: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.helpers.arrayElement(['queued','processing','completed','failed'] as const), fileKey: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), downloadUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), createdAt: faker.string.alpha({length: {min: 10, max: 20}}), completedAt: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null])})), ...overrideResponse})
+export const getListStoreExportsResponseMock = (): ListStoreExports200 => ({"items":[{"id":"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d","storeId":"org_01J9X8K2M4N5P6Q7R8S9T0V1W2","requestedByUserId":"usr_01J9X8K2M4N5P6Q7R8S9T0V1W2","status":"completed","fileKey":"stores/org_01J9X8K2M4N5P6Q7R8S9T0V1W2/exports/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d.csv","downloadUrl":"/api/v1/stores/acme-books/exports/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d/download","createdAt":"2026-01-15T12:00:00.000Z","completedAt":"2026-01-15T12:00:04.000Z"}]})
 
-export const getGetStoreExportResponseMock = (overrideResponse: Partial<Extract<GetStoreExport200, object>> = {}): GetStoreExport200 => ({id: faker.string.uuid(), storeId: faker.string.alpha({length: {min: 10, max: 20}}), requestedByUserId: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.helpers.arrayElement(['queued','processing','completed','failed'] as const), fileKey: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), downloadUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), createdAt: faker.string.alpha({length: {min: 10, max: 20}}), completedAt: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
+export const getGetStoreExportResponseMock = (): GetStoreExport200 => ({"id":"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d","storeId":"org_01J9X8K2M4N5P6Q7R8S9T0V1W2","requestedByUserId":"usr_01J9X8K2M4N5P6Q7R8S9T0V1W2","status":"completed","fileKey":"stores/org_01J9X8K2M4N5P6Q7R8S9T0V1W2/exports/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d.csv","downloadUrl":"/api/v1/stores/acme-books/exports/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d/download","createdAt":"2026-01-15T12:00:00.000Z","completedAt":"2026-01-15T12:00:04.000Z"})
 
-export const getDownloadStoreExportResponseMock = (): string => (faker.word.sample())
+export const getDownloadStoreExportResponseMock = (): string => ("sku,title,author,priceCents,currency,stock,published\nDDIA-001,\"Designing Data-Intensive Applications\",\"Martin Kleppmann\",4499,USD,18,true\n")
 
 
 export const getCreateBooksExportMockHandler = (overrideResponse?: CreateBooksExport202 | ((info: Parameters<HttpResponseResolver<{ storeSlug: string }>>[0]) => Promise<CreateBooksExport202> | CreateBooksExport202), options?: RequestHandlerOptions) => {

@@ -60,6 +60,9 @@
             "description": "Process is alive",
             "content": {
               "application/json": {
+                "example": {
+                  "status": "ok"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -86,6 +89,12 @@
             "description": "Database connection is healthy",
             "content": {
               "application/json": {
+                "example": {
+                  "status": "ok",
+                  "checks": {
+                    "database": "ok"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -113,6 +122,12 @@
             "description": "Database connection is unavailable",
             "content": {
               "application/json": {
+                "example": {
+                  "status": "degraded",
+                  "checks": {
+                    "database": "error"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -149,6 +164,39 @@
             "description": "Platform admin overview",
             "content": {
               "application/json": {
+                "example": {
+                  "totalStores": 1,
+                  "activeProStores": 1,
+                  "totalUsers": 1,
+                  "totalOrders": 128,
+                  "totalRevenueCents": 549900,
+                  "stores": [
+                    {
+                      "id": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "slug": "acme-books",
+                      "name": "Acme Books",
+                      "plan": "pro",
+                      "subscriptionStatus": "active",
+                      "memberCount": 3,
+                      "publishedBookCount": 42,
+                      "orderCount": 128,
+                      "revenueCents": 549900,
+                      "createdAt": "2026-01-10T09:00:00.000Z"
+                    }
+                  ],
+                  "users": [
+                    {
+                      "id": "usr_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "name": "Grace Hopper",
+                      "email": "grace@example.com",
+                      "role": "user",
+                      "banned": false,
+                      "banReason": null,
+                      "storeCount": 1,
+                      "createdAt": "2026-01-10T08:45:00.000Z"
+                    }
+                  ]
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -291,6 +339,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -342,6 +397,13 @@
             "description": "Admin role required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -403,7 +465,8 @@
               "type": "string",
               "minLength": 2,
               "maxLength": 64,
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -413,6 +476,10 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "example": {
+                "plan": "pro",
+                "status": "active"
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -436,6 +503,18 @@
             "description": "Updated tenant store summary",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "slug": "acme-books",
+                  "name": "Acme Books",
+                  "plan": "pro",
+                  "subscriptionStatus": "active",
+                  "memberCount": 3,
+                  "publishedBookCount": 42,
+                  "orderCount": 128,
+                  "revenueCents": 549900,
+                  "createdAt": "2026-01-10T09:00:00.000Z"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -496,6 +575,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -547,6 +633,13 @@
             "description": "Admin role required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -598,6 +691,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -657,7 +764,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "usr_01J9X8K2M4N5P6Q7R8S9T0V1W2"
             },
             "required": true,
             "name": "userId",
@@ -667,6 +775,11 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "example": {
+                "role": "admin",
+                "banned": false,
+                "banReason": null
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -691,6 +804,16 @@
             "description": "Updated user summary",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "usr_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "name": "Grace Hopper",
+                  "email": "grace@example.com",
+                  "role": "admin",
+                  "banned": false,
+                  "banReason": null,
+                  "storeCount": 1,
+                  "createdAt": "2026-01-10T08:45:00.000Z"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -740,6 +863,13 @@
             "description": "Invalid admin user mutation",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "validation_error",
+                    "message": "Administrators cannot demote or ban their own account"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -791,6 +921,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -842,6 +979,13 @@
             "description": "Admin role required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -893,6 +1037,13 @@
             "description": "User not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "not_found",
+                    "message": "User \"usr_01J9X8K2M4N5P6Q7R8S9T0V1W2\" not found"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -952,7 +1103,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -964,6 +1116,14 @@
             "description": "Store details",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "slug": "acme-books",
+                  "name": "Acme Books",
+                  "logo": null,
+                  "lowStockThreshold": 5,
+                  "role": "owner"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -997,6 +1157,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1054,7 +1228,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -1065,6 +1240,10 @@
           "required": true,
           "content": {
             "application/json": {
+              "example": {
+                "name": "Acme Independent Books",
+                "lowStockThreshold": 10
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -1088,6 +1267,14 @@
             "description": "Updated store",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "slug": "acme-books",
+                  "name": "Acme Independent Books",
+                  "logo": null,
+                  "lowStockThreshold": 10,
+                  "role": "owner"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1121,6 +1308,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1172,6 +1366,13 @@
             "description": "Owner role required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1223,6 +1424,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1283,6 +1498,18 @@
             "description": "Stores list",
             "content": {
               "application/json": {
+                "example": {
+                  "stores": [
+                    {
+                      "id": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "slug": "acme-books",
+                      "name": "Acme Books",
+                      "logo": null,
+                      "lowStockThreshold": 5,
+                      "role": "owner"
+                    }
+                  ]
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1325,6 +1552,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1382,6 +1616,11 @@
           "required": true,
           "content": {
             "application/json": {
+              "example": {
+                "name": "Acme Books",
+                "slug": "acme-books",
+                "lowStockThreshold": 5
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -1413,6 +1652,14 @@
             "description": "Store created",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "slug": "acme-books",
+                  "name": "Acme Books",
+                  "logo": null,
+                  "lowStockThreshold": 5,
+                  "role": "owner"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1446,6 +1693,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1497,6 +1751,13 @@
             "description": "Multi-tenancy disabled",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1548,6 +1809,13 @@
             "description": "Slug already exists",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "conflict",
+                    "message": "A store with slug \"acme-books\" already exists"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1607,7 +1875,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -1657,6 +1926,29 @@
             "description": "Paginated book list",
             "content": {
               "application/json": {
+                "example": {
+                  "books": [
+                    {
+                      "id": "550e8400-e29b-41d4-a716-446655440000",
+                      "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "sku": "DDIA-001",
+                      "title": "Designing Data-Intensive Applications",
+                      "author": "Martin Kleppmann",
+                      "description": "The big ideas behind reliable, scalable, and maintainable systems.",
+                      "priceCents": 4499,
+                      "currency": "USD",
+                      "stock": 18,
+                      "coverKey": "stores/org_01J9X8K2M4N5P6Q7R8S9T0V1W2/books/550e8400/cover.png",
+                      "coverUrl": "/api/v1/stores/acme-books/books/550e8400-e29b-41d4-a716-446655440000/cover",
+                      "published": true,
+                      "createdAt": "2026-01-15T10:30:00.000Z",
+                      "updatedAt": "2026-01-15T10:30:00.000Z"
+                    }
+                  ],
+                  "total": 1,
+                  "limit": 20,
+                  "offset": 0
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1752,6 +2044,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1809,7 +2115,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -1820,6 +2127,16 @@
           "required": true,
           "content": {
             "application/json": {
+              "example": {
+                "sku": "DDIA-001",
+                "title": "Designing Data-Intensive Applications",
+                "author": "Martin Kleppmann",
+                "description": "The big ideas behind reliable, scalable, and maintainable systems.",
+                "priceCents": 4499,
+                "currency": "USD",
+                "stock": 18,
+                "published": true
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -1873,6 +2190,22 @@
             "description": "Book created",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "550e8400-e29b-41d4-a716-446655440000",
+                  "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "sku": "DDIA-001",
+                  "title": "Designing Data-Intensive Applications",
+                  "author": "Martin Kleppmann",
+                  "description": "The big ideas behind reliable, scalable, and maintainable systems.",
+                  "priceCents": 4499,
+                  "currency": "USD",
+                  "stock": 18,
+                  "coverKey": "stores/org_01J9X8K2M4N5P6Q7R8S9T0V1W2/books/550e8400/cover.png",
+                  "coverUrl": "/api/v1/stores/acme-books/books/550e8400-e29b-41d4-a716-446655440000/cover",
+                  "published": true,
+                  "createdAt": "2026-01-15T10:30:00.000Z",
+                  "updatedAt": "2026-01-15T10:30:00.000Z"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1947,6 +2280,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1998,6 +2338,13 @@
             "description": "Store plan book limit reached",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "billing_error",
+                    "code": "plan_limit_exceeded",
+                    "message": "Free plan is limited to 25 published books. Upgrade to Pro for unlimited books."
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2049,6 +2396,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2100,6 +2454,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2151,6 +2519,13 @@
             "description": "Duplicate SKU in store",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "conflict",
+                    "message": "A book with SKU \"DDIA-001\" already exists in this store"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2210,7 +2585,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -2219,7 +2595,8 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "550e8400-e29b-41d4-a716-446655440000"
             },
             "required": true,
             "name": "bookId",
@@ -2231,6 +2608,22 @@
             "description": "Book details",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "550e8400-e29b-41d4-a716-446655440000",
+                  "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "sku": "DDIA-001",
+                  "title": "Designing Data-Intensive Applications",
+                  "author": "Martin Kleppmann",
+                  "description": "The big ideas behind reliable, scalable, and maintainable systems.",
+                  "priceCents": 4499,
+                  "currency": "USD",
+                  "stock": 18,
+                  "coverKey": "stores/org_01J9X8K2M4N5P6Q7R8S9T0V1W2/books/550e8400/cover.png",
+                  "coverUrl": "/api/v1/stores/acme-books/books/550e8400-e29b-41d4-a716-446655440000/cover",
+                  "published": true,
+                  "createdAt": "2026-01-15T10:30:00.000Z",
+                  "updatedAt": "2026-01-15T10:30:00.000Z"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2305,6 +2698,20 @@
             "description": "Book or store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "book_not_found",
+                    "message": "Book \"550e8400-e29b-41d4-a716-446655440000\" not found",
+                    "details": [
+                      {
+                        "field": "bookId",
+                        "code": "book_not_found",
+                        "message": "Book \"550e8400-e29b-41d4-a716-446655440000\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2362,7 +2769,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -2371,7 +2779,8 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "550e8400-e29b-41d4-a716-446655440000"
             },
             "required": true,
             "name": "bookId",
@@ -2382,6 +2791,10 @@
           "required": true,
           "content": {
             "application/json": {
+              "example": {
+                "priceCents": 3999,
+                "stock": 25
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -2430,6 +2843,22 @@
             "description": "Updated book",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "550e8400-e29b-41d4-a716-446655440000",
+                  "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "sku": "DDIA-001",
+                  "title": "Designing Data-Intensive Applications",
+                  "author": "Martin Kleppmann",
+                  "description": "The big ideas behind reliable, scalable, and maintainable systems.",
+                  "priceCents": 3999,
+                  "currency": "USD",
+                  "stock": 25,
+                  "coverKey": "stores/org_01J9X8K2M4N5P6Q7R8S9T0V1W2/books/550e8400/cover.png",
+                  "coverUrl": "/api/v1/stores/acme-books/books/550e8400-e29b-41d4-a716-446655440000/cover",
+                  "published": true,
+                  "createdAt": "2026-01-15T10:30:00.000Z",
+                  "updatedAt": "2026-01-15T10:30:00.000Z"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2504,6 +2933,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2555,6 +2991,13 @@
             "description": "Store plan book limit reached",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "billing_error",
+                    "code": "plan_limit_exceeded",
+                    "message": "Free plan is limited to 25 published books. Upgrade to Pro for unlimited books."
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2606,6 +3049,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2657,6 +3107,20 @@
             "description": "Book or store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "book_not_found",
+                    "message": "Book \"550e8400-e29b-41d4-a716-446655440000\" not found",
+                    "details": [
+                      {
+                        "field": "bookId",
+                        "code": "book_not_found",
+                        "message": "Book \"550e8400-e29b-41d4-a716-446655440000\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2708,6 +3172,13 @@
             "description": "Duplicate SKU in store",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "conflict",
+                    "message": "A book with SKU \"DDIA-001\" already exists in this store"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2765,7 +3236,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -2774,7 +3246,8 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "550e8400-e29b-41d4-a716-446655440000"
             },
             "required": true,
             "name": "bookId",
@@ -2786,6 +3259,9 @@
             "description": "Book deleted",
             "content": {
               "application/json": {
+                "example": {
+                  "deleted": true
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2803,6 +3279,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2854,6 +3337,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2905,6 +3395,20 @@
             "description": "Book or store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "book_not_found",
+                    "message": "Book \"550e8400-e29b-41d4-a716-446655440000\" not found",
+                    "details": [
+                      {
+                        "field": "bookId",
+                        "code": "book_not_found",
+                        "message": "Book \"550e8400-e29b-41d4-a716-446655440000\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2964,7 +3468,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -2973,7 +3478,8 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "550e8400-e29b-41d4-a716-446655440000"
             },
             "required": true,
             "name": "bookId",
@@ -3001,6 +3507,10 @@
             "description": "Cover uploaded",
             "content": {
               "application/json": {
+                "example": {
+                  "coverKey": "stores/org_01J9X8K2M4N5P6Q7R8S9T0V1W2/books/550e8400/cover.png",
+                  "coverUrl": "/api/v1/stores/acme-books/books/550e8400-e29b-41d4-a716-446655440000/cover"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3020,6 +3530,20 @@
             "description": "Invalid cover file",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "book_cover_missing",
+                    "message": "Missing file field in multipart form data",
+                    "details": [
+                      {
+                        "field": "file",
+                        "code": "book_cover_missing",
+                        "message": "A cover image file is required"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3071,6 +3595,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3122,6 +3653,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3173,6 +3711,20 @@
             "description": "Book or store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "book_not_found",
+                    "message": "Book \"550e8400-e29b-41d4-a716-446655440000\" not found",
+                    "details": [
+                      {
+                        "field": "bookId",
+                        "code": "book_not_found",
+                        "message": "Book \"550e8400-e29b-41d4-a716-446655440000\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3224,6 +3776,13 @@
             "description": "Cover exceeds 5 MB",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "payload_too_large",
+                    "message": "Cover image exceeds the 5 MB upload limit"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3281,7 +3840,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -3290,7 +3850,8 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "550e8400-e29b-41d4-a716-446655440000"
             },
             "required": true,
             "name": "bookId",
@@ -3313,6 +3874,20 @@
             "description": "Cover or store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "book_cover_not_found",
+                    "message": "Cover for book \"550e8400-e29b-41d4-a716-446655440000\" not found",
+                    "details": [
+                      {
+                        "field": "bookId",
+                        "code": "book_cover_not_found",
+                        "message": "Cover for book \"550e8400-e29b-41d4-a716-446655440000\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3372,7 +3947,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -3383,6 +3959,17 @@
           "required": true,
           "content": {
             "application/json": {
+              "example": {
+                "customerEmail": "reader@example.com",
+                "customerName": "Ada Lovelace",
+                "customerLocale": "en",
+                "items": [
+                  {
+                    "bookId": "550e8400-e29b-41d4-a716-446655440000",
+                    "quantity": 2
+                  }
+                ]
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -3431,6 +4018,30 @@
             "description": "Order created",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "customerId": "cust_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "customerEmail": "reader@example.com",
+                  "customerName": "Ada Lovelace",
+                  "status": "pending_payment",
+                  "totalCents": 8998,
+                  "currency": "USD",
+                  "stripeCheckoutSessionId": "cs_test_a1b2c3d4",
+                  "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4",
+                  "items": [
+                    {
+                      "id": "item_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "bookId": "550e8400-e29b-41d4-a716-446655440000",
+                      "title": "Designing Data-Intensive Applications",
+                      "sku": "DDIA-001",
+                      "quantity": 2,
+                      "unitPriceCents": 4499
+                    }
+                  ],
+                  "createdAt": "2026-01-15T11:00:00.000Z",
+                  "updatedAt": "2026-01-15T11:00:00.000Z"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3527,6 +4138,20 @@
             "description": "Store or book not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3578,6 +4203,13 @@
             "description": "Insufficient stock",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "conflict",
+                    "message": "Insufficient stock for \"Designing Data-Intensive Applications\""
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3635,7 +4267,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -3647,6 +4280,34 @@
             "description": "Store orders",
             "content": {
               "application/json": {
+                "example": {
+                  "orders": [
+                    {
+                      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                      "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "customerId": "cust_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "customerEmail": "reader@example.com",
+                      "customerName": "Ada Lovelace",
+                      "status": "pending_payment",
+                      "totalCents": 8998,
+                      "currency": "USD",
+                      "stripeCheckoutSessionId": "cs_test_a1b2c3d4",
+                      "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4",
+                      "items": [
+                        {
+                          "id": "item_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                          "bookId": "550e8400-e29b-41d4-a716-446655440000",
+                          "title": "Designing Data-Intensive Applications",
+                          "sku": "DDIA-001",
+                          "quantity": 2,
+                          "unitPriceCents": 4499
+                        }
+                      ],
+                      "createdAt": "2026-01-15T11:00:00.000Z",
+                      "updatedAt": "2026-01-15T11:00:00.000Z"
+                    }
+                  ]
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3765,6 +4426,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3816,6 +4484,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3867,6 +4542,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3926,7 +4615,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -3935,7 +4625,8 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
             },
             "required": true,
             "name": "orderId",
@@ -3947,6 +4638,30 @@
             "description": "Order details",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "customerId": "cust_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "customerEmail": "reader@example.com",
+                  "customerName": "Ada Lovelace",
+                  "status": "pending_payment",
+                  "totalCents": 8998,
+                  "currency": "USD",
+                  "stripeCheckoutSessionId": "cs_test_a1b2c3d4",
+                  "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4",
+                  "items": [
+                    {
+                      "id": "item_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "bookId": "550e8400-e29b-41d4-a716-446655440000",
+                      "title": "Designing Data-Intensive Applications",
+                      "sku": "DDIA-001",
+                      "quantity": 2,
+                      "unitPriceCents": 4499
+                    }
+                  ],
+                  "createdAt": "2026-01-15T11:00:00.000Z",
+                  "updatedAt": "2026-01-15T11:00:00.000Z"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4043,6 +4758,20 @@
             "description": "Order or store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "order_not_found",
+                    "message": "Order \"7c9e6679-7425-40de-944b-e07fc1f90ae7\" not found",
+                    "details": [
+                      {
+                        "field": "orderId",
+                        "code": "order_not_found",
+                        "message": "Order \"7c9e6679-7425-40de-944b-e07fc1f90ae7\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4102,7 +4831,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -4111,7 +4841,8 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
             },
             "required": true,
             "name": "orderId",
@@ -4122,6 +4853,9 @@
           "required": true,
           "content": {
             "application/json": {
+              "example": {
+                "status": "fulfilled"
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -4140,6 +4874,30 @@
             "description": "Updated order",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "customerId": "cust_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "customerEmail": "reader@example.com",
+                  "customerName": "Ada Lovelace",
+                  "status": "fulfilled",
+                  "totalCents": 8998,
+                  "currency": "USD",
+                  "stripeCheckoutSessionId": "cs_test_a1b2c3d4",
+                  "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4",
+                  "items": [
+                    {
+                      "id": "item_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "bookId": "550e8400-e29b-41d4-a716-446655440000",
+                      "title": "Designing Data-Intensive Applications",
+                      "sku": "DDIA-001",
+                      "quantity": 2,
+                      "unitPriceCents": 4499
+                    }
+                  ],
+                  "createdAt": "2026-01-15T11:00:00.000Z",
+                  "updatedAt": "2026-01-15T11:00:00.000Z"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4236,6 +4994,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4287,6 +5052,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4338,6 +5110,20 @@
             "description": "Order or store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "order_not_found",
+                    "message": "Order \"7c9e6679-7425-40de-944b-e07fc1f90ae7\" not found",
+                    "details": [
+                      {
+                        "field": "orderId",
+                        "code": "order_not_found",
+                        "message": "Order \"7c9e6679-7425-40de-944b-e07fc1f90ae7\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4389,6 +5175,13 @@
             "description": "Invalid order status transition",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "conflict",
+                    "message": "Cannot transition order from \"pending_payment\" to \"fulfilled\""
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4449,7 +5242,8 @@
               "type": "string",
               "minLength": 2,
               "maxLength": 64,
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -4461,6 +5255,16 @@
             "description": "Queued store book catalog CSV export",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                  "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "requestedByUserId": "usr_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "status": "queued",
+                  "fileKey": null,
+                  "downloadUrl": null,
+                  "createdAt": "2026-01-15T12:00:00.000Z",
+                  "completedAt": null
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4509,6 +5313,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4560,6 +5371,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4611,6 +5429,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4671,7 +5503,8 @@
               "type": "string",
               "minLength": 2,
               "maxLength": 64,
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -4683,6 +5516,20 @@
             "description": "List store exports",
             "content": {
               "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                      "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "requestedByUserId": "usr_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                      "status": "completed",
+                      "fileKey": "stores/org_01J9X8K2M4N5P6Q7R8S9T0V1W2/exports/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d.csv",
+                      "downloadUrl": "/api/v1/stores/acme-books/exports/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d/download",
+                      "createdAt": "2026-01-15T12:00:00.000Z",
+                      "completedAt": "2026-01-15T12:00:04.000Z"
+                    }
+                  ]
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4740,6 +5587,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4791,6 +5645,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4842,6 +5703,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4902,7 +5777,8 @@
               "type": "string",
               "minLength": 2,
               "maxLength": 64,
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -4911,7 +5787,8 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
             },
             "required": true,
             "name": "exportId",
@@ -4923,6 +5800,16 @@
             "description": "Get store export status",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                  "storeId": "org_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "requestedByUserId": "usr_01J9X8K2M4N5P6Q7R8S9T0V1W2",
+                  "status": "completed",
+                  "fileKey": "stores/org_01J9X8K2M4N5P6Q7R8S9T0V1W2/exports/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d.csv",
+                  "downloadUrl": "/api/v1/stores/acme-books/exports/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d/download",
+                  "createdAt": "2026-01-15T12:00:00.000Z",
+                  "completedAt": "2026-01-15T12:00:04.000Z"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4971,6 +5858,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5022,6 +5916,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5073,6 +5974,20 @@
             "description": "Export or store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "export_not_found",
+                    "message": "Export \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\" not found",
+                    "details": [
+                      {
+                        "field": "exportId",
+                        "code": "export_not_found",
+                        "message": "Export \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5134,7 +6049,8 @@
               "type": "string",
               "minLength": 2,
               "maxLength": 64,
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -5143,7 +6059,8 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
             },
             "required": true,
             "name": "exportId",
@@ -5155,6 +6072,7 @@
             "description": "CSV export file",
             "content": {
               "text/csv": {
+                "example": "sku,title,author,priceCents,currency,stock,published\nDDIA-001,\"Designing Data-Intensive Applications\",\"Martin Kleppmann\",4499,USD,18,true\n",
                 "schema": {
                   "type": "string"
                 }
@@ -5165,6 +6083,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5216,6 +6141,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5267,6 +6199,20 @@
             "description": "Export file or store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "export_file_not_found",
+                    "message": "Export file for \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\" not found",
+                    "details": [
+                      {
+                        "field": "exportId",
+                        "code": "export_file_not_found",
+                        "message": "Export file for \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5326,7 +6272,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -5338,6 +6285,14 @@
             "description": "Store billing summary",
             "content": {
               "application/json": {
+                "example": {
+                  "plan": "free",
+                  "status": "active",
+                  "publishedBookCount": 12,
+                  "bookLimit": 25,
+                  "stripeCustomerId": "cus_Q9xExample123",
+                  "stripeSubscriptionId": null
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5379,6 +6334,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5430,6 +6392,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5481,6 +6450,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5540,7 +6523,8 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "example": "acme-books"
             },
             "required": true,
             "name": "storeSlug",
@@ -5552,6 +6536,11 @@
             "description": "Subscription upgraded",
             "content": {
               "application/json": {
+                "example": {
+                  "plan": "pro",
+                  "status": "incomplete",
+                  "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5576,6 +6565,13 @@
             "description": "Authentication required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authentication_error",
+                    "code": "unauthorized",
+                    "message": "Authentication required"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5627,6 +6623,13 @@
             "description": "Store membership required",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "authorization_error",
+                    "code": "forbidden",
+                    "message": "You do not have permission to perform this action"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5678,6 +6681,20 @@
             "description": "Store not found",
             "content": {
               "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "store_not_found",
+                    "message": "Store \"acme-books\" not found",
+                    "details": [
+                      {
+                        "field": "storeSlug",
+                        "code": "store_not_found",
+                        "message": "Store \"acme-books\" not found"
+                      }
+                    ]
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {

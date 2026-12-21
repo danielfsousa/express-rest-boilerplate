@@ -15,10 +15,6 @@
  * OpenAPI spec version: 2.0.0
  */
 import {
-  faker
-} from '@faker-js/faker';
-
-import {
   HttpResponse,
   delay,
   http
@@ -39,13 +35,13 @@ import type {
 } from '../model';
 
 
-export const getGetStoreResponseMock = (overrideResponse: Partial<Extract<GetStore200, object>> = {}): GetStore200 => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','admin','member'] as const)} : {}), ...overrideResponse})
+export const getGetStoreResponseMock = (): GetStore200 => ({"id":"org_01J9X8K2M4N5P6Q7R8S9T0V1W2","slug":"acme-books","name":"Acme Books","logo":null,"lowStockThreshold":5,"role":"owner"})
 
-export const getUpdateStoreResponseMock = (overrideResponse: Partial<Extract<UpdateStore200, object>> = {}): UpdateStore200 => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','admin','member'] as const)} : {}), ...overrideResponse})
+export const getUpdateStoreResponseMock = (): UpdateStore200 => ({"id":"org_01J9X8K2M4N5P6Q7R8S9T0V1W2","slug":"acme-books","name":"Acme Independent Books","logo":null,"lowStockThreshold":10,"role":"owner"})
 
-export const getListStoresResponseMock = (overrideResponse: Partial<Extract<ListStores200, object>> = {}): ListStores200 => ({stores: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','admin','member'] as const)} : {})})), ...overrideResponse})
+export const getListStoresResponseMock = (): ListStores200 => ({"stores":[{"id":"org_01J9X8K2M4N5P6Q7R8S9T0V1W2","slug":"acme-books","name":"Acme Books","logo":null,"lowStockThreshold":5,"role":"owner"}]})
 
-export const getCreateStoreResponseMock = (overrideResponse: Partial<Extract<CreateStore201, object>> = {}): CreateStore201 => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), logo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), lowStockThreshold: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {role: faker.helpers.arrayElement(['owner','admin','member'] as const)} : {}), ...overrideResponse})
+export const getCreateStoreResponseMock = (): CreateStore201 => ({"id":"org_01J9X8K2M4N5P6Q7R8S9T0V1W2","slug":"acme-books","name":"Acme Books","logo":null,"lowStockThreshold":5,"role":"owner"})
 
 
 export const getGetStoreMockHandler = (overrideResponse?: GetStore200 | ((info: Parameters<HttpResponseResolver<{ storeSlug: string }>>[0]) => Promise<GetStore200> | GetStore200), options?: RequestHandlerOptions) => {

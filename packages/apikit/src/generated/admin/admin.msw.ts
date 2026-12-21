@@ -15,10 +15,6 @@
  * OpenAPI spec version: 2.0.0
  */
 import {
-  faker
-} from '@faker-js/faker';
-
-import {
   HttpResponse,
   delay,
   http
@@ -37,11 +33,11 @@ import type {
 } from '../model';
 
 
-export const getGetAdminOverviewResponseMock = (overrideResponse: Partial<Extract<GetAdminOverview200, object>> = {}): GetAdminOverview200 => ({totalStores: faker.number.int({min: 0}), activeProStores: faker.number.int({min: 0}), totalUsers: faker.number.int({min: 0}), totalOrders: faker.number.int({min: 0}), totalRevenueCents: faker.number.int({min: 0}), stores: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), plan: faker.helpers.arrayElement(['free','pro'] as const), subscriptionStatus: faker.helpers.arrayElement(['incomplete','active','trialing','past_due','canceled'] as const), memberCount: faker.number.int({min: 0}), publishedBookCount: faker.number.int({min: 0}), orderCount: faker.number.int({min: 0}), revenueCents: faker.number.int({min: 0}), createdAt: faker.string.alpha({length: {min: 10, max: 20}})})), users: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.internet.email(), role: faker.helpers.arrayElement(['user','admin'] as const), banned: faker.datatype.boolean(), banReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), storeCount: faker.number.int({min: 0}), createdAt: faker.string.alpha({length: {min: 10, max: 20}})})), ...overrideResponse})
+export const getGetAdminOverviewResponseMock = (): GetAdminOverview200 => ({"totalStores":1,"activeProStores":1,"totalUsers":1,"totalOrders":128,"totalRevenueCents":549900,"stores":[{"id":"org_01J9X8K2M4N5P6Q7R8S9T0V1W2","slug":"acme-books","name":"Acme Books","plan":"pro","subscriptionStatus":"active","memberCount":3,"publishedBookCount":42,"orderCount":128,"revenueCents":549900,"createdAt":"2026-01-10T09:00:00.000Z"}],"users":[{"id":"usr_01J9X8K2M4N5P6Q7R8S9T0V1W2","name":"Grace Hopper","email":"grace@example.com","role":"user","banned":false,"banReason":null,"storeCount":1,"createdAt":"2026-01-10T08:45:00.000Z"}]})
 
-export const getUpdateAdminStorePlanResponseMock = (overrideResponse: Partial<Extract<UpdateAdminStorePlan200, object>> = {}): UpdateAdminStorePlan200 => ({id: faker.string.alpha({length: {min: 10, max: 20}}), slug: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), plan: faker.helpers.arrayElement(['free','pro'] as const), subscriptionStatus: faker.helpers.arrayElement(['incomplete','active','trialing','past_due','canceled'] as const), memberCount: faker.number.int({min: 0}), publishedBookCount: faker.number.int({min: 0}), orderCount: faker.number.int({min: 0}), revenueCents: faker.number.int({min: 0}), createdAt: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getUpdateAdminStorePlanResponseMock = (): UpdateAdminStorePlan200 => ({"id":"org_01J9X8K2M4N5P6Q7R8S9T0V1W2","slug":"acme-books","name":"Acme Books","plan":"pro","subscriptionStatus":"active","memberCount":3,"publishedBookCount":42,"orderCount":128,"revenueCents":549900,"createdAt":"2026-01-10T09:00:00.000Z"})
 
-export const getUpdateAdminUserResponseMock = (overrideResponse: Partial<Extract<UpdateAdminUser200, object>> = {}): UpdateAdminUser200 => ({id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.internet.email(), role: faker.helpers.arrayElement(['user','admin'] as const), banned: faker.datatype.boolean(), banReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), storeCount: faker.number.int({min: 0}), createdAt: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getUpdateAdminUserResponseMock = (): UpdateAdminUser200 => ({"id":"usr_01J9X8K2M4N5P6Q7R8S9T0V1W2","name":"Grace Hopper","email":"grace@example.com","role":"admin","banned":false,"banReason":null,"storeCount":1,"createdAt":"2026-01-10T08:45:00.000Z"})
 
 
 export const getGetAdminOverviewMockHandler = (overrideResponse?: GetAdminOverview200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<GetAdminOverview200> | GetAdminOverview200), options?: RequestHandlerOptions) => {

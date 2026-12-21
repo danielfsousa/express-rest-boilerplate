@@ -15,10 +15,6 @@
  * OpenAPI spec version: 2.0.0
  */
 import {
-  faker
-} from '@faker-js/faker';
-
-import {
   HttpResponse,
   delay,
   http
@@ -34,9 +30,9 @@ import type {
 } from '../model';
 
 
-export const getGetHealthLiveResponseMock = (overrideResponse: Partial<Extract<GetHealthLive200, object>> = {}): GetHealthLive200 => ({status: faker.helpers.arrayElement(['ok'] as const), ...overrideResponse})
+export const getGetHealthLiveResponseMock = (): GetHealthLive200 => ({"status":"ok"})
 
-export const getGetHealthReadyResponseMock = (overrideResponse: Partial<Extract<GetHealthReady200, object>> = {}): GetHealthReady200 => ({status: faker.helpers.arrayElement(['ok','degraded'] as const), checks: {database: faker.helpers.arrayElement(['ok','error'] as const)}, ...overrideResponse})
+export const getGetHealthReadyResponseMock = (): GetHealthReady200 => ({"status":"ok","checks":{"database":"ok"}})
 
 
 export const getGetHealthLiveMockHandler = (overrideResponse?: GetHealthLive200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<GetHealthLive200> | GetHealthLive200), options?: RequestHandlerOptions) => {

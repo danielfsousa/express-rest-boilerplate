@@ -13,6 +13,7 @@ export const healthLiveRoute = createRoute({
       content: {
         'application/json': {
           schema: healthLiveResponseSchema,
+          example: { status: 'ok' },
         },
       },
     },
@@ -31,6 +32,7 @@ export const healthReadyRoute = createRoute({
       content: {
         'application/json': {
           schema: healthReadyResponseSchema,
+          example: { status: 'ok', checks: { database: 'ok' } },
         },
       },
     },
@@ -39,6 +41,7 @@ export const healthReadyRoute = createRoute({
       content: {
         'application/json': {
           schema: healthReadyResponseSchema,
+          example: { status: 'degraded', checks: { database: 'error' } },
         },
       },
     },
