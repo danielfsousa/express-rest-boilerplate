@@ -670,7 +670,7 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": ["owner", "staff"]
+                      "enum": ["owner", "admin", "member"]
                     }
                   },
                   "required": ["id", "slug", "name", "logo", "lowStockThreshold"]
@@ -759,7 +759,7 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": ["owner", "staff"]
+                      "enum": ["owner", "admin", "member"]
                     }
                   },
                   "required": ["id", "slug", "name", "logo", "lowStockThreshold"]
@@ -854,7 +854,7 @@
                           },
                           "role": {
                             "type": "string",
-                            "enum": ["owner", "staff"]
+                            "enum": ["owner", "admin", "member"]
                           }
                         },
                         "required": ["id", "slug", "name", "logo", "lowStockThreshold"]
@@ -944,7 +944,7 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": ["owner", "staff"]
+                      "enum": ["owner", "admin", "member"]
                     }
                   },
                   "required": ["id", "slug", "name", "logo", "lowStockThreshold"]

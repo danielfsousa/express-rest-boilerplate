@@ -91,6 +91,7 @@ export {
   errorResponseSchema,
   storeListResponseSchema,
   storeMetadataSchema,
+  storeRoleSchema,
   storeSchema,
   storeSlugSchema,
   updateStoreSchema,
@@ -98,5 +99,6 @@ export {
   type Store,
   type StoreListResponse,
   type StoreMetadata,
+  type StoreRole,
   type UpdateStoreInput,
 } from './stores.ts';

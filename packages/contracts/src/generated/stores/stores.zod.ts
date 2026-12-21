@@ -38,7 +38,7 @@ export const GetStoreResponse = zod.object({
   "name": zod.string(),
   "logo": zod.string().nullable(),
   "lowStockThreshold": zod.int().min(getStoreResponseLowStockThresholdMin),
-  "role": zod.enum(['owner', 'staff']).exactOptional()
+  "role": zod.enum(['owner', 'admin', 'member']).exactOptional()
 })
 
 /**
@@ -75,7 +75,7 @@ export const UpdateStoreResponse = zod.object({
   "name": zod.string(),
   "logo": zod.string().nullable(),
   "lowStockThreshold": zod.int().min(updateStoreResponseLowStockThresholdMin),
-  "role": zod.enum(['owner', 'staff']).exactOptional()
+  "role": zod.enum(['owner', 'admin', 'member']).exactOptional()
 })
 
 /**
@@ -92,7 +92,7 @@ export const ListStoresResponse = zod.object({
   "name": zod.string(),
   "logo": zod.string().nullable(),
   "lowStockThreshold": zod.int().min(listStoresResponseStoresItemLowStockThresholdMin),
-  "role": zod.enum(['owner', 'staff']).exactOptional()
+  "role": zod.enum(['owner', 'admin', 'member']).exactOptional()
 }))
 })
 
@@ -129,6 +129,6 @@ export const CreateStoreResponse = zod.object({
   "name": zod.string(),
   "logo": zod.string().nullable(),
   "lowStockThreshold": zod.int().min(createStoreResponseLowStockThresholdMin),
-  "role": zod.enum(['owner', 'staff']).exactOptional()
+  "role": zod.enum(['owner', 'admin', 'member']).exactOptional()
 })
 

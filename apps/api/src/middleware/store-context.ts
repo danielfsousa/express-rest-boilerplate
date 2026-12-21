@@ -1,3 +1,5 @@
+import { hasPlatformPermission, hasStorePermission } from '@starter/auth';
+import type { PlatformPermissionRequest, StorePermissionRequest } from '@starter/auth';
 import { storeMetadataSchema } from '@starter/contracts';
 import type { StoreMetadata } from '@starter/contracts';
 import { createStoresRepository } from '@starter/db';
@@ -7,11 +9,6 @@ import { fail, toHttpStatus } from '../errors.ts';
 import type { DomainResult } from '../errors.ts';
 import { getSessionUser } from '../features/auth/auth.service.ts';
 import type { AuthInstance } from '../features/auth/auth.service.ts';
-import { hasPlatformPermission, hasStorePermission } from '../features/auth/permissions.ts';
-import type {
-  PlatformPermissionRequest,
-  StorePermissionRequest,
-} from '../features/auth/permissions.ts';
 
 export type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
 

@@ -12,13 +12,17 @@ export const storeMetadataSchema = z.object({
 
 export type StoreMetadata = z.infer<typeof storeMetadataSchema>;
 
+export const storeRoleSchema = z.enum(['owner', 'admin', 'member']);
+
+export type StoreRole = z.infer<typeof storeRoleSchema>;
+
 export const storeSchema = z.object({
   id: z.string(),
   slug: z.string(),
   name: z.string(),
   logo: z.string().nullable(),
   lowStockThreshold: z.number().int().min(0),
-  role: z.enum(['owner', 'staff']).optional(),
+  role: storeRoleSchema.optional(),
 });
 
 export type Store = z.infer<typeof storeSchema>;

@@ -20,5 +20,6 @@ export type CreateStore201Role = typeof CreateStore201Role[keyof typeof CreateSt
 
 export const CreateStore201Role = {
   owner: 'owner',
-  staff: 'staff',
+  admin: 'admin',
+  member: 'member',
 } as const;

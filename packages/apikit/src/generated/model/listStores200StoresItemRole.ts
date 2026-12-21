@@ -20,5 +20,6 @@ export type ListStores200StoresItemRole = typeof ListStores200StoresItemRole[key
 
 export const ListStores200StoresItemRole = {
   owner: 'owner',
-  staff: 'staff',
+  admin: 'admin',
+  member: 'member',
 } as const;

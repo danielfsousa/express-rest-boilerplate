@@ -9,15 +9,24 @@ describe('Better Auth RBAC permissions', () => {
     expect(hasStorePermission('owner', { export: ['read', 'create'] })).toBe(true);
   });
 
-  test('store staff can manage catalog, orders, and exports but cannot update store settings, delete books, or manage billing', () => {
-    expect(hasStorePermission('staff', { book: ['read', 'create', 'update'] })).toBe(true);
-    expect(hasStorePermission('staff', { order: ['read', 'update'] })).toBe(true);
-    expect(hasStorePermission('staff', { export: ['read', 'create'] })).toBe(true);
-    expect(hasStorePermission('staff', { billing: ['read'] })).toBe(true);
+  test('store admin can update store settings and delete books but cannot delete store or manage billing', () => {
+    expect(hasStorePermission('admin', { store: ['read', 'update'] })).toBe(true);
+    expect(hasStorePermission('admin', { book: ['delete'] })).toBe(true);
+    expect(hasStorePermission('admin', { billing: ['read'] })).toBe(true);
 
-    expect(hasStorePermission('staff', { store: ['update'] })).toBe(false);
-    expect(hasStorePermission('staff', { book: ['delete'] })).toBe(false);
-    expect(hasStorePermission('staff', { billing: ['manage'] })).toBe(false);
+    expect(hasStorePermission('admin', { store: ['delete'] })).toBe(false);
+    expect(hasStorePermission('admin', { billing: ['manage'] })).toBe(false);
+  });
+
+  test('store member can manage catalog, orders, and exports but cannot update store settings, delete books, or manage billing', () => {
+    expect(hasStorePermission('member', { book: ['read', 'create', 'update'] })).toBe(true);
+    expect(hasStorePermission('member', { order: ['read', 'update'] })).toBe(true);
+    expect(hasStorePermission('member', { export: ['read', 'create'] })).toBe(true);
+    expect(hasStorePermission('member', { billing: ['read'] })).toBe(true);
+
+    expect(hasStorePermission('member', { store: ['update'] })).toBe(false);
+    expect(hasStorePermission('member', { book: ['delete'] })).toBe(false);
+    expect(hasStorePermission('member', { billing: ['manage'] })).toBe(false);
   });
 
   test('unknown or missing roles are denied store and platform permissions', () => {

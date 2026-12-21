@@ -124,7 +124,7 @@ describe('Auth and Stores integration (apps/api)', () => {
       id: crypto.randomUUID(),
       organizationId: created.id,
       userId: staffUserId,
-      role: 'staff',
+      role: 'member',
     });
 
     const patchStaff = await app.fetch(

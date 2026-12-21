@@ -111,6 +111,7 @@ apps/
   worker/     pg-boss background job worker (emails, CSV exports)
 packages/
   apikit/     Orval-generated TanStack Query v5 hooks, TypeScript models, and MSW v2 handlers
+  auth/       Shared Better Auth RBAC access control, roles (owner/admin/member), and permission helpers
   cli/        Unified @starter/cli (`pnpm bp`) and `create-typescript-blueprint` scaffolder
   contracts/  Canonical OpenAPI 3.1 spec, shared Zod schemas, and Orval-generated Zod v4 schemas
   db/         Drizzle ORM 1.0 (`pg`) schema, migrations, RLS helpers, repositories, Testcontainers harness

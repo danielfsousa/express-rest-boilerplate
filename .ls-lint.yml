@@ -52,6 +52,8 @@ ignore:
   - apps/storybook/storybook-static
   - packages/apikit/node_modules
   - packages/apikit/dist
+  - packages/auth/node_modules
+  - packages/auth/dist
   - packages/cli/node_modules
   - packages/cli/dist
   - packages/contracts/node_modules

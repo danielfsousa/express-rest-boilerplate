@@ -1,18 +1,19 @@
+import { hasStorePermission, isStoreRoleName } from '@starter/auth';
+import type { StoreRoleName } from '@starter/auth';
 import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
-import { hasStorePermission } from '#/features/auth/permissions.ts';
 
-export type StoreMemberRole = 'owner' | 'staff';
+export type StoreMemberRole = StoreRoleName;
 
 export function normalizeStoreRole(role: string): StoreMemberRole {
-  return role === 'owner' ? 'owner' : 'staff';
+  return isStoreRoleName(role) ? role : 'member';
 }
 
 export function requireStoreOwner(
   membership: { role: string } | undefined,
-): DomainResult<{ role: 'owner' }, 'FORBIDDEN'> {
+): DomainResult<{ role: 'owner' | 'admin' }, 'FORBIDDEN'> {
   if (!membership || !hasStorePermission(membership.role, { store: ['update'] })) {
-    return fail('FORBIDDEN', 'Owner role required');
+    return fail('FORBIDDEN', 'Owner or admin role required');
   }
-  return { ok: true, role: 'owner' };
+  return { ok: true, role: membership.role === 'admin' ? 'admin' : 'owner' };
 }

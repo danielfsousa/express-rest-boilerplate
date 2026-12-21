@@ -22,7 +22,7 @@ import {
   platformRoles,
   storeAccessControl,
   storeRoles,
-} from './permissions.ts';
+} from '@starter/auth';
 
 export interface SocialOAuthConfig {
   github?: { clientId: string; clientSecret: string } | undefined;

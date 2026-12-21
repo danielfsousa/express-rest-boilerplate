@@ -3,7 +3,7 @@ import {
   platformRoles,
   storeAccessControl,
   storeRoles,
-} from '@starter/api/permissions';
+} from '@starter/auth';
 import { adminClient, organizationClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 import { getApiBaseUrl } from './env.ts';

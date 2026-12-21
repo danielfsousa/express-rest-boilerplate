@@ -43,14 +43,6 @@ export const storeRoles = {
     export: ['read', 'create'],
     billing: ['read'],
   }),
-  staff: storeAccessControl.newRole({
-    ...orgMemberAc.statements,
-    store: ['read'],
-    book: ['read', 'create', 'update'],
-    order: ['read', 'update'],
-    export: ['read', 'create'],
-    billing: ['read'],
-  }),
   member: storeAccessControl.newRole({
     ...orgMemberAc.statements,
     store: ['read'],

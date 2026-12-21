@@ -1,0 +1,21 @@
+{
+  "name": "@starter/auth",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@starter/source": "./src/index.ts",
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./permissions": {
+      "@starter/source": "./src/permissions.ts",
+      "types": "./src/permissions.ts",
+      "default": "./src/permissions.ts"
+    }
+  },
+  "dependencies": {
+    "better-auth": "catalog:"
+  }
+}
