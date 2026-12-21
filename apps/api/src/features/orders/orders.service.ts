@@ -5,10 +5,11 @@ import type { Database } from '@starter/db';
 import { JOB_NAMES } from '@starter/jobs';
 import type { JobQueue } from '@starter/jobs';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
-import { createDomainError, fail, isDomainError } from '#/errors.ts';
+import { fail, failureToError, isDomainError } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 import type { DomainEventBus } from '#/events.ts';
 import type { ResolvedStoreContext } from '#/middleware/store-context.ts';
+import { bookNotFoundFailure } from '../books/books.domain.ts';
 import type { PaymentGateway } from '../billing/billing.gateway.ts';
 import {
   publishOrderCreatedEvent,
@@ -16,6 +17,11 @@ import {
 } from '../realtime/realtime.handlers.ts';
 import {
   calculateOrderTotalCents,
+  customerRecordFailedFailure,
+  insufficientStockFailure,
+  orderCreationFailedFailure,
+  orderModifiedConcurrentlyFailure,
+  orderNotFoundFailure,
   transitionOrderState,
   validateSingleCurrency,
 } from './orders.domain.ts';
@@ -90,7 +96,10 @@ export async function createOrderForStore({
     created = await reserveStockAndInsertOrder({ db, store, input, sortedItems });
   } catch (error: unknown) {
     if (isDomainError(error) && (error.code === 'NOT_FOUND' || error.code === 'CONFLICT')) {
-      return fail(error.code, error.message);
+      return fail(error.code, error.message, {
+        errorCode: error.errorCode,
+        details: error.details,
+      });
     }
     throw error;
   }
@@ -278,7 +287,7 @@ export async function updateOrderStatusForStore({
   const result = await withStoreTransaction(db, store.id, async (repos) => {
     const existing = await repos.orders.findWithCustomerById(orderId);
     if (!existing) {
-      return fail('NOT_FOUND', 'Order not found');
+      return orderNotFoundFailure(orderId);
     }
 
     const prevStatus = orderStatusSchema.parse(existing.order.status);
@@ -293,7 +302,7 @@ export async function updateOrderStatusForStore({
       transition.nextState.status,
     );
     if (!updated) {
-      return fail('CONFLICT', 'Order status was modified concurrently; please retry');
+      return orderModifiedConcurrentlyFailure();
     }
     const itemRows = await repos.orders.listItemsWithBooks(orderId);
 
@@ -359,9 +368,9 @@ async function reserveStockAndInsertOrder(params: {
       if (!decremented) {
         const existing = await repos.books.findById(bookId);
         if (!existing || !existing.published) {
-          throw createDomainError('NOT_FOUND', `Book ${bookId} not found`);
+          throw failureToError(bookNotFoundFailure(bookId));
         }
-        throw createDomainError('CONFLICT', `Insufficient stock for "${existing.title}"`);
+        throw failureToError(insufficientStockFailure(existing.title));
       }
 
       resolvedLines.push({
@@ -381,12 +390,12 @@ async function reserveStockAndInsertOrder(params: {
       locale: params.input.customerLocale,
     });
     if (!customerRow) {
-      throw createDomainError('CONFLICT', 'Unable to record customer');
+      throw failureToError(customerRecordFailedFailure());
     }
 
     const currencyCheck = validateSingleCurrency(resolvedLines);
     if (!currencyCheck.ok) {
-      throw createDomainError(currencyCheck.code, currencyCheck.message);
+      throw failureToError(currencyCheck);
     }
 
     const orderRow = await repos.orders.create({
@@ -396,7 +405,7 @@ async function reserveStockAndInsertOrder(params: {
       currency: currencyCheck.currency,
     });
     if (!orderRow) {
-      throw createDomainError('CONFLICT', 'Unable to create order');
+      throw failureToError(orderCreationFailedFailure());
     }
 
     const insertedItemRows = await repos.orders.insertItems(

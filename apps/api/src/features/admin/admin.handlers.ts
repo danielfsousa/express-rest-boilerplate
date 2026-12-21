@@ -1,6 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
-import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
+import { toErrorResponse, toHttpStatus } from '#/errors.ts';
 import { storeNotFoundError } from '#/features/stores/stores.domain.ts';
 import { createRequireAdminMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
@@ -59,7 +59,7 @@ export function createAdminRouter({ db, auth }: AppContainer) {
         });
         if (!result.ok) {
           c.status(toHttpStatus(result.code));
-          return formatErrorResponse({ code: result.code, message: result.message });
+          return toErrorResponse(result);
         }
 
         return result.user;

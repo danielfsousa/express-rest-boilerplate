@@ -1,6 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
-import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
+import { toErrorResponse, toHttpStatus } from '#/errors.ts';
 import { createRequireAuthMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
 import { storeNotFoundError } from './stores.domain.ts';
@@ -58,7 +58,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
 
         if (!result.ok) {
           c.status(toHttpStatus(result.code));
-          return formatErrorResponse({ code: result.code, message: result.message });
+          return toErrorResponse(result);
         }
 
         c.status(201);
@@ -78,7 +78,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
 
         if (!result.ok) {
           c.status(toHttpStatus(result.code));
-          return formatErrorResponse({ code: result.code, message: result.message });
+          return toErrorResponse(result);
         }
 
         return result.store;

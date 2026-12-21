@@ -1,7 +1,7 @@
 import { createErrorResponseSchema } from '@starter/contracts';
 import type { ErrorResponse, OrderStatus } from '@starter/contracts';
-import { fail, formatErrorResponse } from '#/errors.ts';
-import type { DomainResult } from '#/errors.ts';
+import { fail, toErrorResponse } from '#/errors.ts';
+import type { DomainFailure, DomainResult } from '#/errors.ts';
 
 export interface OrderEventMap {
   'order.placed': {
@@ -21,22 +21,73 @@ export interface OrderEventMap {
 
 export const orderNotFoundErrorSchema = createErrorResponseSchema({
   type: 'invalid_request_error',
-  codes: ['store_not_found', 'order_not_found', 'not_found'],
+  codes: ['store_not_found', 'order_not_found'],
 });
 
 export const createOrderNotFoundErrorSchema = createErrorResponseSchema({
   type: 'invalid_request_error',
-  codes: ['store_not_found', 'not_found'],
+  codes: ['store_not_found', 'book_not_found'],
 });
 
-export function orderNotFoundError(orderId: string): ErrorResponse {
+export const createOrderConflictErrorSchema = createErrorResponseSchema({
+  type: 'invalid_request_error',
+  codes: [
+    'insufficient_stock',
+    'order_empty',
+    'order_currency_mismatch',
+    'customer_record_failed',
+    'order_creation_failed',
+  ],
+});
+
+export const orderTransitionConflictErrorSchema = createErrorResponseSchema({
+  type: 'invalid_request_error',
+  codes: ['order_transition_invalid', 'order_modified_concurrently'],
+});
+
+export function orderNotFoundFailure(orderId: string): DomainFailure<'NOT_FOUND'> {
   const message = `Order "${orderId}" not found`;
-  return formatErrorResponse({
-    type: 'invalid_request_error',
-    code: 'order_not_found',
-    message,
+  return fail('NOT_FOUND', message, {
+    errorCode: 'order_not_found',
     details: [{ field: 'orderId', code: 'order_not_found', message }],
   });
+}
+
+export function orderNotFoundError(orderId: string): ErrorResponse {
+  return toErrorResponse(orderNotFoundFailure(orderId));
+}
+
+export function orderTransitionInvalidFailure(
+  from: OrderStatus,
+  to: OrderStatus,
+): DomainFailure<'CONFLICT'> {
+  const message = `Cannot transition order from ${from} to ${to}`;
+  return fail('CONFLICT', message, {
+    errorCode: 'order_transition_invalid',
+    details: [{ field: 'status', code: 'order_transition_invalid', message }],
+  });
+}
+
+export function orderModifiedConcurrentlyFailure(): DomainFailure<'CONFLICT'> {
+  return fail('CONFLICT', 'Order status was modified concurrently; please retry', {
+    errorCode: 'order_modified_concurrently',
+  });
+}
+
+export function insufficientStockFailure(bookTitle: string): DomainFailure<'CONFLICT'> {
+  const message = `Insufficient stock for "${bookTitle}"`;
+  return fail('CONFLICT', message, {
+    errorCode: 'insufficient_stock',
+    details: [{ field: 'items', code: 'insufficient_stock', message }],
+  });
+}
+
+export function customerRecordFailedFailure(): DomainFailure<'CONFLICT'> {
+  return fail('CONFLICT', 'Unable to record customer', { errorCode: 'customer_record_failed' });
+}
+
+export function orderCreationFailedFailure(): DomainFailure<'CONFLICT'> {
+  return fail('CONFLICT', 'Unable to create order', { errorCode: 'order_creation_failed' });
 }
 
 declare const NON_NEGATIVE_CENTS_BRAND: unique symbol;
@@ -134,7 +185,7 @@ export function transitionOrderState(
 ): DomainResult<OrderTransitionOutcome, 'CONFLICT'> {
   const rule = ORDER_TRANSITIONS[current.status][nextStatus];
   if (!rule) {
-    return fail('CONFLICT', `Cannot transition order from ${current.status} to ${nextStatus}`);
+    return orderTransitionInvalidFailure(current.status, nextStatus);
   }
   return {
     ok: true,
@@ -166,11 +217,15 @@ export function validateSingleCurrency(
   lines: ReadonlyArray<{ currency: string }>,
 ): DomainResult<{ currency: string }, 'CONFLICT'> {
   if (!isNonEmptyArray(lines)) {
-    return fail('CONFLICT', 'Order must include at least one line item');
+    return fail('CONFLICT', 'Order must include at least one line item', {
+      errorCode: 'order_empty',
+    });
   }
   const distinctCurrencies = new Set(lines.map((line) => line.currency));
   if (distinctCurrencies.size > 1) {
-    return fail('CONFLICT', 'All items in an order must share the same currency');
+    return fail('CONFLICT', 'All items in an order must share the same currency', {
+      errorCode: 'order_currency_mismatch',
+    });
   }
   return { ok: true, currency: lines[0].currency };
 }

@@ -1,7 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { defineHandler } from 'hono/handler';
 import type { AppContainer } from '#/container.ts';
-import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
+import { toErrorResponse, toHttpStatus } from '#/errors.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
 import { getStoreBillingRoute, upgradeStoreBillingRoute } from './billing.routes.ts';
@@ -75,7 +75,7 @@ export function createBillingWebhookRouter({
       });
       if (!result.ok) {
         c.status(toHttpStatus(result.code));
-        return formatErrorResponse({ code: result.code, message: result.message });
+        return toErrorResponse(result);
       }
       return { received: true, eventType: result.eventType };
     }),

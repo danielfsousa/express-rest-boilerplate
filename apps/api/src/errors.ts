@@ -16,10 +16,17 @@ export type DomainErrorCode =
   | 'PAYLOAD_TOO_LARGE'
   | 'SERVICE_UNAVAILABLE';
 
+/**
+ * A transport-agnostic business failure. `code` is the coarse category that the route boundary
+ * maps to an HTTP status and `error.type`; `errorCode` is the specific, Stripe-style snake_case
+ * identifier clients branch on (`book_sku_taken`, `order_transition_invalid`).
+ */
 export interface DomainFailure<C extends DomainErrorCode = DomainErrorCode> {
   readonly ok: false;
   readonly code: C;
+  readonly errorCode: string;
   readonly message: string;
+  readonly details: ReadonlyArray<ErrorDetail>;
 }
 
 export type DomainResult<T, C extends DomainErrorCode = DomainErrorCode> =
@@ -29,6 +36,8 @@ export type DomainResult<T, C extends DomainErrorCode = DomainErrorCode> =
 export interface DomainError<C extends DomainErrorCode = DomainErrorCode> extends Error {
   readonly [DOMAIN_ERROR_BRAND]: true;
   readonly code: C;
+  readonly errorCode: string;
+  readonly details: ReadonlyArray<ErrorDetail>;
 }
 
 export const DOMAIN_ERROR_HTTP_STATUS = {
@@ -79,7 +88,7 @@ export const API_ERROR_EXAMPLES = {
     error: {
       type: 'invalid_request_error',
       code: 'payload_too_large',
-      message: 'Cover image exceeds the 5 MB upload limit',
+      message: 'Payload too large (max 5 MB)',
     },
   },
 } as const satisfies Record<string, ErrorResponse>;
@@ -146,17 +155,68 @@ export function validationDefaultHook(
   }
 }
 
-export function fail<C extends DomainErrorCode>(code: C, message: string): DomainFailure<C> {
-  return { ok: false, code, message };
+export interface FailOptions {
+  /** Specific error identifier. Defaults to the lowercased category (`conflict`, `not_found`). */
+  errorCode?: string | undefined;
+  details?: ReadonlyArray<ErrorDetail> | undefined;
+}
+
+export function fail<C extends DomainErrorCode>(
+  code: C,
+  message: string,
+  options: FailOptions = {},
+): DomainFailure<C> {
+  return {
+    ok: false,
+    code,
+    errorCode: options.errorCode ?? code.toLowerCase(),
+    message,
+    details: options.details ?? [],
+  };
+}
+
+/** Serializes a domain failure into the public error envelope. */
+export function toErrorResponse(
+  failure: {
+    code: DomainErrorCode;
+    errorCode: string;
+    message: string;
+    details: ReadonlyArray<ErrorDetail>;
+  },
+  requestId?: string,
+): ErrorResponse {
+  return formatErrorResponse({
+    type: DOMAIN_ERROR_TYPE[failure.code],
+    code: failure.errorCode,
+    message: failure.message,
+    details: [...failure.details],
+    requestId,
+  });
 }
 
 export function createDomainError<C extends DomainErrorCode>(
   code: C,
   message: string,
+  options: FailOptions = {},
 ): DomainError<C> {
   const baseError = new Error(message);
   baseError.name = 'DomainError';
-  return Object.assign(baseError, { [DOMAIN_ERROR_BRAND]: true as const, code });
+  return Object.assign(baseError, {
+    [DOMAIN_ERROR_BRAND]: true as const,
+    code,
+    errorCode: options.errorCode ?? code.toLowerCase(),
+    details: options.details ?? [],
+  });
+}
+
+/** Re-throws a failure inside a transaction so the transaction rolls back. */
+export function failureToError<C extends DomainErrorCode>(
+  failure: DomainFailure<C>,
+): DomainError<C> {
+  return createDomainError(failure.code, failure.message, {
+    errorCode: failure.errorCode,
+    details: failure.details,
+  });
 }
 
 export function isDomainError(value: unknown): value is DomainError {

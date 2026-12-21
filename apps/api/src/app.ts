@@ -18,6 +18,7 @@ import {
   formatErrorResponse,
   isDomainError,
   isHttpError,
+  toErrorResponse,
   toHttpStatus,
   validationDefaultHook,
 } from './errors.ts';
@@ -110,10 +111,7 @@ function registerErrorHandler(app: OpenAPIHono, logger: RuntimeLogger): void {
     c.header('x-request-id', requestId);
 
     if (isDomainError(error)) {
-      return c.json(
-        formatErrorResponse({ code: error.code, message: error.message, requestId }),
-        toHttpStatus(error.code),
-      );
+      return c.json(toErrorResponse(error, requestId), toHttpStatus(error.code));
     }
     if (isHttpError(error)) {
       return c.json(

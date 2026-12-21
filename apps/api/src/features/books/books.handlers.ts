@@ -1,6 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
-import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
+import { toErrorResponse, toHttpStatus } from '#/errors.ts';
 import { storeNotFoundError } from '#/features/stores/stores.domain.ts';
 import {
   createRequireMerchantStoreMiddleware,
@@ -96,7 +96,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         });
         if (!result.ok) {
           c.status(toHttpStatus(result.code));
-          return formatErrorResponse({ code: result.code, message: result.message });
+          return toErrorResponse(result);
         }
 
         c.status(201);
@@ -115,7 +115,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         });
         if (!result.ok) {
           c.status(toHttpStatus(result.code));
-          return formatErrorResponse({ code: result.code, message: result.message });
+          return toErrorResponse(result);
         }
 
         return result.book;
@@ -159,7 +159,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         });
         if (!result.ok) {
           c.status(toHttpStatus(result.code));
-          return formatErrorResponse({ code: result.code, message: result.message });
+          return toErrorResponse(result);
         }
 
         return { coverKey: result.coverKey, coverUrl: result.coverUrl };

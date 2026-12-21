@@ -16,10 +16,13 @@ import {
   withTransaction,
 } from '@starter/db';
 import type { Database, organization, user } from '@starter/db';
-import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 import { resolveStorePlan } from '../billing/billing.domain.ts';
-import { aggregateAdminOverviewMetrics, validateAdminUserUpdate } from './admin.domain.ts';
+import {
+  aggregateAdminOverviewMetrics,
+  userNotFoundFailure,
+  validateAdminUserUpdate,
+} from './admin.domain.ts';
 
 export interface UpdateAdminStorePlanParams {
   db: Database;
@@ -130,7 +133,7 @@ export async function updateAdminUser({
   });
 
   if (!updated) {
-    return fail('NOT_FOUND', 'User not found');
+    return userNotFoundFailure(userId);
   }
 
   return { ok: true, user: await buildAdminUserSummary(db, updated) };

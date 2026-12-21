@@ -49,7 +49,9 @@ describe('Stripe client and webhook signature verification', () => {
     expect(missing).toEqual({
       ok: false,
       code: 'VALIDATION_ERROR',
+      errorCode: 'stripe_signature_missing',
       message: 'Missing stripe-signature header',
+      details: [],
     });
 
     const badSig = await verifyAndProcessStripeWebhook({
@@ -62,7 +64,9 @@ describe('Stripe client and webhook signature verification', () => {
     expect(badSig).toEqual({
       ok: false,
       code: 'VALIDATION_ERROR',
+      errorCode: 'stripe_signature_invalid',
       message: 'Invalid Stripe webhook signature',
+      details: [],
     });
 
     const payload = JSON.stringify({

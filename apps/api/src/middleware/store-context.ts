@@ -5,10 +5,11 @@ import type { StoreMetadata } from '@starter/contracts';
 import { createStoresRepository } from '@starter/db';
 import type { Database } from '@starter/db';
 import { defineMiddleware } from 'hono/handler';
-import { fail, formatErrorResponse, toHttpStatus } from '../errors.ts';
+import { fail, formatErrorResponse, toErrorResponse, toHttpStatus } from '../errors.ts';
 import type { DomainResult } from '../errors.ts';
 import { getSessionUser } from '../features/auth/auth.service.ts';
 import type { AuthInstance } from '../features/auth/auth.service.ts';
+import { storeNotFoundFailure } from '../features/stores/stores.domain.ts';
 
 export type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
 
@@ -149,7 +150,7 @@ export async function resolveMerchantStore({
     userId: user.id,
   });
   if (!store) {
-    return fail('NOT_FOUND', 'Store not found');
+    return storeNotFoundFailure(storeSlug);
   }
   const isPlatformAdmin = hasPlatformPermission(user.role, { platformStore: ['read'] });
   if (!store.isMember && !isPlatformAdmin) {
@@ -187,10 +188,7 @@ export function createRequireAuthMiddleware(auth: AuthInstance) {
   return defineMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
     const authResult = await resolveAuthenticatedUser(auth, c.req.raw.headers);
     if (!authResult.ok) {
-      return c.json(
-        formatErrorResponse({ code: authResult.code, message: authResult.message }),
-        toHttpStatus(authResult.code),
-      );
+      return c.json(toErrorResponse(authResult), toHttpStatus(authResult.code));
     }
     c.set('user', authResult.user);
     await next();
@@ -204,10 +202,7 @@ export function createRequireAdminMiddleware(
   return defineMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
     const adminResult = await resolvePlatformAdmin(auth, c.req.raw.headers, permissions);
     if (!adminResult.ok) {
-      return c.json(
-        formatErrorResponse({ code: adminResult.code, message: adminResult.message }),
-        toHttpStatus(adminResult.code),
-      );
+      return c.json(toErrorResponse(adminResult), toHttpStatus(adminResult.code));
     }
     c.set('user', adminResult.user);
     await next();
@@ -228,7 +223,10 @@ export function createRequireMerchantStoreMiddleware({
   return defineMiddleware<{ Variables: MerchantStoreVariables }>(async (c, next) => {
     const storeSlug = c.req.param('storeSlug');
     if (!storeSlug) {
-      return c.json(formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }), 404);
+      return c.json(
+        formatErrorResponse({ code: 'store_not_found', message: 'Store not found' }),
+        404,
+      );
     }
     const ctx = await resolveMerchantStore({
       db,
@@ -238,10 +236,7 @@ export function createRequireMerchantStoreMiddleware({
       permissions,
     });
     if (!ctx.ok) {
-      return c.json(
-        formatErrorResponse({ code: ctx.code, message: ctx.message }),
-        toHttpStatus(ctx.code),
-      );
+      return c.json(toErrorResponse(ctx), toHttpStatus(ctx.code));
     }
     c.set('user', ctx.user);
     c.set('store', ctx.store);

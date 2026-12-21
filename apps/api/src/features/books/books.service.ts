@@ -18,11 +18,16 @@ import {
 } from '@starter/db';
 import type { Database } from '@starter/db';
 import type { ObjectStorage } from '@starter/runtime/storage';
-import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 import type { ResolvedStoreContext } from '#/middleware/store-context.ts';
 import { assertCanPublishBook } from '../billing/billing.service.ts';
-import { canViewBook, validateBookCoverFile } from './books.domain.ts';
+import {
+  bookCreationFailedFailure,
+  bookNotFoundFailure,
+  bookSkuTakenFailure,
+  canViewBook,
+  validateBookCoverFile,
+} from './books.domain.ts';
 import {
   buildBookCoverUrl,
   buildBookUpdatePatch,
@@ -165,13 +170,13 @@ export async function createBookForStore({
       });
 
       if (!created) {
-        return fail('CONFLICT', 'Could not create book');
+        return bookCreationFailedFailure();
       }
       return { ok: true, book: toBook(created, store.slug) };
     });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return fail('CONFLICT', 'A book with this SKU already exists in this store');
+      return bookSkuTakenFailure(input.sku);
     }
     throw error;
   }
@@ -211,13 +216,13 @@ export async function updateBookForStore({
 
       const updated = await repos.books.updateById(bookId, patch);
       if (!updated) {
-        return fail('NOT_FOUND', 'Book not found');
+        return bookNotFoundFailure(bookId);
       }
       return { ok: true, book: toBook(updated, store.slug) };
     });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return fail('CONFLICT', 'A book with this SKU already exists in this store');
+      return bookSkuTakenFailure(input.sku ?? '');
     }
     throw error;
   }
@@ -253,7 +258,7 @@ export async function uploadBookCover({
 
   const existing = await getBookForStore({ db, store, bookId });
   if (!existing) {
-    return fail('NOT_FOUND', 'Book not found');
+    return bookNotFoundFailure(bookId);
   }
 
   const coverKey = `stores/${store.id}/books/${bookId}/cover.${validation.extension}`;

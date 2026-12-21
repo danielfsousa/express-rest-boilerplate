@@ -1,10 +1,15 @@
 import type { CreateStoreInput, Store, UpdateStoreInput } from '@starter/contracts';
 import { createStoresRepository } from '@starter/db';
 import type { Database } from '@starter/db';
-import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 import { parseStoreMetadata } from '#/middleware/store-context.ts';
-import { normalizeStoreRole, requireStoreOwner } from './stores.domain.ts';
+import {
+  normalizeStoreRole,
+  requireStoreOwner,
+  storeCreationFailedFailure,
+  storeNotFoundFailure,
+  storeSlugTakenFailure,
+} from './stores.domain.ts';
 
 function toStore(
   row: {
@@ -41,7 +46,7 @@ export async function listStoresForUser({ db, userId }: ListStoresParams): Promi
   return rows.map((item) => toStore(item.store, item.role));
 }
 
-export type CreateStoreResult = DomainResult<{ store: Store }, 'FORBIDDEN' | 'CONFLICT'>;
+export type CreateStoreResult = DomainResult<{ store: Store }, 'CONFLICT'>;
 
 export interface CreateStoreParams {
   db: Database;
@@ -57,7 +62,7 @@ export async function createStoreForUser({
   const storesRepo = createStoresRepository(db);
   const existing = await storesRepo.findBySlug(input.slug);
   if (existing) {
-    return fail('CONFLICT', 'Store slug already exists');
+    return storeSlugTakenFailure(input.slug);
   }
 
   const created = await storesRepo.createWithOwner({
@@ -70,7 +75,7 @@ export async function createStoreForUser({
   });
 
   if (!created) {
-    return fail('CONFLICT', 'Failed to create store');
+    return storeCreationFailedFailure();
   }
 
   return { ok: true, store: toStore(created, 'owner') };
@@ -107,7 +112,7 @@ export async function updateStoreForUser({
   const target = await storesRepo.findBySlug(slug);
 
   if (!target) {
-    return fail('NOT_FOUND', 'Store not found');
+    return storeNotFoundFailure(slug);
   }
 
   const membership = await storesRepo.findMembership(target.id, userId);
@@ -129,7 +134,7 @@ export async function updateStoreForUser({
   );
 
   if (!updated) {
-    return fail('NOT_FOUND', 'Store not found');
+    return storeNotFoundFailure(slug);
   }
 
   return { ok: true, store: toStore(updated, 'owner') };

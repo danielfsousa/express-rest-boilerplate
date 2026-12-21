@@ -9,7 +9,6 @@ import type { Database, DbExecutor } from '@starter/db';
 import type { JobQueue } from '@starter/jobs';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
 import type Stripe from 'stripe';
-import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 import type { DomainEventBus } from '#/events.ts';
 import { settlePaidOrder } from '../orders/orders.service.ts';
@@ -17,6 +16,8 @@ import {
   FREE_PLAN_PUBLISHED_BOOK_LIMIT,
   buildStoreBillingSummary,
   checkPublishBookLimit,
+  stripeSignatureInvalidFailure,
+  stripeSignatureMissingFailure,
 } from './billing.domain.ts';
 import { createSubscriptionCheckoutSession } from './billing.gateway.ts';
 
@@ -126,7 +127,7 @@ export async function verifyAndProcessStripeWebhook(params: {
   events?: DomainEventBus | undefined;
 }): Promise<WebhookResult> {
   if (!params.signature) {
-    return fail('VALIDATION_ERROR', 'Missing stripe-signature header');
+    return stripeSignatureMissingFailure();
   }
 
   let event: Stripe.Event;
@@ -137,7 +138,7 @@ export async function verifyAndProcessStripeWebhook(params: {
       params.webhookSecret,
     );
   } catch {
-    return fail('VALIDATION_ERROR', 'Invalid Stripe webhook signature');
+    return stripeSignatureInvalidFailure();
   }
 
   switch (event.type) {
