@@ -1,7 +1,6 @@
 import { defineOpenAPIRoute } from '@hono/zod-openapi';
 import type { OpenAPIRoute, RouteConfig, RouteHandler } from '@hono/zod-openapi';
 import type { Env, MiddlewareHandler } from 'hono';
-import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { ZodType, z } from 'zod';
 
 type ParamOutput<R extends RouteConfig> = R['request'] extends { params: infer S extends ZodType }
@@ -68,14 +67,13 @@ export function defineApiRoute<R extends RouteConfig, E extends Env = Env>(def: 
   middleware?: MiddlewareHandler<E>;
   handler: ApiRouteHandler<R, E>;
 }) {
-  const defaultStatus = resolveSuccessStatus(def.route);
   const wrappedHandler: RouteHandler<R, E> = (c) => {
     // @hono/zod-openapi's zValidator has already validated param/query/json against def.route.request.
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     const input = extractValidatedInput(def.route, c.req) as ApiRouteInput<R>;
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     return Promise.resolve(def.handler(c, input)).then((result) =>
-      isResponseLike(result) ? result : c.json(result, defaultStatus),
+      isResponseLike(result) ? result : c.json(result),
     ) as ReturnType<RouteHandler<R, E>>;
   };
 
@@ -111,16 +109,6 @@ function extractValidatedInput<R extends RouteConfig, E extends Env>(
     input.json = req.valid('json' as never) as ValidatedValue;
   }
   return input;
-}
-
-function resolveSuccessStatus(route: RouteConfig): ContentfulStatusCode {
-  if (201 in route.responses) {
-    return 201;
-  }
-  if (202 in route.responses) {
-    return 202;
-  }
-  return 200;
 }
 
 function isResponseLike(value: unknown): value is Response {

@@ -1,6 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
-import { toHttpStatus } from '#/errors.ts';
+import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
@@ -49,7 +49,10 @@ export function createOrdersRouter({
           storeSlug: param.storeSlug,
         });
         if (!store) {
-          return c.json({ error: 'Store not found' }, 404);
+          return c.json(
+            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
+            404,
+          );
         }
 
         const result = await createOrderForStore({
@@ -62,9 +65,13 @@ export function createOrdersRouter({
           events,
         });
         if (!result.ok) {
-          return c.json({ error: result.message }, toHttpStatus(result.code));
+          return c.json(
+            formatErrorResponse({ code: result.code, message: result.message }),
+            toHttpStatus(result.code),
+          );
         }
 
+        c.status(201);
         return result.order;
       },
     }),
@@ -76,12 +83,18 @@ export function createOrdersRouter({
           storeSlug: param.storeSlug,
         });
         if (!store) {
-          return c.json({ error: 'Store not found' }, 404);
+          return c.json(
+            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
+            404,
+          );
         }
 
         const order = await getOrderForStore({ db, store, orderId: param.orderId });
         if (!order) {
-          return c.json({ error: 'Order not found' }, 404);
+          return c.json(
+            formatErrorResponse({ code: 'NOT_FOUND', message: 'Order not found' }),
+            404,
+          );
         }
 
         return order;
@@ -108,7 +121,10 @@ export function createOrdersRouter({
           events,
         });
         if (!result.ok) {
-          return c.json({ error: result.message }, toHttpStatus(result.code));
+          return c.json(
+            formatErrorResponse({ code: result.code, message: result.message }),
+            toHttpStatus(result.code),
+          );
         }
 
         return result.order;

@@ -44,6 +44,14 @@ export {
   type UploadCoverResponse,
 } from './books.ts';
 export {
+  apiErrorCodeSchema,
+  errorDetailSchema,
+  errorResponseSchema,
+  type ApiErrorCode,
+  type ErrorDetail,
+  type ErrorResponse,
+} from './errors.ts';
+export {
   STORE_EXPORT_TRANSITIONS,
   canTransitionStoreExportStatus,
   isPendingStoreExportStatus,
@@ -88,7 +96,6 @@ export {
 } from './realtime.ts';
 export {
   createStoreSchema,
-  errorResponseSchema,
   storeListResponseSchema,
   storeMetadataSchema,
   storeRoleSchema,

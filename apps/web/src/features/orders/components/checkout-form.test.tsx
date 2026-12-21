@@ -76,7 +76,10 @@ describe('CheckoutForm component', () => {
   test('displays error banner when store rejects order due to insufficient stock', async () => {
     server.use(
       http.post('*/api/v1/stores/acme/orders', () =>
-        HttpResponse.json({ error: 'Insufficient stock for "DDIA"' }, { status: 409 }),
+        HttpResponse.json(
+          { error: { code: 'CONFLICT', message: 'Insufficient stock for "DDIA"' } },
+          { status: 409 },
+        ),
       ),
     );
 

@@ -1,6 +1,7 @@
 import { createTurnstileVerifier } from '@starter/runtime/cloudflare';
 import type { BotVerifier } from '@starter/runtime/cloudflare';
 import { defineMiddleware } from 'hono/handler';
+import { formatErrorResponse } from '../errors.ts';
 
 export interface TurnstileMiddlewareOptions {
   secretKey?: string | undefined;
@@ -26,14 +27,26 @@ export function createTurnstileMiddleware({
 
     const token = c.req.header(headerName) ?? '';
     if (!token) {
-      return c.json({ error: 'Bot verification token is required' }, 403);
+      return c.json(
+        formatErrorResponse({
+          code: 'FORBIDDEN',
+          message: 'Bot verification token is required',
+        }),
+        403,
+      );
     }
 
     const remoteIp =
       c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for')?.split(',')[0]?.trim();
     const result = await activeVerifier.verify({ token, remoteIp });
     if (!result.ok) {
-      return c.json({ error: 'Bot verification failed' }, 403);
+      return c.json(
+        formatErrorResponse({
+          code: 'FORBIDDEN',
+          message: 'Bot verification failed',
+        }),
+        403,
+      );
     }
 
     await next();

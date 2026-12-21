@@ -14,7 +14,8 @@
  * Billing always uses the official Stripe SDK — pointed at `vercel-labs/emulate` in local development (`STRIPE_API_HOST` / `STRIPE_API_PORT`) and directly at `api.stripe.com` when configured with a Stripe test or live account. Transactional email supports Console, Resend, or Bird adapters.
  * OpenAPI spec version: 2.0.0
  */
+import type { UpdateOrderStatus409Error } from './updateOrderStatus409Error.ts';
 
 export type UpdateOrderStatus409 = {
-  error: string;
+  error: UpdateOrderStatus409Error;
 };

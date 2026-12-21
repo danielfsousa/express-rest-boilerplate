@@ -3,6 +3,7 @@ import { Scalar } from '@scalar/hono-api-reference';
 import { createWebSocketAdapter } from '@starter/runtime';
 import { captureServerException } from '@starter/runtime/sentry';
 import type { RuntimeLogger } from '@starter/runtime/types';
+import type { Env } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { defineMiddleware } from 'hono/handler';
@@ -11,7 +12,13 @@ import { createRateLimitMiddleware } from '#/middleware/rate-limit.ts';
 import { createTurnstileMiddleware } from '#/middleware/turnstile.ts';
 import { createContainer } from './container.ts';
 import type { AppContainer, CreateContainerOptions, ServiceProvider } from './container.ts';
-import { isDomainError, isHttpError, toHttpStatus } from './errors.ts';
+import {
+  formatErrorResponse,
+  isDomainError,
+  isHttpError,
+  toHttpStatus,
+  validationDefaultHook,
+} from './errors.ts';
 import { registerDomainEventListeners } from './events.listeners.ts';
 import { registerRealtimeRoute } from './features/realtime/realtime.handlers.ts';
 import { OPENAPI_DOCUMENT_CONFIG, SCALAR_DOCS_CONFIG } from './openapi.ts';
@@ -27,7 +34,7 @@ export function createAppFromContainer(
   container: AppContainer,
   extraProviders: ReadonlyArray<ServiceProvider> = [],
 ): OpenAPIHono {
-  const app = new OpenAPIHono();
+  const app = new OpenAPIHono<Env>({ defaultHook: validationDefaultHook });
 
   registerErrorHandler(app, container.logger);
   registerGlobalMiddleware(app, container);
@@ -86,15 +93,19 @@ function registerErrorHandler(app: OpenAPIHono, logger: RuntimeLogger): void {
     const requestId = c.req.header('x-request-id') ?? crypto.randomUUID();
     if (isDomainError(error)) {
       return c.json(
-        { error: error.message, code: error.code, requestId },
+        formatErrorResponse({ code: error.code, message: error.message, requestId }),
         toHttpStatus(error.code),
       );
     }
     if (isHttpError(error)) {
-      const payload = error.code
-        ? { error: error.message, code: error.code, requestId }
-        : { error: error.message, requestId };
-      return c.json(payload, error.status);
+      return c.json(
+        formatErrorResponse({
+          code: error.code ?? 'HTTP_ERROR',
+          message: error.message,
+          requestId,
+        }),
+        error.status,
+      );
     }
 
     captureServerException(error, {
@@ -111,7 +122,14 @@ function registerErrorHandler(app: OpenAPIHono, logger: RuntimeLogger): void {
       },
       'Unhandled API error',
     );
-    return c.json({ error: 'Internal server error', requestId }, 500);
+    return c.json(
+      formatErrorResponse({
+        code: 'INTERNAL_ERROR',
+        message: 'Internal server error',
+        requestId,
+      }),
+      500,
+    );
   });
 }
 
@@ -121,7 +139,14 @@ function registerGlobalMiddleware(app: OpenAPIHono, container: AppContainer): vo
     '/api/*',
     bodyLimit({
       maxSize: 5 * 1024 * 1024,
-      onError: (c) => c.json({ error: 'Payload too large (max 5 MB)' }, 413),
+      onError: (c) =>
+        c.json(
+          formatErrorResponse({
+            code: 'PAYLOAD_TOO_LARGE',
+            message: 'Payload too large (max 5 MB)',
+          }),
+          413,
+        ),
     }),
   );
 

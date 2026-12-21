@@ -1,5 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
+import { formatErrorResponse } from '#/errors.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
 import {
@@ -31,6 +32,7 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
       route: createBooksExportRoute,
       middleware: requireCreateExport,
       async handler(c) {
+        c.status(202);
         return await createBooksExportForStore({
           db,
           store: c.get('store'),
@@ -57,7 +59,10 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
           exportId: param.exportId,
         });
         if (!exp) {
-          return c.json({ error: 'Export not found' }, 404);
+          return c.json(
+            formatErrorResponse({ code: 'NOT_FOUND', message: 'Export not found' }),
+            404,
+          );
         }
         return exp;
       },
@@ -69,12 +74,18 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
         const store = c.get('store');
         const exp = await getExportForStore({ db, store, exportId: param.exportId });
         if (!exp || !exp.fileKey) {
-          return c.json({ error: 'Export file not found' }, 404);
+          return c.json(
+            formatErrorResponse({ code: 'NOT_FOUND', message: 'Export file not found' }),
+            404,
+          );
         }
 
         const stored = await storage.getObject(exp.fileKey);
         if (!stored) {
-          return c.json({ error: 'Export file not found' }, 404);
+          return c.json(
+            formatErrorResponse({ code: 'NOT_FOUND', message: 'Export file not found' }),
+            404,
+          );
         }
 
         return new Response(new Uint8Array(stored.body), {

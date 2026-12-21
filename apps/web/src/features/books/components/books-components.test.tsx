@@ -88,7 +88,10 @@ describe('Books components', () => {
 
     server.use(
       http.post('*/api/v1/stores/acme/books', () =>
-        HttpResponse.json({ error: 'Free plan limit reached' }, { status: 402 }),
+        HttpResponse.json(
+          { error: { code: 'PLAN_LIMIT_EXCEEDED', message: 'Free plan limit reached' } },
+          { status: 402 },
+        ),
       ),
     );
 

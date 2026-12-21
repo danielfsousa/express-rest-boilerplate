@@ -1,4 +1,5 @@
 import { defineMiddleware } from 'hono/handler';
+import { formatErrorResponse } from '../errors.ts';
 
 export interface RateLimitOptions {
   windowMs?: number | undefined;
@@ -42,7 +43,13 @@ export function createRateLimitMiddleware({
     if (bucket.count > maxRequests) {
       const retryAfterSeconds = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
       c.header('Retry-After', String(retryAfterSeconds));
-      return c.json({ error: 'Too many requests. Please try again later.' }, 429);
+      return c.json(
+        formatErrorResponse({
+          code: 'RATE_LIMITED',
+          message: 'Too many requests. Please try again later.',
+        }),
+        429,
+      );
     }
 
     if (buckets.size > 10_000) {

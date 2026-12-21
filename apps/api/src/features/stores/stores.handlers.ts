@@ -1,6 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
-import { toHttpStatus } from '#/errors.ts';
+import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
 import { createRequireAuthMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
 import {
@@ -28,7 +28,10 @@ export function createStoresRouter({ db, auth }: AppContainer) {
           slug: param.storeSlug,
         });
         if (!store) {
-          return c.json({ error: 'Store not found' }, 404);
+          return c.json(
+            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
+            404,
+          );
         }
         return store;
       },
@@ -55,9 +58,13 @@ export function createStoresRouter({ db, auth }: AppContainer) {
         });
 
         if (!result.ok) {
-          return c.json({ error: result.message }, toHttpStatus(result.code));
+          return c.json(
+            formatErrorResponse({ code: result.code, message: result.message }),
+            toHttpStatus(result.code),
+          );
         }
 
+        c.status(201);
         return result.store;
       },
     }),
@@ -73,7 +80,10 @@ export function createStoresRouter({ db, auth }: AppContainer) {
         });
 
         if (!result.ok) {
-          return c.json({ error: result.message }, toHttpStatus(result.code));
+          return c.json(
+            formatErrorResponse({ code: result.code, message: result.message }),
+            toHttpStatus(result.code),
+          );
         }
 
         return result.store;

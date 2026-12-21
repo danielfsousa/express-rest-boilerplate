@@ -1,4 +1,7 @@
+import type { ErrorDetail, ErrorResponse } from '@starter/contracts';
+import type { Context } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import type { ZodError } from 'zod';
 
 const HTTP_ERROR_BRAND = Symbol.for('@starter/api/http-error');
 const DOMAIN_ERROR_BRAND = Symbol.for('@starter/api/domain-error');
@@ -38,6 +41,61 @@ export const DOMAIN_ERROR_HTTP_STATUS = {
   PAYLOAD_TOO_LARGE: 413,
   SERVICE_UNAVAILABLE: 503,
 } as const satisfies Record<DomainErrorCode, ContentfulStatusCode>;
+
+export interface FormatErrorParams {
+  code: string;
+  message: string;
+  details?: Array<ErrorDetail> | undefined;
+  requestId?: string | undefined;
+}
+
+export function formatErrorResponse({
+  code,
+  message,
+  details,
+  requestId,
+}: FormatErrorParams): ErrorResponse {
+  const error: ErrorResponse['error'] = { code, message };
+  if (details && details.length > 0) {
+    error.details = details;
+  }
+  if (requestId) {
+    error.requestId = requestId;
+  }
+  return { error };
+}
+
+export function formatZodErrorDetails(zodError: ZodError): Array<ErrorDetail> {
+  return zodError.issues.map((issue) => {
+    const field = issue.path.map(String).join('.');
+    const detail: ErrorDetail = {
+      code: issue.code,
+      message: issue.message,
+    };
+    if (field.length > 0) {
+      detail.field = field;
+    }
+    return detail;
+  });
+}
+
+export function validationDefaultHook(
+  result: { success: true; data: unknown } | { success: false; error: ZodError },
+  c: Context,
+) {
+  if (!result.success) {
+    const requestId = c.req.header('x-request-id');
+    return c.json(
+      formatErrorResponse({
+        code: 'VALIDATION_ERROR',
+        message: 'Request validation failed',
+        details: formatZodErrorDetails(result.error),
+        requestId,
+      }),
+      400,
+    );
+  }
+}
 
 export function fail<C extends DomainErrorCode>(code: C, message: string): DomainFailure<C> {
   return { ok: false, code, message };

@@ -1,4 +1,5 @@
 import { errorResponseSchema } from '@starter/contracts';
+import type { ErrorDetail } from '@starter/contracts';
 
 export interface ApiClientConfig {
   /** Resolves the API origin lazily so SSR, browsers, and tests can each provide their own. */
@@ -11,12 +12,25 @@ export function configureApiClient(config: ApiClientConfig): void {
   clientState.getBaseUrl = config.getBaseUrl;
 }
 
+export interface ApiErrorOptions {
+  code?: string | undefined;
+  details?: Array<ErrorDetail> | undefined;
+  requestId?: string | undefined;
+}
+
 export class ApiError extends Error {
   readonly status: number;
+  readonly code: string;
+  readonly details: ReadonlyArray<ErrorDetail>;
+  readonly requestId?: string | undefined;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, options?: ApiErrorOptions) {
     super(message);
+    this.name = 'ApiError';
     this.status = status;
+    this.code = options?.code ?? 'REQUEST_FAILED';
+    this.details = options?.details ?? [];
+    this.requestId = options?.requestId;
   }
 }
 
@@ -46,14 +60,17 @@ export async function customFetch<T>(url: string, options?: RequestInit): Promis
 
   if (!response.ok) {
     const parsedError = errorResponseSchema.safeParse(payload);
-    throw new ApiError(
-      response.status,
-      parsedError.success ? parsedError.data.error : response.statusText || 'Request failed',
-    );
+    if (parsedError.success) {
+      const { code, message, details, requestId } = parsedError.data.error;
+      throw new ApiError(response.status, message, { code, details, requestId });
+    }
+    throw new ApiError(response.status, response.statusText || 'Request failed');
   }
 
   if (invalidJson) {
-    throw new ApiError(response.status, 'Invalid JSON response from API');
+    throw new ApiError(response.status, 'Invalid JSON response from API', {
+      code: 'INVALID_RESPONSE',
+    });
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- response payload matches the OpenAPI schema Orval generated this client from

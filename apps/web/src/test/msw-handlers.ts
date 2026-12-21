@@ -193,7 +193,10 @@ function createStoreHandlers({
   return [
     http.get(`${base}/api/v1/stores`, () => {
       if (!state.currentUser) {
-        return HttpResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        return HttpResponse.json(
+          { error: { code: 'UNAUTHORIZED', message: 'Unauthorized' } },
+          { status: 401 },
+        );
       }
       const payload: StoreListResponse = { stores: state.stores };
       return HttpResponse.json(payload);
@@ -201,13 +204,19 @@ function createStoreHandlers({
 
     http.post(`${base}/api/v1/stores`, async ({ request }) => {
       if (!state.currentUser) {
-        return HttpResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        return HttpResponse.json(
+          { error: { code: 'UNAUTHORIZED', message: 'Unauthorized' } },
+          { status: 401 },
+        );
       }
       const body = await readJsonMap(request);
       const slug = asString(body.get('slug'), '');
       const name = asString(body.get('name'), '');
       if (state.stores.some((s) => s.slug === slug)) {
-        return HttpResponse.json({ error: 'Store slug already exists' }, { status: 409 });
+        return HttpResponse.json(
+          { error: { code: 'CONFLICT', message: 'Store slug already exists' } },
+          { status: 409 },
+        );
       }
       const created: Store = {
         id: nextId('store'),
@@ -224,7 +233,10 @@ function createStoreHandlers({
     http.get(`${base}/api/v1/stores/:storeSlug`, ({ params }) => {
       const store = findStore(String(params['storeSlug']));
       if (!store) {
-        return HttpResponse.json({ error: 'Store not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          { status: 404 },
+        );
       }
       return HttpResponse.json(store);
     }),
@@ -232,7 +244,10 @@ function createStoreHandlers({
     http.patch(`${base}/api/v1/stores/:storeSlug`, async ({ params, request }) => {
       const store = findStore(String(params['storeSlug']));
       if (!store) {
-        return HttpResponse.json({ error: 'Store not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          { status: 404 },
+        );
       }
       const body = await readJsonMap(request);
       const nextName = body.get('name');
@@ -258,7 +273,10 @@ function createBookHandlers({
     http.get(`${base}/api/v1/stores/:storeSlug/books`, ({ params, request }) => {
       const store = findStore(String(params['storeSlug']));
       if (!store) {
-        return HttpResponse.json({ error: 'Store not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          { status: 404 },
+        );
       }
       const url = new URL(request.url);
       const search = url.searchParams.get('search')?.toLowerCase() ?? '';
@@ -290,7 +308,10 @@ function createBookHandlers({
     http.post(`${base}/api/v1/stores/:storeSlug/books`, async ({ params, request }) => {
       const store = findStore(String(params['storeSlug']));
       if (!store) {
-        return HttpResponse.json({ error: 'Store not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          { status: 404 },
+        );
       }
       const body = await readJsonMap(request);
       const timestamp = new Date().toISOString();
@@ -321,7 +342,10 @@ function createBookHandlers({
         (b) => b.storeId === store?.id && b.id === String(params['bookId']),
       );
       if (!book) {
-        return HttpResponse.json({ error: 'Book not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Book not found' } },
+          { status: 404 },
+        );
       }
       return HttpResponse.json(book);
     }),
@@ -332,7 +356,10 @@ function createBookHandlers({
         (b) => b.storeId === store?.id && b.id === String(params['bookId']),
       );
       if (!book) {
-        return HttpResponse.json({ error: 'Book not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Book not found' } },
+          { status: 404 },
+        );
       }
       const body = await readJsonMap(request);
       const nextTitle = body.get('title');
@@ -363,7 +390,10 @@ function createOrderHandlers({
     http.get(`${base}/api/v1/stores/:storeSlug/orders`, ({ params }) => {
       const store = findStore(String(params['storeSlug']));
       if (!store) {
-        return HttpResponse.json({ error: 'Store not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          { status: 404 },
+        );
       }
       const payload: ListOrdersResponse = {
         orders: state.orders.filter((o) => o.storeId === store.id),
@@ -374,7 +404,10 @@ function createOrderHandlers({
     http.post(`${base}/api/v1/stores/:storeSlug/orders`, async ({ params, request }) => {
       const store = findStore(String(params['storeSlug']));
       if (!store) {
-        return HttpResponse.json({ error: 'Store not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          { status: 404 },
+        );
       }
       const body = await readJsonMap(request);
       const itemsRaw = body.get('items');
@@ -392,11 +425,14 @@ function createOrderHandlers({
         );
         const quantity = asNumber(entryMap.get('quantity'), 1);
         if (!book) {
-          return HttpResponse.json({ error: 'Book not found' }, { status: 404 });
+          return HttpResponse.json(
+            { error: { code: 'NOT_FOUND', message: 'Book not found' } },
+            { status: 404 },
+          );
         }
         if (book.stock < quantity) {
           return HttpResponse.json(
-            { error: `Insufficient stock for ${book.title}` },
+            { error: { code: 'CONFLICT', message: `Insufficient stock for ${book.title}` } },
             { status: 409 },
           );
         }
@@ -438,7 +474,10 @@ function createOrderHandlers({
         (o) => o.storeId === store?.id && o.id === String(params['orderId']),
       );
       if (!order) {
-        return HttpResponse.json({ error: 'Order not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Order not found' } },
+          { status: 404 },
+        );
       }
       return HttpResponse.json(order);
     }),
@@ -451,7 +490,10 @@ function createOrderHandlers({
           (o) => o.storeId === store?.id && o.id === String(params['orderId']),
         );
         if (!order) {
-          return HttpResponse.json({ error: 'Order not found' }, { status: 404 });
+          return HttpResponse.json(
+            { error: { code: 'NOT_FOUND', message: 'Order not found' } },
+            { status: 404 },
+          );
         }
         const body = await readJsonMap(request);
         const status = asString(body.get('status'), order.status);
@@ -481,7 +523,10 @@ function createExportHandlers({
     http.get(`${base}/api/v1/stores/:storeSlug/exports`, ({ params }) => {
       const store = findStore(String(params['storeSlug']));
       if (!store) {
-        return HttpResponse.json({ error: 'Store not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          { status: 404 },
+        );
       }
       const payload: ListStoreExportsResponse = {
         items: state.exports.filter((e) => e.storeId === store.id),
@@ -492,7 +537,10 @@ function createExportHandlers({
     http.post(`${base}/api/v1/stores/:storeSlug/exports/books`, ({ params }) => {
       const store = findStore(String(params['storeSlug']));
       if (!store) {
-        return HttpResponse.json({ error: 'Store not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          { status: 404 },
+        );
       }
       const timestamp = new Date().toISOString();
       const job: StoreExport = {
@@ -516,7 +564,10 @@ function createBillingHandlers({ base, state, findStore }: MockContext): Array<R
     http.get(`${base}/api/v1/stores/:storeSlug/billing`, ({ params }) => {
       const store = findStore(String(params['storeSlug']));
       if (!store) {
-        return HttpResponse.json({ error: 'Store not found' }, { status: 404 });
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          { status: 404 },
+        );
       }
       const summary = state.billingByStoreId.get(store.id) ?? {
         plan: 'free',
@@ -535,7 +586,10 @@ function createAdminHandlers({ base, now, state }: MockContext): Array<RequestHa
   return [
     http.get(`${base}/api/v1/admin/overview`, () => {
       if (!state.currentUser || state.currentUser.role !== 'admin') {
-        return HttpResponse.json({ error: 'Forbidden' }, { status: 403 });
+        return HttpResponse.json(
+          { error: { code: 'FORBIDDEN', message: 'Forbidden' } },
+          { status: 403 },
+        );
       }
       const overview: AdminOverviewResponse = {
         totalStores: state.stores.length,

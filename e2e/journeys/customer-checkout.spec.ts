@@ -25,7 +25,12 @@ test.describe('J2: Customer Storefront & Checkout', () => {
     network.use(
       http.post('*/api/v1/stores/default/orders', () =>
         HttpResponse.json(
-          { error: 'Insufficient stock for Designing Reliable Systems' },
+          {
+            error: {
+              code: 'CONFLICT',
+              message: 'Insufficient stock for Designing Reliable Systems',
+            },
+          },
           { status: 409 },
         ),
       ),

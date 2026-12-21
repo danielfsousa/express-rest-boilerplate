@@ -1,5 +1,7 @@
+import { errorResponseSchema } from '@starter/contracts';
 import { createLogger } from '@starter/runtime';
 import { describe, expect, it } from 'vite-plus/test';
+import { z } from 'zod';
 import { createTestCoreDeps } from '../test/helpers/test-deps.ts';
 import { createAppFromContainer } from './app.ts';
 import { createContainer } from './container.ts';
@@ -7,6 +9,8 @@ import {
   badRequest,
   conflict,
   forbidden,
+  formatErrorResponse,
+  formatZodErrorDetails,
   isHttpError,
   notFound,
   paymentRequired,
@@ -62,15 +66,43 @@ describe('HttpError and app.onError', () => {
 
       const res404 = await app.request('/boom-http');
       expect(res404.status).toBe(404);
-      const body404 = await res404.json();
-      expect(body404).toMatchObject({ error: 'Book not found', code: 'BOOK_NOT_FOUND' });
+      const body404 = errorResponseSchema.parse(await res404.json());
+      expect(body404.error).toMatchObject({
+        code: 'BOOK_NOT_FOUND',
+        message: 'Book not found',
+      });
+      expect(body404.error.requestId).toBeTruthy();
 
       const res500 = await app.request('/boom-500');
       expect(res500.status).toBe(500);
-      const body500 = await res500.json();
-      expect(body500).toMatchObject({ error: 'Internal server error' });
+      const body500 = errorResponseSchema.parse(await res500.json());
+      expect(body500.error).toMatchObject({
+        code: 'INTERNAL_ERROR',
+        message: 'Internal server error',
+      });
+      expect(body500.error.requestId).toBeTruthy();
     } finally {
       await core.close();
+    }
+  });
+
+  it('aggregates multiple Zod validation issues into error.details[]', () => {
+    const schema = z.object({
+      email: z.email(),
+      quantity: z.number().int().min(1),
+    });
+    const parsed = schema.safeParse({ email: 'not-an-email', quantity: 0 });
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) {
+      const payload = formatErrorResponse({
+        code: 'VALIDATION_ERROR',
+        message: 'Request validation failed',
+        details: formatZodErrorDetails(parsed.error),
+      });
+      expect(errorResponseSchema.parse(payload).error.details).toEqual([
+        expect.objectContaining({ field: 'email', code: 'invalid_format' }),
+        expect.objectContaining({ field: 'quantity', code: 'too_small' }),
+      ]);
     }
   });
 });

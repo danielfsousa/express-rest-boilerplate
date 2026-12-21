@@ -3,7 +3,7 @@ import type { Order, OrderStatus, RealtimeEvent } from '@starter/contracts';
 import type { Database } from '@starter/db';
 import type { RealtimeBroker } from '@starter/runtime/realtime';
 import type { WebSocketAdapter } from '@starter/runtime/types';
-import { toHttpStatus } from '#/errors.ts';
+import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
 import { resolveMerchantStore, resolvePublicStore } from '#/middleware/store-context.ts';
 import { getSessionUser } from '../auth/auth.service.ts';
 import type { AuthInstance } from '../auth/auth.service.ts';
@@ -86,7 +86,13 @@ export function registerRealtimeRoute({
     if (orderId) {
       const sessionUser = await getSessionUser(auth, c.req.raw.headers);
       if (!sessionUser) {
-        return c.json({ error: 'Authentication required for realtime order updates' }, 401);
+        return c.json(
+          formatErrorResponse({
+            code: 'UNAUTHORIZED',
+            message: 'Authentication required for realtime order updates',
+          }),
+          401,
+        );
       }
 
       const store = await resolvePublicStore({
@@ -94,11 +100,11 @@ export function registerRealtimeRoute({
         storeSlug,
       });
       if (!store) {
-        return c.json({ error: 'Store not found' }, 404);
+        return c.json(formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }), 404);
       }
       const order = await getOrderForStore({ db, store, orderId });
       if (!order) {
-        return c.json({ error: 'Order not found' }, 404);
+        return c.json(formatErrorResponse({ code: 'NOT_FOUND', message: 'Order not found' }), 404);
       }
 
       const merchantCtx = await resolveMerchantStore({
@@ -109,7 +115,7 @@ export function registerRealtimeRoute({
       });
       const isOrderOwner = order.customerEmail.toLowerCase() === sessionUser.email.toLowerCase();
       if (!merchantCtx.ok && !isOrderOwner) {
-        return c.json({ error: 'Forbidden' }, 403);
+        return c.json(formatErrorResponse({ code: 'FORBIDDEN', message: 'Forbidden' }), 403);
       }
 
       channel = orderChannel(order.id);
@@ -122,7 +128,10 @@ export function registerRealtimeRoute({
         permissions: { order: ['read'] },
       });
       if (!ctx.ok) {
-        return c.json({ error: ctx.message }, toHttpStatus(ctx.code));
+        return c.json(
+          formatErrorResponse({ code: ctx.code, message: ctx.message }),
+          toHttpStatus(ctx.code),
+        );
       }
       channel = storeOrdersChannel(ctx.store.id);
     }

@@ -57,7 +57,10 @@ describe('Stores components', () => {
 
     server.use(
       http.post('*/api/v1/stores', () =>
-        HttpResponse.json({ error: 'Slug already taken' }, { status: 409 }),
+        HttpResponse.json(
+          { error: { code: 'CONFLICT', message: 'Slug already taken' } },
+          { status: 409 },
+        ),
       ),
     );
 
@@ -100,7 +103,7 @@ describe('Stores components', () => {
 
     server.use(
       http.patch('*/api/v1/stores/acme', () =>
-        HttpResponse.json({ error: 'Forbidden' }, { status: 403 }),
+        HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'Forbidden' } }, { status: 403 }),
       ),
     );
 

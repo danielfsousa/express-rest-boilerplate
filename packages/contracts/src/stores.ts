@@ -47,7 +47,3 @@ export const storeListResponseSchema = z.object({
 });
 
 export type StoreListResponse = z.infer<typeof storeListResponseSchema>;
-
-export const errorResponseSchema = z.object({
-  error: z.string(),
-});
