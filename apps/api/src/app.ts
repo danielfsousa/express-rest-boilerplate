@@ -3,11 +3,13 @@ import { Scalar } from '@scalar/hono-api-reference';
 import { createWebSocketAdapter } from '@starter/runtime';
 import { captureServerException } from '@starter/runtime/sentry';
 import type { RuntimeLogger } from '@starter/runtime/types';
+import type { ApiErrorType } from '@starter/contracts';
 import type { Env } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { defineMiddleware } from 'hono/handler';
 import { secureHeaders } from 'hono/secure-headers';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { createRateLimitMiddleware } from '#/middleware/rate-limit.ts';
 import { createTurnstileMiddleware } from '#/middleware/turnstile.ts';
 import { createContainer } from './container.ts';
@@ -89,8 +91,24 @@ const apiDocsProvider: ServiceProvider = {
 };
 
 function registerErrorHandler(app: OpenAPIHono, logger: RuntimeLogger): void {
+  app.notFound((c) => {
+    const requestId = c.req.header('x-request-id') ?? crypto.randomUUID();
+    c.header('x-request-id', requestId);
+    return c.json(
+      formatErrorResponse({
+        type: 'invalid_request_error',
+        code: 'route_not_found',
+        message: `Route ${c.req.method} ${c.req.path} not found`,
+        requestId,
+      }),
+      404,
+    );
+  });
+
   app.onError((error, c) => {
     const requestId = c.req.header('x-request-id') ?? crypto.randomUUID();
+    c.header('x-request-id', requestId);
+
     if (isDomainError(error)) {
       return c.json(
         formatErrorResponse({ code: error.code, message: error.message, requestId }),
@@ -100,8 +118,19 @@ function registerErrorHandler(app: OpenAPIHono, logger: RuntimeLogger): void {
     if (isHttpError(error)) {
       return c.json(
         formatErrorResponse({
-          code: error.code ?? 'HTTP_ERROR',
+          code: error.code ?? 'http_error',
           message: error.message,
+          requestId,
+        }),
+        error.status,
+      );
+    }
+    if (isHonoHttpException(error) && error.status < 500) {
+      return c.json(
+        formatErrorResponse({
+          type: errorTypeForStatus(error.status),
+          code: errorCodeForStatus(error.status),
+          message: error.message || 'Request failed',
           requestId,
         }),
         error.status,
@@ -124,13 +153,66 @@ function registerErrorHandler(app: OpenAPIHono, logger: RuntimeLogger): void {
     );
     return c.json(
       formatErrorResponse({
-        code: 'INTERNAL_ERROR',
+        type: 'api_error',
+        code: 'internal_error',
         message: 'Internal server error',
         requestId,
       }),
       500,
     );
   });
+}
+
+function isHonoHttpException(
+  value: unknown,
+): value is { status: ContentfulStatusCode; message: string; getResponse: () => Response } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'status' in value &&
+    typeof value.status === 'number' &&
+    'getResponse' in value &&
+    typeof value.getResponse === 'function'
+  );
+}
+
+function errorTypeForStatus(status: number): ApiErrorType {
+  if (status === 401) {
+    return 'authentication_error';
+  }
+  if (status === 403) {
+    return 'authorization_error';
+  }
+  if (status === 402) {
+    return 'billing_error';
+  }
+  if (status === 429) {
+    return 'rate_limit_error';
+  }
+  return status >= 500 ? 'api_error' : 'invalid_request_error';
+}
+
+function errorCodeForStatus(status: number): string {
+  switch (status) {
+    case 400:
+      return 'bad_request';
+    case 401:
+      return 'unauthorized';
+    case 402:
+      return 'payment_required';
+    case 403:
+      return 'forbidden';
+    case 404:
+      return 'not_found';
+    case 409:
+      return 'conflict';
+    case 413:
+      return 'payload_too_large';
+    case 429:
+      return 'rate_limited';
+    default:
+      return 'http_error';
+  }
 }
 
 function registerGlobalMiddleware(app: OpenAPIHono, container: AppContainer): void {
@@ -178,9 +260,10 @@ function registerGlobalMiddleware(app: OpenAPIHono, container: AppContainer): vo
 
 function createRequestLoggerMiddleware(logger: RuntimeLogger) {
   return defineMiddleware(async (c, next) => {
-    const requestId = c.req.header('x-request-id') ?? crypto.randomUUID();
+    const incomingRequestId = c.req.header('x-request-id') ?? crypto.randomUUID();
     const start = Date.now();
     await next();
+    const requestId = c.res.headers.get('x-request-id') ?? incomingRequestId;
     c.header('x-request-id', requestId);
     logger.info(
       {

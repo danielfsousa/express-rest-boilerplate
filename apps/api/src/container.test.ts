@@ -1,5 +1,6 @@
 import { errorResponseSchema } from '@starter/contracts';
 import { createLogger } from '@starter/runtime';
+import { HTTPException } from 'hono/http-exception';
 import { describe, expect, it } from 'vite-plus/test';
 import { z } from 'zod';
 import { createTestCoreDeps } from '../test/helpers/test-deps.ts';
@@ -57,6 +58,9 @@ describe('HttpError and app.onError', () => {
             hono.get('/boom-http', () => {
               throw notFound('Book not found', 'BOOK_NOT_FOUND');
             });
+            hono.get('/boom-hono', () => {
+              throw new HTTPException(400, { message: 'Malformed JSON body' });
+            });
             hono.get('/boom-500', () => {
               throw new Error('Unexpected failure');
             });
@@ -74,6 +78,27 @@ describe('HttpError and app.onError', () => {
       });
       expect(body404.error.requestId).toBeTruthy();
 
+      const resHono = await app.request('/boom-hono');
+      expect(resHono.status).toBe(400);
+      const bodyHono = errorResponseSchema.parse(await resHono.json());
+      expect(bodyHono.error).toMatchObject({
+        type: 'invalid_request_error',
+        code: 'bad_request',
+        message: 'Malformed JSON body',
+      });
+      expect(bodyHono.error.requestId).toBeTruthy();
+
+      const resNotFound = await app.request('/api/v1/does-not-exist');
+      expect(resNotFound.status).toBe(404);
+      const bodyNotFound = errorResponseSchema.parse(await resNotFound.json());
+      expect(bodyNotFound.error).toMatchObject({
+        type: 'invalid_request_error',
+        code: 'route_not_found',
+        message: 'Route GET /api/v1/does-not-exist not found',
+      });
+      expect(bodyNotFound.error.requestId).toBeTruthy();
+      expect(resNotFound.headers.get('x-request-id')).toBe(bodyNotFound.error.requestId);
+
       const res500 = await app.request('/boom-500');
       expect(res500.status).toBe(500);
       const body500 = errorResponseSchema.parse(await res500.json());
@@ -83,6 +108,7 @@ describe('HttpError and app.onError', () => {
         message: 'Internal server error',
       });
       expect(body500.error.requestId).toBeTruthy();
+      expect(res500.headers.get('x-request-id')).toBe(body500.error.requestId);
     } finally {
       await core.close();
     }
