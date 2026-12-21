@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { UpdateAdminUser400ErrorDetailsItem } from './updateAdminUser400ErrorDetailsItem.ts';
+import type { UpdateAdminUser400ErrorType } from './updateAdminUser400ErrorType.ts';
 
 export type UpdateAdminUser400Error = {
+  type: UpdateAdminUser400ErrorType;
   code: string;
   message: string;
   details?: UpdateAdminUser400ErrorDetailsItem[];

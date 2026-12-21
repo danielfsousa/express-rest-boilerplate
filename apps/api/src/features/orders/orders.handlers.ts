@@ -1,11 +1,13 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
+import { storeNotFoundError } from '#/features/stores/stores.errors.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
 } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
+import { orderNotFoundError } from './orders.errors.ts';
 import {
   createOrderRoute,
   getOrderRoute,
@@ -49,10 +51,8 @@ export function createOrdersRouter({
           storeSlug: param.storeSlug,
         });
         if (!store) {
-          return c.json(
-            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
-            404,
-          );
+          c.status(404);
+          return storeNotFoundError;
         }
 
         const result = await createOrderForStore({
@@ -65,10 +65,8 @@ export function createOrdersRouter({
           events,
         });
         if (!result.ok) {
-          return c.json(
-            formatErrorResponse({ code: result.code, message: result.message }),
-            toHttpStatus(result.code),
-          );
+          c.status(toHttpStatus(result.code));
+          return formatErrorResponse({ code: result.code, message: result.message });
         }
 
         c.status(201);
@@ -83,18 +81,14 @@ export function createOrdersRouter({
           storeSlug: param.storeSlug,
         });
         if (!store) {
-          return c.json(
-            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
-            404,
-          );
+          c.status(404);
+          return storeNotFoundError;
         }
 
         const order = await getOrderForStore({ db, store, orderId: param.orderId });
         if (!order) {
-          return c.json(
-            formatErrorResponse({ code: 'NOT_FOUND', message: 'Order not found' }),
-            404,
-          );
+          c.status(404);
+          return orderNotFoundError;
         }
 
         return order;
@@ -121,10 +115,8 @@ export function createOrdersRouter({
           events,
         });
         if (!result.ok) {
-          return c.json(
-            formatErrorResponse({ code: result.code, message: result.message }),
-            toHttpStatus(result.code),
-          );
+          c.status(toHttpStatus(result.code));
+          return formatErrorResponse({ code: result.code, message: result.message });
         }
 
         return result.order;

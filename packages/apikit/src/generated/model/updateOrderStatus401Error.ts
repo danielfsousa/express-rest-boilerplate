@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { UpdateOrderStatus401ErrorDetailsItem } from './updateOrderStatus401ErrorDetailsItem.ts';
+import type { UpdateOrderStatus401ErrorType } from './updateOrderStatus401ErrorType.ts';
 
 export type UpdateOrderStatus401Error = {
+  type: UpdateOrderStatus401ErrorType;
   code: string;
   message: string;
   details?: UpdateOrderStatus401ErrorDetailsItem[];

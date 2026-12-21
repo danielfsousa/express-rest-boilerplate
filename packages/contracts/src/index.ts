@@ -44,10 +44,10 @@ export {
   type UploadCoverResponse,
 } from './books.ts';
 export {
-  apiErrorCodeSchema,
+  apiErrorTypeSchema,
   errorDetailSchema,
   errorResponseSchema,
-  type ApiErrorCode,
+  type ApiErrorType,
   type ErrorDetail,
   type ErrorResponse,
 } from './errors.ts';

@@ -1,5 +1,6 @@
 import { defineOpenAPIRoute } from '@hono/zod-openapi';
 import type { OpenAPIRoute, RouteConfig, RouteHandler } from '@hono/zod-openapi';
+import type { ErrorResponse } from '@starter/contracts';
 import type { Env, MiddlewareHandler } from 'hono';
 import type { ZodType, z } from 'zod';
 
@@ -38,7 +39,8 @@ type SuccessJsonOf<R extends RouteConfig> =
 
 type ApiRouteReturn<R extends RouteConfig, E extends Env> =
   | Awaited<ReturnType<RouteHandler<R, E>>>
-  | SuccessJsonOf<R>;
+  | SuccessJsonOf<R>
+  | ErrorResponse;
 
 type ApiRouteHandler<R extends RouteConfig, E extends Env = Env> = (
   c: Parameters<RouteHandler<R, E>>[0],

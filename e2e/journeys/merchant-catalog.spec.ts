@@ -54,7 +54,13 @@ test.describe('J1: Merchant Onboarding & Catalog CRUD', () => {
     network.use(
       http.post('*/api/v1/stores', () =>
         HttpResponse.json(
-          { error: { code: 'CONFLICT', message: 'Store slug already exists' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'CONFLICT',
+              message: 'Store slug already exists',
+            },
+          },
           { status: 409 },
         ),
       ),

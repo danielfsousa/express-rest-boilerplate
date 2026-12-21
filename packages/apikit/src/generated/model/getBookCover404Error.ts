@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { GetBookCover404ErrorDetailsItem } from './getBookCover404ErrorDetailsItem.ts';
+import type { GetBookCover404ErrorType } from './getBookCover404ErrorType.ts';
 
 export type GetBookCover404Error = {
+  type: GetBookCover404ErrorType;
   code: string;
   message: string;
   details?: GetBookCover404ErrorDetailsItem[];

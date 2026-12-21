@@ -1,11 +1,13 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
+import { storeNotFoundError } from '#/features/stores/stores.errors.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
 } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
+import { bookNotFoundError, coverNotFoundError, missingCoverFileError } from './books.errors.ts';
 import {
   createBookRoute,
   deleteBookRoute,
@@ -53,10 +55,8 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           storeSlug: param.storeSlug,
         });
         if (!store) {
-          return c.json(
-            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
-            404,
-          );
+          c.status(404);
+          return storeNotFoundError;
         }
 
         return await listBooksForStore({ db, store, query });
@@ -72,15 +72,14 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           storeSlug: param.storeSlug,
         });
         if (!store) {
-          return c.json(
-            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
-            404,
-          );
+          c.status(404);
+          return storeNotFoundError;
         }
 
         const book = await getBookForStore({ db, store, bookId: param.bookId });
         if (!book) {
-          return c.json(formatErrorResponse({ code: 'NOT_FOUND', message: 'Book not found' }), 404);
+          c.status(404);
+          return bookNotFoundError;
         }
 
         return book;
@@ -96,10 +95,8 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           input: json,
         });
         if (!result.ok) {
-          return c.json(
-            formatErrorResponse({ code: result.code, message: result.message }),
-            toHttpStatus(result.code),
-          );
+          c.status(toHttpStatus(result.code));
+          return formatErrorResponse({ code: result.code, message: result.message });
         }
 
         c.status(201);
@@ -117,10 +114,8 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           input: json,
         });
         if (!result.ok) {
-          return c.json(
-            formatErrorResponse({ code: result.code, message: result.message }),
-            toHttpStatus(result.code),
-          );
+          c.status(toHttpStatus(result.code));
+          return formatErrorResponse({ code: result.code, message: result.message });
         }
 
         return result.book;
@@ -137,7 +132,8 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           storage,
         });
         if (!deleted) {
-          return c.json(formatErrorResponse({ code: 'NOT_FOUND', message: 'Book not found' }), 404);
+          c.status(404);
+          return bookNotFoundError;
         }
 
         return { deleted: true as const };
@@ -150,13 +146,8 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         const formData = await c.req.formData();
         const fileEntry = formData.get('file');
         if (!isUploadedFile(fileEntry)) {
-          return c.json(
-            formatErrorResponse({
-              code: 'VALIDATION_ERROR',
-              message: 'Missing file field in multipart form data',
-            }),
-            400,
-          );
+          c.status(400);
+          return missingCoverFileError;
         }
 
         const result = await uploadBookCover({
@@ -167,10 +158,8 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           storage,
         });
         if (!result.ok) {
-          return c.json(
-            formatErrorResponse({ code: result.code, message: result.message }),
-            toHttpStatus(result.code),
-          );
+          c.status(toHttpStatus(result.code));
+          return formatErrorResponse({ code: result.code, message: result.message });
         }
 
         return { coverKey: result.coverKey, coverUrl: result.coverUrl };
@@ -186,18 +175,14 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
           storeSlug: param.storeSlug,
         });
         if (!store) {
-          return c.json(
-            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
-            404,
-          );
+          c.status(404);
+          return storeNotFoundError;
         }
 
         const cover = await getBookCover({ db, store, bookId: param.bookId, storage });
         if (!cover) {
-          return c.json(
-            formatErrorResponse({ code: 'NOT_FOUND', message: 'Cover not found' }),
-            404,
-          );
+          c.status(404);
+          return coverNotFoundError;
         }
 
         return new Response(new Uint8Array(cover.body), {

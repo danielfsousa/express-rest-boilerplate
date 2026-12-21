@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { CreateBooksExport401ErrorDetailsItem } from './createBooksExport401ErrorDetailsItem.ts';
+import type { CreateBooksExport401ErrorType } from './createBooksExport401ErrorType.ts';
 
 export type CreateBooksExport401Error = {
+  type: CreateBooksExport401ErrorType;
   code: string;
   message: string;
   details?: CreateBooksExport401ErrorDetailsItem[];

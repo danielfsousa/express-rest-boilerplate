@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { UpdateBook409ErrorDetailsItem } from './updateBook409ErrorDetailsItem.ts';
+import type { UpdateBook409ErrorType } from './updateBook409ErrorType.ts';
 
 export type UpdateBook409Error = {
+  type: UpdateBook409ErrorType;
   code: string;
   message: string;
   details?: UpdateBook409ErrorDetailsItem[];

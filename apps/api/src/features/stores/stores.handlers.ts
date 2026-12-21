@@ -3,6 +3,7 @@ import type { AppContainer } from '#/container.ts';
 import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
 import { createRequireAuthMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
+import { storeNotFoundError } from './stores.errors.ts';
 import {
   createStoreRoute,
   getStoreRoute,
@@ -28,10 +29,8 @@ export function createStoresRouter({ db, auth }: AppContainer) {
           slug: param.storeSlug,
         });
         if (!store) {
-          return c.json(
-            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
-            404,
-          );
+          c.status(404);
+          return storeNotFoundError;
         }
         return store;
       },
@@ -58,10 +57,8 @@ export function createStoresRouter({ db, auth }: AppContainer) {
         });
 
         if (!result.ok) {
-          return c.json(
-            formatErrorResponse({ code: result.code, message: result.message }),
-            toHttpStatus(result.code),
-          );
+          c.status(toHttpStatus(result.code));
+          return formatErrorResponse({ code: result.code, message: result.message });
         }
 
         c.status(201);
@@ -80,10 +77,8 @@ export function createStoresRouter({ db, auth }: AppContainer) {
         });
 
         if (!result.ok) {
-          return c.json(
-            formatErrorResponse({ code: result.code, message: result.message }),
-            toHttpStatus(result.code),
-          );
+          c.status(toHttpStatus(result.code));
+          return formatErrorResponse({ code: result.code, message: result.message });
         }
 
         return result.store;

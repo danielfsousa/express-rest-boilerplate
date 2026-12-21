@@ -68,7 +68,8 @@ describe('HttpError and app.onError', () => {
       expect(res404.status).toBe(404);
       const body404 = errorResponseSchema.parse(await res404.json());
       expect(body404.error).toMatchObject({
-        code: 'BOOK_NOT_FOUND',
+        type: 'invalid_request_error',
+        code: 'book_not_found',
         message: 'Book not found',
       });
       expect(body404.error.requestId).toBeTruthy();
@@ -77,7 +78,8 @@ describe('HttpError and app.onError', () => {
       expect(res500.status).toBe(500);
       const body500 = errorResponseSchema.parse(await res500.json());
       expect(body500.error).toMatchObject({
-        code: 'INTERNAL_ERROR',
+        type: 'api_error',
+        code: 'internal_error',
         message: 'Internal server error',
       });
       expect(body500.error.requestId).toBeTruthy();

@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { UpdateAdminStorePlan401ErrorDetailsItem } from './updateAdminStorePlan401ErrorDetailsItem.ts';
+import type { UpdateAdminStorePlan401ErrorType } from './updateAdminStorePlan401ErrorType.ts';
 
 export type UpdateAdminStorePlan401Error = {
+  type: UpdateAdminStorePlan401ErrorType;
   code: string;
   message: string;
   details?: UpdateAdminStorePlan401ErrorDetailsItem[];

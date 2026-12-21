@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { UpdateAdminUser403ErrorDetailsItem } from './updateAdminUser403ErrorDetailsItem.ts';
+import type { UpdateAdminUser403ErrorType } from './updateAdminUser403ErrorType.ts';
 
 export type UpdateAdminUser403Error = {
+  type: UpdateAdminUser403ErrorType;
   code: string;
   message: string;
   details?: UpdateAdminUser403ErrorDetailsItem[];

@@ -1,6 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
+import { storeNotFoundError } from '#/features/stores/stores.errors.ts';
 import { createRequireAdminMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
 import {
@@ -39,10 +40,8 @@ export function createAdminRouter({ db, auth }: AppContainer) {
           input: json,
         });
         if (!summary) {
-          return c.json(
-            formatErrorResponse({ code: 'NOT_FOUND', message: 'Store not found' }),
-            404,
-          );
+          c.status(404);
+          return storeNotFoundError;
         }
 
         return summary;
@@ -59,10 +58,8 @@ export function createAdminRouter({ db, auth }: AppContainer) {
           input: json,
         });
         if (!result.ok) {
-          return c.json(
-            formatErrorResponse({ code: result.code, message: result.message }),
-            toHttpStatus(result.code),
-          );
+          c.status(toHttpStatus(result.code));
+          return formatErrorResponse({ code: result.code, message: result.message });
         }
 
         return result.user;

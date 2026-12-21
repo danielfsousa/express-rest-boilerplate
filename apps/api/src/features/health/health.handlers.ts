@@ -33,10 +33,11 @@ export function createHealthRouter(db: DbClient) {
       async handler(c) {
         const ok = await db.ping(DB_PROBE_TIMEOUT_MS);
         if (ok) {
-          return c.json(healthReadyResponses.healthy, 200);
+          return healthReadyResponses.healthy;
         }
 
-        return c.json(healthReadyResponses.degraded, 503);
+        c.status(503);
+        return healthReadyResponses.degraded;
       },
     }),
   ]);

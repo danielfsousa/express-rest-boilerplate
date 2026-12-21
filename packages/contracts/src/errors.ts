@@ -1,19 +1,15 @@
 import { z } from 'zod';
 
-export const apiErrorCodeSchema = z.enum([
-  'VALIDATION_ERROR',
-  'UNAUTHORIZED',
-  'PLAN_LIMIT_EXCEEDED',
-  'FORBIDDEN',
-  'NOT_FOUND',
-  'CONFLICT',
-  'PAYLOAD_TOO_LARGE',
-  'RATE_LIMITED',
-  'INTERNAL_ERROR',
-  'SERVICE_UNAVAILABLE',
+export const apiErrorTypeSchema = z.enum([
+  'invalid_request_error',
+  'authentication_error',
+  'authorization_error',
+  'billing_error',
+  'rate_limit_error',
+  'api_error',
 ]);
 
-export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;
+export type ApiErrorType = z.infer<typeof apiErrorTypeSchema>;
 
 export const errorDetailSchema = z.object({
   field: z.string().optional(),
@@ -25,6 +21,7 @@ export type ErrorDetail = z.infer<typeof errorDetailSchema>;
 
 export const errorResponseSchema = z.object({
   error: z.object({
+    type: apiErrorTypeSchema,
     code: z.string(),
     message: z.string(),
     details: z.array(errorDetailSchema).optional(),

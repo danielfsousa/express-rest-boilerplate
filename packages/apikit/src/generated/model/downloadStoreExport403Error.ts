@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { DownloadStoreExport403ErrorDetailsItem } from './downloadStoreExport403ErrorDetailsItem.ts';
+import type { DownloadStoreExport403ErrorType } from './downloadStoreExport403ErrorType.ts';
 
 export type DownloadStoreExport403Error = {
+  type: DownloadStoreExport403ErrorType;
   code: string;
   message: string;
   details?: DownloadStoreExport403ErrorDetailsItem[];

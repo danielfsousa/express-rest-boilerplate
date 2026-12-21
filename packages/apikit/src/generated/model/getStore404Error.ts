@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { GetStore404ErrorDetailsItem } from './getStore404ErrorDetailsItem.ts';
+import type { GetStore404ErrorType } from './getStore404ErrorType.ts';
 
 export type GetStore404Error = {
+  type: GetStore404ErrorType;
   code: string;
   message: string;
   details?: GetStore404ErrorDetailsItem[];

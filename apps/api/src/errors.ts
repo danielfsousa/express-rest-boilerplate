@@ -1,4 +1,4 @@
-import type { ErrorDetail, ErrorResponse } from '@starter/contracts';
+import type { ApiErrorType, ErrorDetail, ErrorResponse } from '@starter/contracts';
 import type { Context } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { ZodError } from 'zod';
@@ -42,7 +42,19 @@ export const DOMAIN_ERROR_HTTP_STATUS = {
   SERVICE_UNAVAILABLE: 503,
 } as const satisfies Record<DomainErrorCode, ContentfulStatusCode>;
 
+export const DOMAIN_ERROR_TYPE: Record<DomainErrorCode, ApiErrorType> = {
+  VALIDATION_ERROR: 'invalid_request_error',
+  UNAUTHORIZED: 'authentication_error',
+  PLAN_LIMIT_EXCEEDED: 'billing_error',
+  FORBIDDEN: 'authorization_error',
+  NOT_FOUND: 'invalid_request_error',
+  CONFLICT: 'invalid_request_error',
+  PAYLOAD_TOO_LARGE: 'invalid_request_error',
+  SERVICE_UNAVAILABLE: 'api_error',
+};
+
 export interface FormatErrorParams {
+  type?: ApiErrorType | undefined;
   code: string;
   message: string;
   details?: Array<ErrorDetail> | undefined;
@@ -50,12 +62,17 @@ export interface FormatErrorParams {
 }
 
 export function formatErrorResponse({
+  type,
   code,
   message,
   details,
   requestId,
 }: FormatErrorParams): ErrorResponse {
-  const error: ErrorResponse['error'] = { code, message };
+  const error: ErrorResponse['error'] = {
+    type: type ?? resolveErrorType(code),
+    code: code.toLowerCase(),
+    message,
+  };
   if (details && details.length > 0) {
     error.details = details;
   }
@@ -87,7 +104,8 @@ export function validationDefaultHook(
     const requestId = c.req.header('x-request-id');
     return c.json(
       formatErrorResponse({
-        code: 'VALIDATION_ERROR',
+        type: 'invalid_request_error',
+        code: 'validation_failed',
         message: 'Request validation failed',
         details: formatZodErrorDetails(result.error),
         requestId,
@@ -201,4 +219,22 @@ export function serviceUnavailable(message: string, code?: string): HttpError {
   return code !== undefined
     ? createHttpError({ status: 503, message, code })
     : createHttpError({ status: 503, message });
+}
+
+function resolveErrorType(code: string): ApiErrorType {
+  const upper = code.toUpperCase();
+  if (isDomainErrorCode(upper)) {
+    return DOMAIN_ERROR_TYPE[upper];
+  }
+  if (upper === 'RATE_LIMITED') {
+    return 'rate_limit_error';
+  }
+  if (upper === 'INTERNAL_ERROR') {
+    return 'api_error';
+  }
+  return 'invalid_request_error';
+}
+
+function isDomainErrorCode(code: string): code is DomainErrorCode {
+  return code in DOMAIN_ERROR_TYPE;
 }

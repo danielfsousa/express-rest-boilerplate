@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { GetAdminOverview403ErrorDetailsItem } from './getAdminOverview403ErrorDetailsItem.ts';
+import type { GetAdminOverview403ErrorType } from './getAdminOverview403ErrorType.ts';
 
 export type GetAdminOverview403Error = {
+  type: GetAdminOverview403ErrorType;
   code: string;
   message: string;
   details?: GetAdminOverview403ErrorDetailsItem[];

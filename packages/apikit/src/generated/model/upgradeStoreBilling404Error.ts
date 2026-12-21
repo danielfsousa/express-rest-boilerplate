@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { UpgradeStoreBilling404ErrorDetailsItem } from './upgradeStoreBilling404ErrorDetailsItem.ts';
+import type { UpgradeStoreBilling404ErrorType } from './upgradeStoreBilling404ErrorType.ts';
 
 export type UpgradeStoreBilling404Error = {
+  type: UpgradeStoreBilling404ErrorType;
   code: string;
   message: string;
   details?: UpgradeStoreBilling404ErrorDetailsItem[];

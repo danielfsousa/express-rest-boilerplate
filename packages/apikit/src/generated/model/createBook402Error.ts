@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { CreateBook402ErrorDetailsItem } from './createBook402ErrorDetailsItem.ts';
+import type { CreateBook402ErrorType } from './createBook402ErrorType.ts';
 
 export type CreateBook402Error = {
+  type: CreateBook402ErrorType;
   code: string;
   message: string;
   details?: CreateBook402ErrorDetailsItem[];

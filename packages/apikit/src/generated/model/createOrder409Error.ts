@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { CreateOrder409ErrorDetailsItem } from './createOrder409ErrorDetailsItem.ts';
+import type { CreateOrder409ErrorType } from './createOrder409ErrorType.ts';
 
 export type CreateOrder409Error = {
+  type: CreateOrder409ErrorType;
   code: string;
   message: string;
   details?: CreateOrder409ErrorDetailsItem[];

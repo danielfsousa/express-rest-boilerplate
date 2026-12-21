@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { ListBooks404ErrorDetailsItem } from './listBooks404ErrorDetailsItem.ts';
+import type { ListBooks404ErrorType } from './listBooks404ErrorType.ts';
 
 export type ListBooks404Error = {
+  type: ListBooks404ErrorType;
   code: string;
   message: string;
   details?: ListBooks404ErrorDetailsItem[];

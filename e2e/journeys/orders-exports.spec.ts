@@ -46,7 +46,13 @@ test.describe('J3: Merchant Orders, Fulfillment & CSV Exports', () => {
     network.use(
       http.post('*/api/v1/stores/default/exports/books', () =>
         HttpResponse.json(
-          { error: { code: 'SERVICE_UNAVAILABLE', message: 'Export queue unavailable' } },
+          {
+            error: {
+              type: 'api_error',
+              code: 'SERVICE_UNAVAILABLE',
+              message: 'Export queue unavailable',
+            },
+          },
           { status: 500 },
         ),
       ),

@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { DeleteBook404ErrorDetailsItem } from './deleteBook404ErrorDetailsItem.ts';
+import type { DeleteBook404ErrorType } from './deleteBook404ErrorType.ts';
 
 export type DeleteBook404Error = {
+  type: DeleteBook404ErrorType;
   code: string;
   message: string;
   details?: DeleteBook404ErrorDetailsItem[];

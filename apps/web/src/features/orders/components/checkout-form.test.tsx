@@ -77,7 +77,13 @@ describe('CheckoutForm component', () => {
     server.use(
       http.post('*/api/v1/stores/acme/orders', () =>
         HttpResponse.json(
-          { error: { code: 'CONFLICT', message: 'Insufficient stock for "DDIA"' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'CONFLICT',
+              message: 'Insufficient stock for "DDIA"',
+            },
+          },
           { status: 409 },
         ),
       ),

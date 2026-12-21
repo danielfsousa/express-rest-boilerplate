@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { CreateStore403ErrorDetailsItem } from './createStore403ErrorDetailsItem.ts';
+import type { CreateStore403ErrorType } from './createStore403ErrorType.ts';
 
 export type CreateStore403Error = {
+  type: CreateStore403ErrorType;
   code: string;
   message: string;
   details?: CreateStore403ErrorDetailsItem[];

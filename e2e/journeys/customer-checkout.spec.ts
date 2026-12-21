@@ -27,6 +27,7 @@ test.describe('J2: Customer Storefront & Checkout', () => {
         HttpResponse.json(
           {
             error: {
+              type: 'invalid_request_error',
               code: 'CONFLICT',
               message: 'Insufficient stock for Designing Reliable Systems',
             },

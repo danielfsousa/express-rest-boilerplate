@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { UploadBookCover403ErrorDetailsItem } from './uploadBookCover403ErrorDetailsItem.ts';
+import type { UploadBookCover403ErrorType } from './uploadBookCover403ErrorType.ts';
 
 export type UploadBookCover403Error = {
+  type: UploadBookCover403ErrorType;
   code: string;
   message: string;
   details?: UploadBookCover403ErrorDetailsItem[];

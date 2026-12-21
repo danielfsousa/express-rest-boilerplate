@@ -55,7 +55,13 @@ describe('ExportsPanel component', () => {
     server.use(
       http.post('*/api/v1/stores/acme/exports/books', () =>
         HttpResponse.json(
-          { error: { code: 'SERVICE_UNAVAILABLE', message: 'Queue unavailable' } },
+          {
+            error: {
+              type: 'api_error',
+              code: 'SERVICE_UNAVAILABLE',
+              message: 'Queue unavailable',
+            },
+          },
           { status: 500 },
         ),
       ),

@@ -194,7 +194,13 @@ function createStoreHandlers({
     http.get(`${base}/api/v1/stores`, () => {
       if (!state.currentUser) {
         return HttpResponse.json(
-          { error: { code: 'UNAUTHORIZED', message: 'Unauthorized' } },
+          {
+            error: {
+              type: 'authentication_error',
+              code: 'UNAUTHORIZED',
+              message: 'Unauthorized',
+            },
+          },
           { status: 401 },
         );
       }
@@ -205,7 +211,13 @@ function createStoreHandlers({
     http.post(`${base}/api/v1/stores`, async ({ request }) => {
       if (!state.currentUser) {
         return HttpResponse.json(
-          { error: { code: 'UNAUTHORIZED', message: 'Unauthorized' } },
+          {
+            error: {
+              type: 'authentication_error',
+              code: 'UNAUTHORIZED',
+              message: 'Unauthorized',
+            },
+          },
           { status: 401 },
         );
       }
@@ -214,7 +226,13 @@ function createStoreHandlers({
       const name = asString(body.get('name'), '');
       if (state.stores.some((s) => s.slug === slug)) {
         return HttpResponse.json(
-          { error: { code: 'CONFLICT', message: 'Store slug already exists' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'CONFLICT',
+              message: 'Store slug already exists',
+            },
+          },
           { status: 409 },
         );
       }
@@ -234,7 +252,13 @@ function createStoreHandlers({
       const store = findStore(String(params['storeSlug']));
       if (!store) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Store not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -245,7 +269,13 @@ function createStoreHandlers({
       const store = findStore(String(params['storeSlug']));
       if (!store) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Store not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -274,7 +304,13 @@ function createBookHandlers({
       const store = findStore(String(params['storeSlug']));
       if (!store) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Store not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -309,7 +345,13 @@ function createBookHandlers({
       const store = findStore(String(params['storeSlug']));
       if (!store) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Store not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -343,7 +385,13 @@ function createBookHandlers({
       );
       if (!book) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Book not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Book not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -357,7 +405,13 @@ function createBookHandlers({
       );
       if (!book) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Book not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Book not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -391,7 +445,13 @@ function createOrderHandlers({
       const store = findStore(String(params['storeSlug']));
       if (!store) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Store not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -405,7 +465,13 @@ function createOrderHandlers({
       const store = findStore(String(params['storeSlug']));
       if (!store) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Store not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -432,7 +498,13 @@ function createOrderHandlers({
         }
         if (book.stock < quantity) {
           return HttpResponse.json(
-            { error: { code: 'CONFLICT', message: `Insufficient stock for ${book.title}` } },
+            {
+              error: {
+                type: 'invalid_request_error',
+                code: 'CONFLICT',
+                message: `Insufficient stock for ${book.title}`,
+              },
+            },
             { status: 409 },
           );
         }
@@ -475,7 +547,13 @@ function createOrderHandlers({
       );
       if (!order) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Order not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Order not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -524,7 +602,13 @@ function createExportHandlers({
       const store = findStore(String(params['storeSlug']));
       if (!store) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Store not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -538,7 +622,13 @@ function createExportHandlers({
       const store = findStore(String(params['storeSlug']));
       if (!store) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Store not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -565,7 +655,13 @@ function createBillingHandlers({ base, state, findStore }: MockContext): Array<R
       const store = findStore(String(params['storeSlug']));
       if (!store) {
         return HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Store not found' } },
+          {
+            error: {
+              type: 'invalid_request_error',
+              code: 'NOT_FOUND',
+              message: 'Store not found',
+            },
+          },
           { status: 404 },
         );
       }
@@ -587,7 +683,13 @@ function createAdminHandlers({ base, now, state }: MockContext): Array<RequestHa
     http.get(`${base}/api/v1/admin/overview`, () => {
       if (!state.currentUser || state.currentUser.role !== 'admin') {
         return HttpResponse.json(
-          { error: { code: 'FORBIDDEN', message: 'Forbidden' } },
+          {
+            error: {
+              type: 'authorization_error',
+              code: 'FORBIDDEN',
+              message: 'Forbidden',
+            },
+          },
           { status: 403 },
         );
       }

@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { GetStoreBilling401ErrorDetailsItem } from './getStoreBilling401ErrorDetailsItem.ts';
+import type { GetStoreBilling401ErrorType } from './getStoreBilling401ErrorType.ts';
 
 export type GetStoreBilling401Error = {
+  type: GetStoreBilling401ErrorType;
   code: string;
   message: string;
   details?: GetStoreBilling401ErrorDetailsItem[];

@@ -15,8 +15,10 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { DownloadStoreExport404ErrorDetailsItem } from './downloadStoreExport404ErrorDetailsItem.ts';
+import type { DownloadStoreExport404ErrorType } from './downloadStoreExport404ErrorType.ts';
 
 export type DownloadStoreExport404Error = {
+  type: DownloadStoreExport404ErrorType;
   code: string;
   message: string;
   details?: DownloadStoreExport404ErrorDetailsItem[];
