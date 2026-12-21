@@ -42,8 +42,9 @@ export function runEnvExecCommand({ rootDir, commandArgs }: RunEnvExecParams): v
   environment['PORTLESS_URL_API'] ??= getPortlessUrl(rootDir, 'api');
   environment['PORTLESS_URL_WEB'] ??= getPortlessUrl(rootDir, 'web');
   if (flociPort) {
-    environment['S3_ENDPOINT'] ??= `http://127.0.0.1:${flociPort}`;
-    environment['PORTLESS_URL_S3'] ??= `http://127.0.0.1:${flociPort}`;
+    const flociUrl = `http://127.0.0.1:${flociPort}`;
+    environment['S3_ENDPOINT'] = flociUrl;
+    environment['PORTLESS_URL_S3'] = flociUrl;
   } else {
     environment['PORTLESS_URL_S3'] ??= getPortlessUrl(rootDir, 's3');
     environment['S3_ENDPOINT'] ??= environment['PORTLESS_URL_S3'];

@@ -2,8 +2,12 @@ import { createDb } from './client.ts';
 import { DEFAULT_STORE_SLUG, seedDevelopmentData } from './seed.ts';
 
 async function main(): Promise<void> {
-  const url =
-    process.env['DATABASE_URL'] ?? 'postgres://app_user:app_password@127.0.0.1:5432/bookstore';
+  const url = process.env['DATABASE_URL'];
+  if (!url) {
+    throw new Error(
+      'DATABASE_URL is required. Run via: pnpm run with:local-services -- pnpm --filter @starter/db db:seed',
+    );
+  }
   const handle = createDb(url, 2);
   try {
     const { booksInserted } = await seedDevelopmentData(handle.db);

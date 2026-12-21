@@ -152,5 +152,4 @@ export * from './uploadBookCover401.ts';
 export * from './uploadBookCover403.ts';
 export * from './uploadBookCover404.ts';
 export * from './uploadBookCover413.ts';
-export * from './uploadBookCover503.ts';
 export * from './uploadBookCoverBody.ts';

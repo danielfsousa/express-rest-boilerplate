@@ -38,10 +38,11 @@ if (isCI) {
 
 if (!env['E2E_WEB_URL']) {
   config.webServer = {
-    command: 'portless run --name web vp run @starter/web#dev',
+    command: 'portless run --name web vp dev apps/web',
     url: baseURL,
     reuseExistingServer: !isCI,
     timeout: 60_000,
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
   };
 }
 

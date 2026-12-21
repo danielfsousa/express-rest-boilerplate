@@ -1,10 +1,20 @@
-import { createContext, use, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { ReactNode } from 'react';
+import type { ResolvedThemeMode } from '../../tokens.ts';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 export interface ThemeContextValue {
   mode: ThemeMode;
+  resolvedMode: ResolvedThemeMode;
   setMode: (mode: ThemeMode) => void;
 }
 
@@ -15,16 +25,36 @@ export interface ThemeProps {
 
 const STORAGE_KEY = 'starter-theme';
 const themeListeners = new Set<() => void>();
+let inMemoryTheme: ThemeMode | null = null;
 
 const ThemeContext = createContext<ThemeContextValue>({
   mode: 'system',
+  resolvedMode: 'light',
   setMode: () => {},
 });
 
 /** Provides Starter Stone light, dark, or system color mode via `data-theme`. */
-export function Theme({ mode = 'system', children }: ThemeProps) {
+export function Theme({ mode, children }: ThemeProps) {
+  const isControlled = mode !== undefined;
+  const [prevPropMode, setPrevPropMode] = useState<ThemeMode | undefined>(mode);
+  const [controlledOverride, setControlledOverride] = useState<ThemeMode | null>(null);
+  if (prevPropMode !== mode) {
+    setPrevPropMode(mode);
+    setControlledOverride(null);
+  }
   const storedMode = useSyncExternalStore(subscribeThemeStore, readStoredTheme, () => null);
-  const activeMode = storedMode ?? mode;
+  const osDark = useSyncExternalStore(
+    subscribeSystemColorScheme,
+    readSystemPrefersDark,
+    () => false,
+  );
+
+  const activeMode: ThemeMode = isControlled
+    ? (controlledOverride ?? mode)
+    : (storedMode ?? 'system');
+
+  const resolvedMode: ResolvedThemeMode =
+    activeMode === 'system' ? (osDark ? 'dark' : 'light') : activeMode;
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -32,19 +62,27 @@ export function Theme({ mode = 'system', children }: ThemeProps) {
     }
   }, [activeMode]);
 
-  const setMode = useCallback((nextMode: ThemeMode) => {
-    writeStoredTheme(nextMode);
-    for (const listener of themeListeners) {
-      listener();
-    }
-  }, []);
+  const setMode = useCallback(
+    (nextMode: ThemeMode) => {
+      if (isControlled) {
+        setControlledOverride(nextMode);
+        return;
+      }
+      writeStoredTheme(nextMode);
+      for (const listener of themeListeners) {
+        listener();
+      }
+    },
+    [isControlled],
+  );
 
   const value = useMemo<ThemeContextValue>(
     () => ({
       mode: activeMode,
+      resolvedMode,
       setMode,
     }),
-    [activeMode, setMode],
+    [activeMode, resolvedMode, setMode],
   );
 
   return (
@@ -76,7 +114,8 @@ function subscribeThemeStore(listener: () => void): () => void {
     };
   }
   const onStorage = (event: StorageEvent) => {
-    if (event.key === STORAGE_KEY) {
+    if (event.key === null || event.key === STORAGE_KEY) {
+      inMemoryTheme = null;
       listener();
     }
   };
@@ -93,19 +132,38 @@ function readStoredTheme(): ThemeMode | null {
   }
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return isThemeMode(stored) ? stored : null;
+    return isThemeMode(stored) ? stored : inMemoryTheme;
   } catch {
-    return null;
+    return inMemoryTheme;
   }
 }
 
 function writeStoredTheme(mode: ThemeMode): void {
+  inMemoryTheme = mode;
   if (typeof window === 'undefined') {
     return;
   }
   try {
     window.localStorage.setItem(STORAGE_KEY, mode);
   } catch {
-    // Storage may be unavailable in restricted browser contexts.
+    // Storage unavailable (restricted context); inMemoryTheme holds the selection.
   }
+}
+
+function subscribeSystemColorScheme(listener: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const query = window.matchMedia('(prefers-color-scheme: dark)');
+  query.addEventListener('change', listener);
+  return () => {
+    query.removeEventListener('change', listener);
+  };
+}
+
+function readSystemPrefersDark(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }

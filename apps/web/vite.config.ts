@@ -25,6 +25,7 @@ function toVitePlugins(value: unknown): Array<PluginOption> {
 }
 
 const varlockPlugins = toVitePlugins(varlockVitePlugin());
+const apiProxyTarget = process.env['PORTLESS_URL_API'] ?? 'http://localhost';
 
 export default defineConfig({
   envPrefix: ['VITE_', 'PORTLESS_URL_'],
@@ -38,20 +39,20 @@ export default defineConfig({
     host: process.env['HOST'] ?? '127.0.0.1',
     proxy: {
       '/api': {
-        target: process.env['PORTLESS_URL_API'] ?? 'http://localhost',
+        target: apiProxyTarget,
         changeOrigin: true,
         ws: true,
       },
       '/docs': {
-        target: process.env['PORTLESS_URL_API'] ?? 'http://localhost',
+        target: apiProxyTarget,
         changeOrigin: true,
       },
       '/openapi.json': {
-        target: process.env['PORTLESS_URL_API'] ?? 'http://localhost',
+        target: apiProxyTarget,
         changeOrigin: true,
       },
       '/health': {
-        target: process.env['PORTLESS_URL_API'] ?? 'http://localhost',
+        target: apiProxyTarget,
         changeOrigin: true,
       },
     },

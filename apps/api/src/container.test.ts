@@ -37,37 +37,40 @@ describe('HttpError and app.onError', () => {
 
   it('serializes thrown HttpError with status and optional code via ServiceProvider', async () => {
     const core = createTestCoreDeps();
-    const container = createContainer({
-      dbHealth: noopDbHealth,
-      logger: silentLogger,
-      db: core.db,
-      auth: core.auth,
-      storage: core.storage,
-    });
-    const app = createAppFromContainer(container, [
-      {
-        name: 'test-errors',
-        register(hono) {
-          hono.get('/boom-http', () => {
-            throw notFound('Book not found', 'BOOK_NOT_FOUND');
-          });
-          hono.get('/boom-500', () => {
-            throw new Error('Unexpected failure');
-          });
+    try {
+      const container = createContainer({
+        dbHealth: noopDbHealth,
+        logger: silentLogger,
+        db: core.db,
+        auth: core.auth,
+        storage: core.storage,
+      });
+      const app = createAppFromContainer(container, [
+        {
+          name: 'test-errors',
+          register(hono) {
+            hono.get('/boom-http', () => {
+              throw notFound('Book not found', 'BOOK_NOT_FOUND');
+            });
+            hono.get('/boom-500', () => {
+              throw new Error('Unexpected failure');
+            });
+          },
         },
-      },
-    ]);
+      ]);
 
-    const res404 = await app.request('/boom-http');
-    expect(res404.status).toBe(404);
-    const body404 = await res404.json();
-    expect(body404).toMatchObject({ error: 'Book not found', code: 'BOOK_NOT_FOUND' });
+      const res404 = await app.request('/boom-http');
+      expect(res404.status).toBe(404);
+      const body404 = await res404.json();
+      expect(body404).toMatchObject({ error: 'Book not found', code: 'BOOK_NOT_FOUND' });
 
-    const res500 = await app.request('/boom-500');
-    expect(res500.status).toBe(500);
-    const body500 = await res500.json();
-    expect(body500).toMatchObject({ error: 'Internal server error' });
-    await core.close();
+      const res500 = await app.request('/boom-500');
+      expect(res500.status).toBe(500);
+      const body500 = await res500.json();
+      expect(body500).toMatchObject({ error: 'Internal server error' });
+    } finally {
+      await core.close();
+    }
   });
 });
 

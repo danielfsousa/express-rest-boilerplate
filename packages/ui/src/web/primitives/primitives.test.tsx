@@ -91,7 +91,7 @@ describe('@starter/ui Tailwind v4 + Base UI primitives', () => {
 
   test('Button blocks clicks when loading and Theme switches mode', () => {
     const onPress = vi.fn();
-    render(
+    const { rerender } = render(
       <Theme mode="light">
         <ThemeToggleProbe />
         <Button label="Saving" isLoading onPress={onPress} />
@@ -105,5 +105,19 @@ describe('@starter/ui Tailwind v4 + Base UI primitives', () => {
     const modeBtn = screen.getByRole('button', { name: 'mode:light' });
     fireEvent.click(modeBtn);
     expect(screen.getByRole('button', { name: 'mode:dark' })).toBeTruthy();
+
+    rerender(
+      <Theme mode="dark">
+        <ThemeToggleProbe />
+      </Theme>,
+    );
+    expect(screen.getByRole('button', { name: 'mode:dark' })).toBeTruthy();
+
+    rerender(
+      <Theme mode="light">
+        <ThemeToggleProbe />
+      </Theme>,
+    );
+    expect(screen.getByRole('button', { name: 'mode:light' })).toBeTruthy();
   });
 });

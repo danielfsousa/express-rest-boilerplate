@@ -16,3 +16,14 @@ export function getApiBaseUrl(): string {
   }
   return import.meta.env?.PORTLESS_URL_API || 'http://localhost';
 }
+
+/**
+ * Resolves the interactive Scalar API docs href consistently across SSR and the
+ * browser so server-rendered anchor attributes never diverge during hydration.
+ */
+export function getApiDocsUrl(): string {
+  if (ENV.VITE_API_URL) {
+    return `${ENV.VITE_API_URL.replace(/\/+$/, '')}/docs`;
+  }
+  return '/docs';
+}

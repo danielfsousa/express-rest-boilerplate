@@ -20,11 +20,11 @@ Authentication and store management lets a new merchant register with email and 
 Preconditions:
 
 - `control-bp.sh doctor` exits `0`.
-- Use a unique email (e.g. `merchant-${RUN_ID}@example.com`) and store slug (e.g. `shop-${RUN_ID}`).
+- Use a unique email (e.g. `merchant-${RUN_ID}@example.com`) and store slug (e.g. `store-${RUN_ID}`).
 
 - **Sign up.** Open `${WEB_URL}/auth/sign-up`, fill `Full name`, `Email`, and `Password` (`SecurePass123!`), and click `Create account`. The browser navigates to `${WEB_URL}/`.
 - **Confirm session cookie & reload persistence.** Run `agent-browser --session "bp-${RUN_ID}" cookies` and confirm `better-auth.session_token` is present on the web origin. Run `agent-browser --session "bp-${RUN_ID}" reload`. Header shows the user's name and `Sign out`, and the `Create a store` form is visible.
-- **Create store.** Fill `Store name` (`Verify Books`) and `Store slug` (`shop-${RUN_ID}`), then click `Create store`. The browser navigates to `${WEB_URL}/dashboard/shop-${RUN_ID}` with `MerchantNav` tabs visible.
+- **Create store.** Fill `Store name` (`Verify Books`) and `Store slug` (`store-${RUN_ID}`), then click `Create store`. The browser navigates to `${WEB_URL}/dashboard/store-${RUN_ID}` with `MerchantNav` tabs visible.
 - **Sign out.** Click `Sign out` in the header. The header reverts to `Sign in` and `Get started`.
 - **Proof.** Capture `${ARTIFACT_DIR}/auth-and-stores.aria.txt`, `${ARTIFACT_DIR}/auth-and-stores.png`, and confirm zero `agent-browser errors`.
 

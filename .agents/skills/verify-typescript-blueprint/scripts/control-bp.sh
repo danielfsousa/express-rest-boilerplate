@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/../../../.." && pwd)"
 RUN_ID="${RUN_ID:-default}"
@@ -57,26 +57,56 @@ start_bg_process() {
   echo "${name}_PID=${pid}" >>"${PID_FILE}"
 }
 
+cleanup_pids_file() {
+  if [ -f "${PID_FILE}" ]; then
+    # shellcheck disable=SC1090
+    source "${PID_FILE}"
+    kill_tree "${API_PID:-}"
+    kill_tree "${WEB_PID:-}"
+    kill_tree "${WORKER_PID:-}"
+  fi
+}
+
 cmd_launch() {
+  if [ -f "${PID_FILE}" ]; then
+    # shellcheck disable=SC1090
+    source "${PID_FILE}"
+    for var in API_PID WEB_PID WORKER_PID; do
+      local pid="${!var:-}"
+      if [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null; then
+        echo "[fail] RUN_ID=${RUN_ID} already has a running process (${var}=${pid}). Run 'cleanup' first or use a new RUN_ID." >&2
+        exit 1
+      fi
+    done
+  fi
+
   mkdir -p "${STATE_DIR}" "${ARTIFACT_DIR}"
   : >"${PID_FILE}"
+
+  trap 'cleanup_pids_file' ERR
 
   cd "${ROOT_DIR}"
 
   # Ensure Portless proxy is running
-  if ! portless list >/dev/null 2>&1; then
+  if ! pnpm --silent run portless-cli list >/dev/null 2>&1; then
     pnpm run portless:ci >/dev/null 2>&1 || true
   fi
 
   pnpm run infra:up >/dev/null
 
   # Wait for Postgres container readiness before migrating
+  local pg_ready=0
   for _ in $(seq 1 30); do
     if docker compose exec -T postgres pg_isready -U postgres -d bookstore >/dev/null 2>&1; then
+      pg_ready=1
       break
     fi
     sleep 1
   done
+  if [ "${pg_ready}" -ne 1 ]; then
+    echo "[fail] Timed out waiting for Postgres readiness in docker compose" >&2
+    exit 1
+  fi
 
   pnpm run with:local-services -- pnpm --filter @starter/db db:migrate >/dev/null
   pnpm run with:local-services -- pnpm --filter @starter/db db:seed >/dev/null
@@ -89,6 +119,8 @@ cmd_launch() {
   wait_for_http "${API_URL}/health/ready" "API /health/ready" 45
   wait_for_http "${WEB_URL}/s/default" "Web /s/default" 45
   wait_for_log "${STATE_DIR}/worker.log" "Worker started and listening for pg-boss jobs" "Worker startup" 45
+
+  trap - ERR
 
   echo "RUN_ID=${RUN_ID}"
   echo "WEB_URL=${WEB_URL}"
@@ -169,13 +201,7 @@ cmd_cleanup() {
     agent-browser --session "${SESSION_NAME}" close >/dev/null 2>&1 || true
   fi
 
-  if [ -f "${PID_FILE}" ]; then
-    # shellcheck disable=SC1090
-    source "${PID_FILE}"
-    kill_tree "${API_PID:-}"
-    kill_tree "${WEB_PID:-}"
-    kill_tree "${WORKER_PID:-}"
-  fi
+  cleanup_pids_file
 
   rm -rf "${STATE_DIR}"
 

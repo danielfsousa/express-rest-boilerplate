@@ -41,6 +41,7 @@ describe('AppLayout component', () => {
     expect(screen.getByText('Body content')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Get started' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'API Docs' }).getAttribute('href')).toBe('/docs');
     expect(screen.queryByRole('button', { name: 'SaaS Admin' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Stop impersonating' })).toBeNull();
   });

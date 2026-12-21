@@ -2,6 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "app_title": "Plataforma de Livraria",
   "nav_sign_in": "Entrar",
+  "nav_sign_out": "Sair",
   "nav_get_started": "Começar",
   "locale_label": "Idioma",
   "email_welcome_subject": "Boas-vindas à Plataforma de Livraria",

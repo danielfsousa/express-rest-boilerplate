@@ -2,6 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "app_title": "Bookstore Platform",
   "nav_sign_in": "Sign in",
+  "nav_sign_out": "Sign out",
   "nav_get_started": "Get started",
   "locale_label": "Language",
   "email_welcome_subject": "Welcome to Bookstore Platform",

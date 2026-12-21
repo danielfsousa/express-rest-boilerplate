@@ -35,11 +35,12 @@ export async function customFetch<T>(url: string, options?: RequestInit): Promis
 
   const text = await response.text();
   let payload: unknown;
+  let invalidJson = false;
   if (text.length > 0) {
     try {
       payload = JSON.parse(text);
     } catch {
-      payload = undefined;
+      invalidJson = true;
     }
   }
 
@@ -49,6 +50,10 @@ export async function customFetch<T>(url: string, options?: RequestInit): Promis
       response.status,
       parsedError.success ? parsedError.data.error : response.statusText || 'Request failed',
     );
+  }
+
+  if (invalidJson) {
+    throw new ApiError(response.status, 'Invalid JSON response from API');
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- response payload matches the OpenAPI schema Orval generated this client from

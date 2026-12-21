@@ -217,9 +217,5 @@ export const uploadBookCoverRoute = createRoute({
       description: 'Cover exceeds 5 MB',
       content: { 'application/json': { schema: errorResponseSchema } },
     },
-    503: {
-      description: 'Object storage not configured',
-      content: { 'application/json': { schema: errorResponseSchema } },
-    },
   },
 });

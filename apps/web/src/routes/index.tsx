@@ -23,7 +23,7 @@ import {
 import { AppLayout } from '../components/app-layout.tsx';
 import { useSession } from '../features/auth/index.ts';
 import { CreateStoreForm, StoreSwitcher, useStores } from '../features/stores/index.ts';
-import { getApiBaseUrl } from '../lib/env.ts';
+import { getApiDocsUrl } from '../lib/env.ts';
 
 export const Route = createFileRoute('/')({
   component: HomePage,
@@ -78,7 +78,7 @@ function HomePage() {
   const { data: session } = useSession();
   const { data: storesData } = useStores({ enabled: Boolean(session?.user) });
   const firstStore = storesData?.stores[0];
-  const apiDocsUrl = `${getApiBaseUrl()}/docs`;
+  const apiDocsUrl = getApiDocsUrl();
 
   return (
     <AppLayout headerActions={<StoreSwitcher />}>

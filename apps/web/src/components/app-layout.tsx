@@ -1,14 +1,12 @@
 import { m } from '@starter/i18n';
 import { Banner, Button, Heading, PageShell, Text, useTheme } from '@starter/ui';
-import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { Moon, Settings, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
-import { useSession } from '#/features/auth/index.ts';
+import { useSession, useSignOut } from '#/features/auth/index.ts';
 import { LocaleSwitcher, useLocale } from '#/features/i18n/index.ts';
 import { authClient } from '#/lib/auth-client.ts';
-import { getApiBaseUrl } from '#/lib/env.ts';
+import { getApiDocsUrl } from '#/lib/env.ts';
 import { captureWebException } from '#/lib/sentry.ts';
 
 export interface AppLayoutProps {
@@ -19,10 +17,8 @@ export interface AppLayoutProps {
 
 export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
   const { locale } = useLocale();
-  const { mode, setMode } = useTheme();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [signingOut, setSigningOut] = useState(false);
+  const { resolvedMode, setMode } = useTheme();
+  const { signingOut, signOut } = useSignOut('AppLayout');
 
   const resolvedTitle = title ?? m.app_title({}, { locale });
   const sessionQuery = useSession();
@@ -33,30 +29,11 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
   const userRecord: { id: string; email?: string; name?: string; role?: unknown } | undefined =
     sessionData?.user;
   const isAdminUser = userRecord?.role === 'admin';
-  const apiDocsUrl = `${getApiBaseUrl()}/docs`;
-
-  const isEffectivelyDark =
-    mode === 'dark' ||
-    (mode === 'system' &&
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const apiDocsUrl = getApiDocsUrl();
+  const isEffectivelyDark = resolvedMode === 'dark';
 
   function toggleTheme(): void {
     setMode(isEffectivelyDark ? 'light' : 'dark');
-  }
-
-  async function handleSignOut(): Promise<void> {
-    setSigningOut(true);
-    try {
-      await authClient.signOut();
-      queryClient.clear();
-      await navigate({ to: '/' });
-    } catch (error: unknown) {
-      captureWebException(error, { source: 'AppLayout', action: 'signOut' });
-    } finally {
-      setSigningOut(false);
-    }
   }
 
   return (
@@ -72,7 +49,7 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
               label="Stop impersonating"
               variant="secondary"
               size="sm"
-              onClick={() => {
+              onPress={() => {
                 void handleStopImpersonating();
               }}
             />
@@ -117,12 +94,12 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
             <>
               <Text color="secondary">{userRecord.name ?? userRecord.email}</Text>
               <Button
-                label="Sign out"
+                label={m.nav_sign_out({}, { locale })}
                 variant="ghost"
                 size="sm"
                 isLoading={signingOut}
-                onClick={() => {
-                  void handleSignOut();
+                onPress={() => {
+                  void signOut();
                 }}
               />
             </>
@@ -146,7 +123,17 @@ export function AppLayout({ title, headerActions, children }: AppLayoutProps) {
 
 async function handleStopImpersonating(): Promise<void> {
   try {
-    await authClient.admin.stopImpersonating();
+    const result = await authClient.admin.stopImpersonating();
+    if (
+      typeof result === 'object' &&
+      result !== null &&
+      'error' in result &&
+      result.error !== null &&
+      result.error !== undefined
+    ) {
+      captureWebException(result.error, { source: 'AppLayout', action: 'stopImpersonating' });
+      return;
+    }
     window.location.assign('/admin');
   } catch (error: unknown) {
     captureWebException(error, { source: 'AppLayout', action: 'stopImpersonating' });

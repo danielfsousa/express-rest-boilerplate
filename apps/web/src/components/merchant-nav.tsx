@@ -10,45 +10,44 @@ export interface MerchantNavProps {
 
 export function MerchantNav({ storeSlug, active }: MerchantNavProps) {
   return (
-    <HStack gap={2} wrap="wrap">
-      <Link to="/dashboard/$storeSlug" params={{ storeSlug }}>
-        <Button
-          label="Store Settings"
-          variant={active === 'settings' ? 'primary' : 'secondary'}
-          size="sm"
-        />
-      </Link>
-      <Link to="/dashboard/$storeSlug/books" params={{ storeSlug }}>
-        <Button
-          label="Manage Books"
-          variant={active === 'books' ? 'primary' : 'secondary'}
-          size="sm"
-        />
-      </Link>
-      <Link to="/dashboard/$storeSlug/orders" params={{ storeSlug }}>
-        <Button
-          label="Manage Orders"
-          variant={active === 'orders' ? 'primary' : 'secondary'}
-          size="sm"
-        />
-      </Link>
-      <Link to="/dashboard/$storeSlug/billing" params={{ storeSlug }}>
-        <Button
-          label="Billing"
-          variant={active === 'billing' ? 'primary' : 'secondary'}
-          size="sm"
-        />
-      </Link>
-      <Link to="/dashboard/$storeSlug/exports" params={{ storeSlug }}>
-        <Button
-          label="Exports"
-          variant={active === 'exports' ? 'primary' : 'secondary'}
-          size="sm"
-        />
-      </Link>
-      <Link to="/s/$storeSlug" params={{ storeSlug }}>
-        <Button label="View Storefront" variant="ghost" size="sm" />
-      </Link>
-    </HStack>
+    <nav aria-label="Store navigation">
+      <HStack gap={2} wrap="wrap">
+        {MERCHANT_NAV_ITEMS.map((item) => {
+          const isActive = active === item.id;
+          return (
+            <Link
+              key={item.id}
+              to={item.to}
+              params={{ storeSlug }}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <Button label={item.label} variant={isActive ? 'primary' : 'secondary'} size="sm" />
+            </Link>
+          );
+        })}
+        <Link to="/s/$storeSlug" params={{ storeSlug }}>
+          <Button label="View Storefront" variant="ghost" size="sm" />
+        </Link>
+      </HStack>
+    </nav>
   );
 }
+
+interface MerchantNavItem {
+  id: MerchantSection;
+  label: string;
+  to:
+    | '/dashboard/$storeSlug'
+    | '/dashboard/$storeSlug/books'
+    | '/dashboard/$storeSlug/orders'
+    | '/dashboard/$storeSlug/billing'
+    | '/dashboard/$storeSlug/exports';
+}
+
+const MERCHANT_NAV_ITEMS: ReadonlyArray<MerchantNavItem> = [
+  { id: 'settings', label: 'Store Settings', to: '/dashboard/$storeSlug' },
+  { id: 'books', label: 'Manage Books', to: '/dashboard/$storeSlug/books' },
+  { id: 'orders', label: 'Manage Orders', to: '/dashboard/$storeSlug/orders' },
+  { id: 'billing', label: 'Billing', to: '/dashboard/$storeSlug/billing' },
+  { id: 'exports', label: 'Exports', to: '/dashboard/$storeSlug/exports' },
+];

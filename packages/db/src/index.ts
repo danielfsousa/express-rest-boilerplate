@@ -9,6 +9,13 @@ export {
 export { withStoreContext } from './context.ts';
 export { relations } from './relations.ts';
 export {
+  BooksRepository,
+  ExportsRepository,
+  OrdersRepository,
+  StoreScopedRepository,
+  StoresRepository,
+  SubscriptionsRepository,
+  UsersRepository,
   createBooksRepository,
   createExportsRepository,
   createOrdersRepository,

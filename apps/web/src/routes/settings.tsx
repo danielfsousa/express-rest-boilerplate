@@ -10,28 +10,18 @@ import {
   VStack,
 } from '@starter/ui';
 import type { ThemeMode } from '@starter/ui';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { AppLayout } from '../components/app-layout.tsx';
-import { useSession } from '../features/auth/index.ts';
-import { authClient } from '../lib/auth-client.ts';
+import { useSession, useSignOut } from '../features/auth/index.ts';
 
 export const Route = createFileRoute('/settings')({
   component: SettingsPage,
 });
 
-function isThemeMode(value: string): value is ThemeMode {
-  return value === 'light' || value === 'dark' || value === 'system';
-}
-
 function SettingsPage() {
   const { data: session } = useSession();
   const { mode, setMode } = useTheme();
-  const navigate = useNavigate();
-
-  async function handleSignOut(): Promise<void> {
-    await authClient.signOut();
-    await navigate({ to: '/' });
-  }
+  const { signingOut, signOut } = useSignOut('SettingsPage');
 
   return (
     <AppLayout>
@@ -50,8 +40,9 @@ function SettingsPage() {
                 label="Sign out"
                 variant="secondary"
                 size="sm"
+                isLoading={signingOut}
                 onPress={() => {
-                  void handleSignOut();
+                  void signOut();
                 }}
               />
             </HStack>
@@ -86,4 +77,8 @@ function SettingsPage() {
       </VStack>
     </AppLayout>
   );
+}
+
+function isThemeMode(value: string): value is ThemeMode {
+  return value === 'light' || value === 'dark' || value === 'system';
 }

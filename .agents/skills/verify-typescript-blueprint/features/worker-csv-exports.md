@@ -16,10 +16,10 @@ Worker CSV exports lets a merchant queue an asynchronous catalog export processe
 
 Preconditions:
 
-- Authenticated merchant owns store `shop-${RUN_ID}` with at least 1 book.
+- Authenticated merchant owns store `store-${RUN_ID}` with at least 1 book.
 - `apps/worker` is running (`control-bp.sh doctor` passed).
 
-- **Inspect empty state.** Open `${WEB_URL}/dashboard/shop-${RUN_ID}/exports`. Heading `No exports yet` and button `Generate first CSV` appear.
+- **Inspect empty state.** Open `${WEB_URL}/dashboard/store-${RUN_ID}/exports`. Heading `No exports yet` and button `Generate first CSV` appear.
 - **Queue export.** Click `Export books CSV`. The job is enqueued in PostgreSQL `pgboss`.
 - **Verify worker completion.** Wait up to 5 seconds and reload (`agent-browser --session "bp-${RUN_ID}" reload`). A `Download CSV` link appears.
 - **Verify worker log side effect.** Confirm `/tmp/bp-verify-${RUN_ID}/worker.log` contains `Completed store books CSV export`.

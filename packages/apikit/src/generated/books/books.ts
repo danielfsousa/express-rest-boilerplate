@@ -63,7 +63,6 @@ import type {
   UploadBookCover403,
   UploadBookCover404,
   UploadBookCover413,
-  UploadBookCover503,
   UploadBookCoverBody
 } from '../model';
 
@@ -588,7 +587,7 @@ if(uploadBookCoverBody.file !== undefined) {
 
 export const getUploadBookCoverMutationKey = () => ['uploadBookCover'] as const;
 
-export const getUploadBookCoverMutationOptions = <TError = UploadBookCover400 | UploadBookCover401 | UploadBookCover403 | UploadBookCover404 | UploadBookCover413 | UploadBookCover503,
+export const getUploadBookCoverMutationOptions = <TError = UploadBookCover400 | UploadBookCover401 | UploadBookCover403 | UploadBookCover404 | UploadBookCover413,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadBookCover>>, TError,UploadBookCoverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof uploadBookCover>>, TError,UploadBookCoverMutationVariables, TContext> => {
 
@@ -617,11 +616,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UploadBookCoverMutationResult = NonNullable<Awaited<ReturnType<typeof uploadBookCover>>>
     export type UploadBookCoverMutationBody = UploadBookCoverBody
-    export type UploadBookCoverMutationError = UploadBookCover400 | UploadBookCover401 | UploadBookCover403 | UploadBookCover404 | UploadBookCover413 | UploadBookCover503
+    export type UploadBookCoverMutationError = UploadBookCover400 | UploadBookCover401 | UploadBookCover403 | UploadBookCover404 | UploadBookCover413
     export type UploadBookCoverMutationVariables = {storeSlug: string;bookId: string;data: UploadBookCoverBody}
 
     /** @summary Upload a book cover image */
-export const useUploadBookCover = <TError = UploadBookCover400 | UploadBookCover401 | UploadBookCover403 | UploadBookCover404 | UploadBookCover413 | UploadBookCover503,
+export const useUploadBookCover = <TError = UploadBookCover400 | UploadBookCover401 | UploadBookCover403 | UploadBookCover404 | UploadBookCover413,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadBookCover>>, TError,UploadBookCoverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof uploadBookCover>>,

@@ -18,12 +18,12 @@ Merchant catalog and customer checkout lets a store owner publish a book, a cust
 
 Preconditions:
 
-- Authenticated merchant owns store `shop-${RUN_ID}` (from `auth-and-stores`).
+- Authenticated merchant owns store `store-${RUN_ID}` (from `auth-and-stores`).
 
-- **Add book.** Open `${WEB_URL}/dashboard/shop-${RUN_ID}/books`, fill `SKU` (`SKU-001`), `Title` (`Verified Guide`), `Author` (`Ada Lovelace`), `Price (USD)` (`24.99`), `Stock` (`8`), and click `Add book`. Heading updates from `Catalog (0)` to `Catalog (1)`.
-- **Customer checkout.** Open `${WEB_URL}/s/shop-${RUN_ID}`, click `View book`, fill `Your name` (`Grace Hopper`), `Email address` (`grace@example.com`), `Quantity` (`2`), and click `Place order`. Banner `Complete your payment` with `Proceed to Stripe Checkout` appears.
-- **Verify order persistence.** Open `${WEB_URL}/dashboard/shop-${RUN_ID}/orders`. Heading `Orders (1)` and row `Grace Hopper (grace@example.com)` with `Total: $49.98 · Items: 1` appear.
-- **Verify stock decrement.** Open `${WEB_URL}/s/shop-${RUN_ID}`. `Verified Guide` now shows `6 in stock` (decremented from `8`).
+- **Add book.** Open `${WEB_URL}/dashboard/store-${RUN_ID}/books`, fill `SKU` (`SKU-001`), `Title` (`Verified Guide`), `Author` (`Ada Lovelace`), `Price (USD)` (`24.99`), `Stock` (`8`), and click `Add book`. Heading updates from `Catalog (0)` to `Catalog (1)`.
+- **Customer checkout.** Open `${WEB_URL}/s/store-${RUN_ID}`, click `View book`, fill `Your name` (`Grace Hopper`), `Email address` (`grace@example.com`), `Quantity` (`2`), and click `Place order`. Banner `Complete your payment` with `Proceed to Stripe Checkout` appears.
+- **Verify order persistence.** Open `${WEB_URL}/dashboard/store-${RUN_ID}/orders`. Heading `Orders (1)` and row `Grace Hopper (grace@example.com)` with `Total: $49.98 · Items: 1` appear.
+- **Verify stock decrement.** Open `${WEB_URL}/s/store-${RUN_ID}`. `Verified Guide` now shows `6 in stock` (decremented from `8`).
 - **Proof.** Capture `${ARTIFACT_DIR}/checkout-and-orders.aria.txt`, `${ARTIFACT_DIR}/checkout-and-orders.png`, and confirm zero `agent-browser errors`.
 
 ## Gotchas

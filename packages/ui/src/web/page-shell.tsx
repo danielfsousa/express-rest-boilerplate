@@ -20,19 +20,23 @@ export function PageShell({ banner, title, subtitle, actions, children }: PageSh
     <VStack gap={6} padding={6} className="mx-auto w-full max-w-6xl">
       {banner}
       {hasHeader ? (
-        <HStack justify="between" align="center" gap={4} wrap="wrap">
-          <VStack gap={1}>
-            {typeof title === 'string' ? <Heading level={2}>{title}</Heading> : title}
-            {subtitle ? <Text color="secondary">{subtitle}</Text> : null}
-          </VStack>
-          {actions ? (
-            <HStack align="center" gap={2} wrap="wrap">
-              {actions}
-            </HStack>
-          ) : null}
-        </HStack>
+        <header>
+          <HStack justify="between" align="center" gap={4} wrap="wrap">
+            <VStack gap={1}>
+              {typeof title === 'string' ? <Heading level={2}>{title}</Heading> : title}
+              {subtitle ? <Text color="secondary">{subtitle}</Text> : null}
+            </VStack>
+            {actions ? (
+              <HStack align="center" gap={2} wrap="wrap">
+                {actions}
+              </HStack>
+            ) : null}
+          </HStack>
+        </header>
       ) : null}
-      <VStack gap={6}>{children}</VStack>
+      <main>
+        <VStack gap={6}>{children}</VStack>
+      </main>
     </VStack>
   );
 }

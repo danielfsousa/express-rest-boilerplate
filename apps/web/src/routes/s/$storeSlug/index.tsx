@@ -29,7 +29,7 @@ function StorefrontPage() {
       <StorefrontLayout storeName={storeSlug} storeSlug={storeSlug}>
         <EmptyState
           title="Store not found"
-          description={`We could not find a storefront at "/s/${storeSlug}". Run "pnpm --filter @starter/db db:seed" locally or pick another store.`}
+          description={`We could not find a storefront at "/s/${storeSlug}". Check the URL or pick another store from the home page.`}
           actions={
             <Link to="/">
               <Button label="Return home" variant="primary" size="sm" />

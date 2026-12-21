@@ -46,7 +46,7 @@ If Doctor exits non-zero, stop and fix the instance before driving features.
 
 ## Drive
 
-Use `agent-browser` with a run-scoped session (`--session "bp-${RUN_ID}"`) for web flows, `curl` for HTTP/API probes, and `pnpm bp` for CLI flows.
+Use `agent-browser` with a run-scoped session (`--session "bp-${RUN_ID}"`) for web flows, `curl` for HTTP API probes, and `pnpm bp` for CLI flows.
 
 Resolve the current worktree's dynamic URLs once:
 
@@ -74,8 +74,8 @@ See the exact step-by-step recipes in [`features/README.md`](./features/README.m
 
 Write all proof artifacts into `${ARTIFACT_DIR}` (default `/tmp/bp-verify-artifacts-${RUN_ID}`):
 - **UI proof:** capture both an accessibility snapshot (`agent-browser snapshot -i > "${ARTIFACT_DIR}/<feature>.aria.txt"`) and a PNG screenshot (`agent-browser screenshot "${ARTIFACT_DIR}/<feature>.png"`), plus `agent-browser errors` (must be empty).
-- **Mutation proof:** exercise the real user form/button, then confirm persistence from a second view or after `agent-browser reload` (never trust a toast or optimistic state alone).
-- **Async / worker proof:** confirm both the UI state change (e.g., `Download CSV` link appears and downloads valid CSV bytes) and the worker log entry in `/tmp/bp-verify-${RUN_ID}/worker.log`.
+- **Mutation proof:** exercise the real user form or button, then confirm persistence from a second view or after `agent-browser reload` (never trust a toast or optimistic state alone).
+- **Async worker proof:** confirm both the UI state change (e.g., `Download CSV` link appears and downloads valid CSV bytes) and the worker log entry in `/tmp/bp-verify-${RUN_ID}/worker.log`.
 - **CLI proof:** save stdout, stderr, and exit code for `pnpm bp` commands.
 
 Proof artifacts live outside `/tmp/bp-verify-${RUN_ID}` and **must survive `cleanup`**.
@@ -91,12 +91,12 @@ Tear down only the browser session and processes started by this `RUN_ID` (never
 Cleanup:
 1. Closes `agent-browser --session "bp-${RUN_ID}"`.
 2. Sends `SIGTERM` to the exact process groups recorded in `/tmp/bp-verify-${RUN_ID}/pids.env`.
-3. Removes `/tmp/bp-verify-${RUN_ID}` scratch logs/PIDs while leaving `${ARTIFACT_DIR}` untouched.
+3. Removes `/tmp/bp-verify-${RUN_ID}` scratch logs and PIDs while leaving `${ARTIFACT_DIR}` untouched.
 4. Leaves Docker Compose containers running for fast subsequent runs unless `--down-infra` is passed (`control-bp.sh cleanup --down-infra`).
 
 ## Helpers
 
-- [`scripts/control-bp.sh`](./scripts/control-bp.sh) — Executable lifecycle controller:
-  - `control-bp.sh launch` — Boot infra, migrate, seed, start API/Web/Worker, wait until usable.
-  - `control-bp.sh doctor` — Read-only readiness check of PIDs, DB health, seeded proxy API, and `bp doctor`.
-  - `control-bp.sh cleanup [--down-infra]` — Stop only this run's browser session and server PIDs; preserve `${ARTIFACT_DIR}`.
+- [`scripts/control-bp.sh`](./scripts/control-bp.sh): executable lifecycle controller:
+  - `control-bp.sh launch`: boot infra, migrate, seed, start API, Web, and Worker, then wait until usable.
+  - `control-bp.sh doctor`: read-only readiness check of PIDs, DB health, seeded proxy API, and `bp doctor`.
+  - `control-bp.sh cleanup [--down-infra]`: stop only this run's browser session and server PIDs; preserve `${ARTIFACT_DIR}`.

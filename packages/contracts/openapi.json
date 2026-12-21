@@ -1973,22 +1973,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "Object storage not configured",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  },
-                  "required": ["error"]
-                }
-              }
-            }
           }
         }
       }

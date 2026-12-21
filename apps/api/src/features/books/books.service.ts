@@ -71,7 +71,7 @@ export interface DeleteBookParams {
 
 export type UploadCoverResult =
   | { ok: true; coverKey: string; coverUrl: string }
-  | { ok: false; status: 400 | 404 | 413 | 503; error: string };
+  | { ok: false; status: 400 | 404 | 413; error: string };
 
 export interface UploadBookCoverParams {
   db: Database;

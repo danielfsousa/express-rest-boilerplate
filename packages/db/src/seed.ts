@@ -1,4 +1,3 @@
-import { eq } from 'drizzle-orm';
 import type { DbExecutor } from './client.ts';
 import { withStoreContext } from './context.ts';
 import { books, organization } from './schema/index.ts';
@@ -6,6 +5,39 @@ import { books, organization } from './schema/index.ts';
 export const DEFAULT_STORE_ID = 'default-store';
 export const DEFAULT_STORE_SLUG = 'default';
 export const DEFAULT_STORE_NAME = 'Default Bookstore';
+
+export async function ensureDefaultStore(db: DbExecutor): Promise<void> {
+  await db
+    .insert(organization)
+    .values({
+      id: DEFAULT_STORE_ID,
+      slug: DEFAULT_STORE_SLUG,
+      name: DEFAULT_STORE_NAME,
+      metadata: JSON.stringify({ lowStockThreshold: 5 }),
+    })
+    .onConflictDoNothing({ target: organization.id });
+}
+
+export async function seedDevelopmentData(db: DbExecutor): Promise<{ booksInserted: number }> {
+  await ensureDefaultStore(db);
+
+  let booksInserted = 0;
+  await withStoreContext(db, DEFAULT_STORE_ID, async (tx) => {
+    const inserted = await tx
+      .insert(books)
+      .values(
+        SAMPLE_BOOKS.map((book) => ({
+          ...book,
+          storeId: DEFAULT_STORE_ID,
+        })),
+      )
+      .onConflictDoNothing({ target: [books.storeId, books.sku] })
+      .returning({ id: books.id });
+    booksInserted = inserted.length;
+  });
+
+  return { booksInserted };
+}
 
 const SAMPLE_BOOKS = [
   {
@@ -53,41 +85,3 @@ const SAMPLE_BOOKS = [
     published: true,
   },
 ] as const;
-
-export async function ensureDefaultStore(db: DbExecutor): Promise<void> {
-  await db
-    .insert(organization)
-    .values({
-      id: DEFAULT_STORE_ID,
-      slug: DEFAULT_STORE_SLUG,
-      name: DEFAULT_STORE_NAME,
-      metadata: JSON.stringify({ lowStockThreshold: 5 }),
-    })
-    .onConflictDoNothing({ target: organization.id });
-}
-
-export async function seedDevelopmentData(db: DbExecutor): Promise<{ booksInserted: number }> {
-  await ensureDefaultStore(db);
-
-  let booksInserted = 0;
-  await withStoreContext(db, DEFAULT_STORE_ID, async (tx) => {
-    const existing = await tx
-      .select({ sku: books.sku })
-      .from(books)
-      .where(eq(books.storeId, DEFAULT_STORE_ID));
-    const existingSkus = new Set(existing.map((row) => row.sku));
-
-    for (const book of SAMPLE_BOOKS) {
-      if (existingSkus.has(book.sku)) {
-        continue;
-      }
-      await tx.insert(books).values({
-        ...book,
-        storeId: DEFAULT_STORE_ID,
-      });
-      booksInserted += 1;
-    }
-  });
-
-  return { booksInserted };
-}
