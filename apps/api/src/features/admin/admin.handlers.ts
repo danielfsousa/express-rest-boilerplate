@@ -41,7 +41,7 @@ export function createAdminRouter({ db, auth }: AppContainer) {
         });
         if (!summary) {
           c.status(404);
-          return storeNotFoundError;
+          return storeNotFoundError(param.storeSlug);
         }
 
         return summary;

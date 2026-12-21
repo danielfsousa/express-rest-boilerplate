@@ -56,7 +56,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         });
         if (!store) {
           c.status(404);
-          return storeNotFoundError;
+          return storeNotFoundError(param.storeSlug);
         }
 
         return await listBooksForStore({ db, store, query });
@@ -73,13 +73,13 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         });
         if (!store) {
           c.status(404);
-          return storeNotFoundError;
+          return storeNotFoundError(param.storeSlug);
         }
 
         const book = await getBookForStore({ db, store, bookId: param.bookId });
         if (!book) {
           c.status(404);
-          return bookNotFoundError;
+          return bookNotFoundError(param.bookId);
         }
 
         return book;
@@ -133,7 +133,7 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         });
         if (!deleted) {
           c.status(404);
-          return bookNotFoundError;
+          return bookNotFoundError(param.bookId);
         }
 
         return { deleted: true as const };
@@ -176,13 +176,13 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         });
         if (!store) {
           c.status(404);
-          return storeNotFoundError;
+          return storeNotFoundError(param.storeSlug);
         }
 
         const cover = await getBookCover({ db, store, bookId: param.bookId, storage });
         if (!cover) {
           c.status(404);
-          return coverNotFoundError;
+          return coverNotFoundError(param.bookId);
         }
 
         return new Response(new Uint8Array(cover.body), {

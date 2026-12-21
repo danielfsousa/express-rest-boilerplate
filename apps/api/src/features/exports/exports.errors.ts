@@ -1,13 +1,22 @@
+import type { ErrorResponse } from '@starter/contracts';
 import { formatErrorResponse } from '#/errors.ts';
 
-export const exportNotFoundError = formatErrorResponse({
-  type: 'invalid_request_error',
-  code: 'export_not_found',
-  message: 'Export not found',
-});
+export function exportNotFoundError(exportId: string): ErrorResponse {
+  const message = `Export "${exportId}" not found`;
+  return formatErrorResponse({
+    type: 'invalid_request_error',
+    code: 'export_not_found',
+    message,
+    details: [{ field: 'exportId', code: 'export_not_found', message }],
+  });
+}
 
-export const exportFileNotFoundError = formatErrorResponse({
-  type: 'invalid_request_error',
-  code: 'export_file_not_found',
-  message: 'Export file not found',
-});
+export function exportFileNotFoundError(exportId: string): ErrorResponse {
+  const message = `Export file for "${exportId}" not found`;
+  return formatErrorResponse({
+    type: 'invalid_request_error',
+    code: 'export_file_not_found',
+    message,
+    details: [{ field: 'exportId', code: 'export_file_not_found', message }],
+  });
+}

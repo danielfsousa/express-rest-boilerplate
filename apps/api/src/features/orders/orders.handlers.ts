@@ -52,7 +52,7 @@ export function createOrdersRouter({
         });
         if (!store) {
           c.status(404);
-          return storeNotFoundError;
+          return storeNotFoundError(param.storeSlug);
         }
 
         const result = await createOrderForStore({
@@ -82,13 +82,13 @@ export function createOrdersRouter({
         });
         if (!store) {
           c.status(404);
-          return storeNotFoundError;
+          return storeNotFoundError(param.storeSlug);
         }
 
         const order = await getOrderForStore({ db, store, orderId: param.orderId });
         if (!order) {
           c.status(404);
-          return orderNotFoundError;
+          return orderNotFoundError(param.orderId);
         }
 
         return order;

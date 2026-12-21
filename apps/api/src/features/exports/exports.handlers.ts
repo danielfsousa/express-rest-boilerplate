@@ -60,7 +60,7 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
         });
         if (!exp) {
           c.status(404);
-          return exportNotFoundError;
+          return exportNotFoundError(param.exportId);
         }
         return exp;
       },
@@ -73,13 +73,13 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
         const exp = await getExportForStore({ db, store, exportId: param.exportId });
         if (!exp || !exp.fileKey) {
           c.status(404);
-          return exportFileNotFoundError;
+          return exportFileNotFoundError(param.exportId);
         }
 
         const stored = await storage.getObject(exp.fileKey);
         if (!stored) {
           c.status(404);
-          return exportFileNotFoundError;
+          return exportFileNotFoundError(param.exportId);
         }
 
         return new Response(new Uint8Array(stored.body), {

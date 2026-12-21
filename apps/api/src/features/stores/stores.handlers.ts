@@ -30,7 +30,7 @@ export function createStoresRouter({ db, auth }: AppContainer) {
         });
         if (!store) {
           c.status(404);
-          return storeNotFoundError;
+          return storeNotFoundError(param.storeSlug);
         }
         return store;
       },
