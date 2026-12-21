@@ -13,7 +13,7 @@ export class BooksRepository extends StoreScopedRepository {
         .where(and(eq(books.id, bookId), eq(books.storeId, this.storeId)))
         .limit(1),
     );
-    return row ?? null;
+    return row;
   }
 
   async listAllOrdered() {
@@ -52,7 +52,7 @@ export class BooksRepository extends StoreScopedRepository {
         .values({ ...values, storeId: this.storeId })
         .returning(),
     );
-    return created ?? null;
+    return created;
   }
 
   async updateById(bookId: string, patch: Partial<typeof books.$inferInsert>) {
@@ -63,7 +63,7 @@ export class BooksRepository extends StoreScopedRepository {
         .where(and(eq(books.id, bookId), eq(books.storeId, this.storeId)))
         .returning(),
     );
-    return updated ?? null;
+    return updated;
   }
 
   async decrementPublishedStock(bookId: string, quantity: number) {
@@ -84,7 +84,7 @@ export class BooksRepository extends StoreScopedRepository {
         )
         .returning(),
     );
-    return decremented ?? null;
+    return decremented;
   }
 
   async incrementStock(bookId: string, quantity: number) {
@@ -98,7 +98,7 @@ export class BooksRepository extends StoreScopedRepository {
         .where(and(eq(books.id, bookId), eq(books.storeId, this.storeId)))
         .returning(),
     );
-    return incremented ?? null;
+    return incremented;
   }
 
   async deleteById(bookId: string) {
@@ -108,7 +108,7 @@ export class BooksRepository extends StoreScopedRepository {
         .where(and(eq(books.id, bookId), eq(books.storeId, this.storeId)))
         .returning({ id: books.id, coverKey: books.coverKey }),
     );
-    return deleted ?? null;
+    return deleted;
   }
 }
 

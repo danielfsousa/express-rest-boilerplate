@@ -108,7 +108,7 @@ export async function resolveStoreContext({
     slug: store.slug,
     name: store.name,
     lowStockThreshold: metadata.lowStockThreshold,
-    isMember: membership !== null,
+    isMember: membership !== undefined,
     memberRole: membership?.role ?? null,
   };
 }

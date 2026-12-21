@@ -163,7 +163,7 @@ export async function verifyAndProcessStripeWebhook(params: {
   return { ok: true, eventType: parsed.eventType };
 }
 
-function resolvePlan(sub: { plan: string; status: string } | null) {
+function resolvePlan(sub: { plan: string; status: string } | undefined) {
   if (sub && sub.plan === 'pro' && (sub.status === 'active' || sub.status === 'trialing')) {
     return { plan: 'pro' as const, status: sub.status };
   }
@@ -171,12 +171,14 @@ function resolvePlan(sub: { plan: string; status: string } | null) {
 }
 
 function toBillingSummary(
-  sub: {
-    plan: string;
-    status: string;
-    stripeCustomerId: string | null;
-    stripeSubscriptionId: string | null;
-  } | null,
+  sub:
+    | {
+        plan: string;
+        status: string;
+        stripeCustomerId: string | null;
+        stripeSubscriptionId: string | null;
+      }
+    | undefined,
   publishedBookCount: number,
 ): StoreBillingSummary {
   const { plan, status } = resolvePlan(sub);

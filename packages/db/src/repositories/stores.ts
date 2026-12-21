@@ -16,7 +16,7 @@ export class StoresRepository {
       .from(organization)
       .where(eq(organization.slug, slug))
       .limit(1);
-    return row ?? null;
+    return row;
   }
 
   async findById(storeId: string) {
@@ -25,7 +25,7 @@ export class StoresRepository {
       .from(organization)
       .where(eq(organization.id, storeId))
       .limit(1);
-    return row ?? null;
+    return row;
   }
 
   async findDefaultStore() {
@@ -35,7 +35,7 @@ export class StoresRepository {
       .from(organization)
       .where(eq(organization.id, DEFAULT_STORE_ID))
       .limit(1);
-    return row ?? null;
+    return row;
   }
 
   async findMembership(storeId: string, userId: string) {
@@ -44,7 +44,7 @@ export class StoresRepository {
       .from(member)
       .where(and(eq(member.organizationId, storeId), eq(member.userId, userId)))
       .limit(1);
-    return row ?? null;
+    return row;
   }
 
   async listForUser(userId: string) {
@@ -92,7 +92,7 @@ export class StoresRepository {
         role: 'owner',
       });
 
-      return inserted ?? null;
+      return inserted;
     });
   }
 
@@ -102,7 +102,7 @@ export class StoresRepository {
       .set(patch)
       .where(eq(organization.id, storeId))
       .returning();
-    return updated ?? null;
+    return updated;
   }
 }
 

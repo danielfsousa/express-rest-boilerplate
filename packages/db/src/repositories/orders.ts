@@ -24,7 +24,7 @@ export class OrdersRepository extends StoreScopedRepository {
         })
         .returning(),
     );
-    return customerRow ?? null;
+    return customerRow;
   }
 
   async create(params: {
@@ -45,7 +45,7 @@ export class OrdersRepository extends StoreScopedRepository {
         })
         .returning(),
     );
-    return orderRow ?? null;
+    return orderRow;
   }
 
   async insertItems(
@@ -83,7 +83,7 @@ export class OrdersRepository extends StoreScopedRepository {
         .where(and(eq(orders.id, orderId), eq(orders.storeId, this.storeId)))
         .returning(),
     );
-    return updated ?? null;
+    return updated;
   }
 
   async updateStatus(orderId: string, status: string) {
@@ -94,7 +94,7 @@ export class OrdersRepository extends StoreScopedRepository {
         .where(and(eq(orders.id, orderId), eq(orders.storeId, this.storeId)))
         .returning(),
     );
-    return updated ?? null;
+    return updated;
   }
 
   async findWithCustomerById(orderId: string) {
@@ -111,7 +111,7 @@ export class OrdersRepository extends StoreScopedRepository {
         .where(and(eq(orders.id, orderId), eq(orders.storeId, this.storeId)))
         .limit(1),
     );
-    return row ?? null;
+    return row;
   }
 
   async listWithCustomer() {

@@ -15,7 +15,7 @@ export class SubscriptionsRepository {
       .from(subscription)
       .where(eq(subscription.referenceId, storeId))
       .limit(1);
-    return row ?? null;
+    return row;
   }
 
   async upsertForStore(params: {

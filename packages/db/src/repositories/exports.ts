@@ -16,7 +16,7 @@ export class ExportsRepository extends StoreScopedRepository {
         })
         .returning(),
     );
-    return inserted ?? null;
+    return inserted;
   }
 
   async findById(exportId: string) {
@@ -27,7 +27,7 @@ export class ExportsRepository extends StoreScopedRepository {
         .where(and(eq(storeExports.id, exportId), eq(storeExports.storeId, this.storeId)))
         .limit(1),
     );
-    return row ?? null;
+    return row;
   }
 
   async list(limit = 25) {
@@ -63,7 +63,7 @@ export class ExportsRepository extends StoreScopedRepository {
         .where(and(eq(storeExports.id, params.exportId), eq(storeExports.storeId, this.storeId)))
         .returning(),
     );
-    return updated ?? null;
+    return updated;
   }
 }
 

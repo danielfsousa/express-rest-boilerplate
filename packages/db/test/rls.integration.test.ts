@@ -146,6 +146,6 @@ describe('PostgreSQL RLS multi-tenancy (packages/db)', () => {
 
     expect(bookAfterRollback?.stock).toBe(5);
     expect(ordersAfterRollback).toHaveLength(0);
-    expect(subAfterRollback).toBeNull();
+    expect(subAfterRollback).toBeUndefined();
   });
 });

@@ -11,12 +11,12 @@ export class UsersRepository {
 
   async findById(userId: string) {
     const [row] = await this.db.select().from(user).where(eq(user.id, userId)).limit(1);
-    return row ?? null;
+    return row;
   }
 
   async updateById(userId: string, patch: Partial<typeof user.$inferInsert>) {
     const [updated] = await this.db.update(user).set(patch).where(eq(user.id, userId)).returning();
-    return updated ?? null;
+    return updated;
   }
 
   async deleteSessionsForUser(userId: string) {
