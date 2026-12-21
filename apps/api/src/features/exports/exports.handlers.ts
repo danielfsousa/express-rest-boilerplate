@@ -1,6 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
-import { exportFileNotFoundError, exportNotFoundError } from './exports.errors.ts';
+import { exportFileNotFoundError, exportNotFoundError } from './exports.domain.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
 import {

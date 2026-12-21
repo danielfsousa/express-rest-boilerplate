@@ -20,7 +20,7 @@ import type {
   AdminUserSummary,
 } from '@starter/contracts';
 import { API_ERROR_EXAMPLES, formatErrorResponse } from '#/errors.ts';
-import { storeNotFoundError } from '#/features/stores/stores.errors.ts';
+import { storeNotFoundError } from '#/features/stores/stores.domain.ts';
 
 const EXAMPLE_USER_ID = 'usr_01J9X8K2M4N5P6Q7R8S9T0V1W2';
 

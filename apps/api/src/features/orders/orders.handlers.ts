@@ -1,13 +1,13 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
-import { storeNotFoundError } from '#/features/stores/stores.errors.ts';
+import { storeNotFoundError } from '#/features/stores/stores.domain.ts';
 import {
   createRequireMerchantStoreMiddleware,
   resolvePublicStore,
 } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
-import { orderNotFoundError } from './orders.errors.ts';
+import { orderNotFoundError } from './orders.domain.ts';
 import {
   createOrderRoute,
   getOrderRoute,

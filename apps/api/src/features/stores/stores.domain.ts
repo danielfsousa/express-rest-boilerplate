@@ -1,9 +1,28 @@
 import { hasStorePermission, isStoreRoleName } from '@starter/auth';
 import type { StoreRoleName } from '@starter/auth';
-import { fail } from '#/errors.ts';
+import type { ErrorResponse } from '@starter/contracts';
+import { fail, formatErrorResponse } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 
 export type StoreMemberRole = StoreRoleName;
+
+export interface StoreEventMap {
+  'store.plan_changed': {
+    storeId: string;
+    plan: 'free' | 'pro';
+    status: string;
+  };
+}
+
+export function storeNotFoundError(storeSlug: string): ErrorResponse {
+  const message = `Store "${storeSlug}" not found`;
+  return formatErrorResponse({
+    type: 'invalid_request_error',
+    code: 'store_not_found',
+    message,
+    details: [{ field: 'storeSlug', code: 'store_not_found', message }],
+  });
+}
 
 export function normalizeStoreRole(role: string): StoreMemberRole {
   return isStoreRoleName(role) ? role : 'member';

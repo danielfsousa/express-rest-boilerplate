@@ -8,7 +8,7 @@ import {
 } from '@starter/contracts';
 import type { StoreBillingSummary, UpgradeStoreResponse } from '@starter/contracts';
 import { API_ERROR_EXAMPLES } from '#/errors.ts';
-import { storeNotFoundError } from '#/features/stores/stores.errors.ts';
+import { storeNotFoundError } from '#/features/stores/stores.domain.ts';
 
 const storeParamSchema = z.object({
   storeSlug: z.string().min(1).openapi({ example: 'acme-books' }),

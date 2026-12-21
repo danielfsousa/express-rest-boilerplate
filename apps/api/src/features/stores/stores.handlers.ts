@@ -3,7 +3,7 @@ import type { AppContainer } from '#/container.ts';
 import { formatErrorResponse, toHttpStatus } from '#/errors.ts';
 import { createRequireAuthMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
-import { storeNotFoundError } from './stores.errors.ts';
+import { storeNotFoundError } from './stores.domain.ts';
 import {
   createStoreRoute,
   getStoreRoute,

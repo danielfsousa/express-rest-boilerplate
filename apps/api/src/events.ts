@@ -1,6 +1,6 @@
-import type { BookEventMap } from './features/books/events.ts';
-import type { OrderEventMap } from './features/orders/events.ts';
-import type { StoreEventMap } from './features/stores/events.ts';
+import type { BookEventMap } from './features/books/books.domain.ts';
+import type { OrderEventMap } from './features/orders/orders.domain.ts';
+import type { StoreEventMap } from './features/stores/stores.domain.ts';
 
 /** Application-wide map assembled from feature-owned event maps. */
 export interface DomainEventMap extends BookEventMap, OrderEventMap, StoreEventMap {}

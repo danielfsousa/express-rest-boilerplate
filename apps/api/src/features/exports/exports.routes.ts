@@ -9,13 +9,13 @@ import {
 } from '@starter/contracts';
 import type { StoreExport } from '@starter/contracts';
 import { API_ERROR_EXAMPLES } from '#/errors.ts';
-import { storeNotFoundError } from '#/features/stores/stores.errors.ts';
+import { storeNotFoundError } from '#/features/stores/stores.domain.ts';
 import {
   exportFileNotFoundError,
   exportFileNotFoundErrorSchema,
   exportNotFoundError,
   exportNotFoundErrorSchema,
-} from './exports.errors.ts';
+} from './exports.domain.ts';
 
 const EXAMPLE_EXPORT_ID = '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d';
 

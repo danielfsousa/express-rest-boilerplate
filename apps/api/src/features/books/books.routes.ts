@@ -16,7 +16,7 @@ import {
 } from '@starter/contracts';
 import type { Book, CreateBookInput, UpdateBookInput } from '@starter/contracts';
 import { API_ERROR_EXAMPLES, formatErrorResponse } from '#/errors.ts';
-import { storeNotFoundError } from '#/features/stores/stores.errors.ts';
+import { storeNotFoundError } from '#/features/stores/stores.domain.ts';
 import {
   bookNotFoundError,
   bookNotFoundErrorSchema,
@@ -24,7 +24,7 @@ import {
   coverNotFoundErrorSchema,
   missingCoverFileError,
   uploadCoverValidationErrorSchema,
-} from './books.errors.ts';
+} from './books.domain.ts';
 
 const EXAMPLE_BOOK_ID = '550e8400-e29b-41d4-a716-446655440000';
 

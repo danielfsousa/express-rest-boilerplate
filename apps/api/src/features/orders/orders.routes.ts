@@ -11,12 +11,12 @@ import {
 } from '@starter/contracts';
 import type { CreateOrderInput, Order, UpdateOrderStatusInput } from '@starter/contracts';
 import { API_ERROR_EXAMPLES, formatErrorResponse } from '#/errors.ts';
-import { storeNotFoundError } from '#/features/stores/stores.errors.ts';
+import { storeNotFoundError } from '#/features/stores/stores.domain.ts';
 import {
   createOrderNotFoundErrorSchema,
   orderNotFoundError,
   orderNotFoundErrorSchema,
-} from './orders.errors.ts';
+} from './orders.domain.ts';
 
 const EXAMPLE_ORDER_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 const EXAMPLE_BOOK_ID = '550e8400-e29b-41d4-a716-446655440000';

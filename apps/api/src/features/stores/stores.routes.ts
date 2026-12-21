@@ -11,7 +11,7 @@ import {
 } from '@starter/contracts';
 import type { CreateStoreInput, Store, UpdateStoreInput } from '@starter/contracts';
 import { API_ERROR_EXAMPLES, formatErrorResponse } from '#/errors.ts';
-import { storeNotFoundError } from './stores.errors.ts';
+import { storeNotFoundError } from './stores.domain.ts';
 
 const storeSlugParamSchema = z.object({
   storeSlug: z.string().min(1).openapi({ example: 'acme-books' }),

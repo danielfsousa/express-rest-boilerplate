@@ -1,6 +1,43 @@
-import type { OrderStatus } from '@starter/contracts';
-import { fail } from '#/errors.ts';
+import { createErrorResponseSchema } from '@starter/contracts';
+import type { ErrorResponse, OrderStatus } from '@starter/contracts';
+import { fail, formatErrorResponse } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
+
+export interface OrderEventMap {
+  'order.placed': {
+    storeId: string;
+    orderId: string;
+    status?: OrderStatus | undefined;
+    totalCents: number;
+    currency: string;
+  };
+  'order.status_changed': {
+    storeId: string;
+    orderId: string;
+    previousStatus: string;
+    nextStatus: string;
+  };
+}
+
+export const orderNotFoundErrorSchema = createErrorResponseSchema({
+  type: 'invalid_request_error',
+  codes: ['store_not_found', 'order_not_found', 'not_found'],
+});
+
+export const createOrderNotFoundErrorSchema = createErrorResponseSchema({
+  type: 'invalid_request_error',
+  codes: ['store_not_found', 'not_found'],
+});
+
+export function orderNotFoundError(orderId: string): ErrorResponse {
+  const message = `Order "${orderId}" not found`;
+  return formatErrorResponse({
+    type: 'invalid_request_error',
+    code: 'order_not_found',
+    message,
+    details: [{ field: 'orderId', code: 'order_not_found', message }],
+  });
+}
 
 declare const NON_NEGATIVE_CENTS_BRAND: unique symbol;
 declare const POSITIVE_QUANTITY_BRAND: unique symbol;
