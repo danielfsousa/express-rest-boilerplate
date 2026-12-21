@@ -296,3 +296,17 @@ export const UploadBookCoverResponse = zod.object({
   "coverUrl": zod.string()
 })
 
+/**
+ * @summary Get a book cover image
+ */
+export const getBookCoverPathStoreSlugMin = 1;
+
+
+
+export const GetBookCoverParams = zod.object({
+  "storeSlug": zod.string().min(getBookCoverPathStoreSlugMin),
+  "bookId": zod.uuid()
+})
+
+export const GetBookCoverResponse = zod.unknown()
+

@@ -47,6 +47,7 @@ import type {
   DeleteBook404,
   GetBook200,
   GetBook404,
+  GetBookCover404,
   ListBooks200,
   ListBooks404,
   ListBooksParams,
@@ -630,3 +631,112 @@ export const useUploadBookCover = <TError = UploadBookCover400 | UploadBookCover
       > => {
       return useMutation(getUploadBookCoverMutationOptions(options), queryClient);
     }
+    export const getGetBookCoverUrl = (storeSlug: string,
+    bookId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeSlug}/books/${bookId}/cover`
+}
+
+/**
+ * @summary Get a book cover image
+ */
+export const getBookCover = async (storeSlug: string,
+    bookId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetBookCoverUrl(storeSlug,bookId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBookCoverQueryKey = (storeSlug: string,
+    bookId: string,) => {
+    const queryKey = [
+    `/api/v1/stores/${storeSlug}/books/${bookId}/cover`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getBookCover>>, GetBookCover404>;
+    }
+
+
+export const getGetBookCoverQueryOptions = <TData = Awaited<ReturnType<typeof getBookCover>>, TError = GetBookCover404>(storeSlug: string,
+    bookId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookCover>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBookCoverQueryKey(storeSlug,bookId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBookCover>>> = ({ signal }) => getBookCover(storeSlug,bookId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: storeSlug !== null && storeSlug !== undefined && bookId !== null && bookId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBookCover>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBookCover>>, TError> }
+}
+
+export type GetBookCoverQueryResult = NonNullable<Awaited<ReturnType<typeof getBookCover>>>
+export type GetBookCoverQueryError = GetBookCover404
+
+
+/** @summary Get a book cover image */
+export function useGetBookCover<TData = Awaited<ReturnType<typeof getBookCover>>, TError = GetBookCover404>(
+ storeSlug: string,
+    bookId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookCover>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookCover>>,
+          TError,
+          Awaited<ReturnType<typeof getBookCover>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBookCover>>, TError> }
+/** @summary Get a book cover image */
+export function useGetBookCover<TData = Awaited<ReturnType<typeof getBookCover>>, TError = GetBookCover404>(
+ storeSlug: string,
+    bookId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookCover>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookCover>>,
+          TError,
+          Awaited<ReturnType<typeof getBookCover>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBookCover>>, TError> }
+/** @summary Get a book cover image */
+export function useGetBookCover<TData = Awaited<ReturnType<typeof getBookCover>>, TError = GetBookCover404>(
+ storeSlug: string,
+    bookId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookCover>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBookCover>>, TError> }
+/** @summary Get a book cover image */
+export function useGetBookCover<TData = Awaited<ReturnType<typeof getBookCover>>, TError = GetBookCover404>(
+ storeSlug: string,
+    bookId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookCover>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBookCover>>, TError> } {
+
+  const queryOptions = getGetBookCoverQueryOptions(storeSlug,bookId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBookCover>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

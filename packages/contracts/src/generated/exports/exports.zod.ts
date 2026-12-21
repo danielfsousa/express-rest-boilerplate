@@ -86,3 +86,20 @@ export const GetStoreExportResponse = zod.object({
   "completedAt": zod.string().nullable()
 })
 
+/**
+ * @summary Download completed CSV export file
+ */
+export const downloadStoreExportPathStoreSlugMin = 2;
+export const downloadStoreExportPathStoreSlugMax = 64;
+
+
+export const downloadStoreExportPathStoreSlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+
+
+export const DownloadStoreExportParams = zod.object({
+  "storeSlug": zod.string().min(downloadStoreExportPathStoreSlugMin).max(downloadStoreExportPathStoreSlugMax).regex(downloadStoreExportPathStoreSlugRegExp),
+  "exportId": zod.uuid()
+})
+
+export const DownloadStoreExportResponse = zod.unknown()
+

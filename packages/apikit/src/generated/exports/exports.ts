@@ -38,6 +38,9 @@ import type {
   CreateBooksExport401,
   CreateBooksExport403,
   CreateBooksExport404,
+  DownloadStoreExport401,
+  DownloadStoreExport403,
+  DownloadStoreExport404,
   GetStoreExport200,
   GetStoreExport401,
   GetStoreExport403,
@@ -324,6 +327,115 @@ export function useGetStoreExport<TData = Awaited<ReturnType<typeof getStoreExpo
   const queryOptions = getGetStoreExportQueryOptions(storeSlug,exportId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStoreExport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getDownloadStoreExportUrl = (storeSlug: string,
+    exportId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeSlug}/exports/${exportId}/download`
+}
+
+/**
+ * @summary Download completed CSV export file
+ */
+export const downloadStoreExport = async (storeSlug: string,
+    exportId: string, options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getDownloadStoreExportUrl(storeSlug,exportId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadStoreExportQueryKey = (storeSlug: string,
+    exportId: string,) => {
+    const queryKey = [
+    `/api/v1/stores/${storeSlug}/exports/${exportId}/download`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof downloadStoreExport>>, DownloadStoreExport401 | DownloadStoreExport403 | DownloadStoreExport404>;
+    }
+
+
+export const getDownloadStoreExportQueryOptions = <TData = Awaited<ReturnType<typeof downloadStoreExport>>, TError = DownloadStoreExport401 | DownloadStoreExport403 | DownloadStoreExport404>(storeSlug: string,
+    exportId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadStoreExport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadStoreExportQueryKey(storeSlug,exportId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadStoreExport>>> = ({ signal }) => downloadStoreExport(storeSlug,exportId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: storeSlug !== null && storeSlug !== undefined && exportId !== null && exportId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadStoreExport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadStoreExport>>, TError> }
+}
+
+export type DownloadStoreExportQueryResult = NonNullable<Awaited<ReturnType<typeof downloadStoreExport>>>
+export type DownloadStoreExportQueryError = DownloadStoreExport401 | DownloadStoreExport403 | DownloadStoreExport404
+
+
+/** @summary Download completed CSV export file */
+export function useDownloadStoreExport<TData = Awaited<ReturnType<typeof downloadStoreExport>>, TError = DownloadStoreExport401 | DownloadStoreExport403 | DownloadStoreExport404>(
+ storeSlug: string,
+    exportId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadStoreExport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadStoreExport>>,
+          TError,
+          Awaited<ReturnType<typeof downloadStoreExport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadStoreExport>>, TError> }
+/** @summary Download completed CSV export file */
+export function useDownloadStoreExport<TData = Awaited<ReturnType<typeof downloadStoreExport>>, TError = DownloadStoreExport401 | DownloadStoreExport403 | DownloadStoreExport404>(
+ storeSlug: string,
+    exportId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadStoreExport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadStoreExport>>,
+          TError,
+          Awaited<ReturnType<typeof downloadStoreExport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadStoreExport>>, TError> }
+/** @summary Download completed CSV export file */
+export function useDownloadStoreExport<TData = Awaited<ReturnType<typeof downloadStoreExport>>, TError = DownloadStoreExport401 | DownloadStoreExport403 | DownloadStoreExport404>(
+ storeSlug: string,
+    exportId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadStoreExport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadStoreExport>>, TError> }
+/** @summary Download completed CSV export file */
+export function useDownloadStoreExport<TData = Awaited<ReturnType<typeof downloadStoreExport>>, TError = DownloadStoreExport401 | DownloadStoreExport403 | DownloadStoreExport404>(
+ storeSlug: string,
+    exportId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadStoreExport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadStoreExport>>, TError> } {
+
+  const queryOptions = getDownloadStoreExportQueryOptions(storeSlug,exportId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadStoreExport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

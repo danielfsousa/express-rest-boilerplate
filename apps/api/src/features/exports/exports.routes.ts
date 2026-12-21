@@ -98,3 +98,36 @@ export const getExportRoute = createRoute({
     },
   },
 });
+
+export const downloadExportRoute = createRoute({
+  operationId: 'downloadStoreExport',
+  method: 'get',
+  path: '/{exportId}/download',
+  tags: ['exports'],
+  summary: 'Download completed CSV export file',
+  request: {
+    params: exportItemParamsSchema,
+  },
+  responses: {
+    200: {
+      description: 'CSV export file',
+      content: {
+        'text/csv': {
+          schema: z.string(),
+        },
+      },
+    },
+    401: {
+      description: 'Authentication required',
+      content: { 'application/json': { schema: errorResponseSchema } },
+    },
+    403: {
+      description: 'Store membership required',
+      content: { 'application/json': { schema: errorResponseSchema } },
+    },
+    404: {
+      description: 'Export file or store not found',
+      content: { 'application/json': { schema: errorResponseSchema } },
+    },
+  },
+});

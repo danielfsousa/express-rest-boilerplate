@@ -41,6 +41,8 @@ export const getListStoreExportsResponseMock = (overrideResponse: Partial<Extrac
 
 export const getGetStoreExportResponseMock = (overrideResponse: Partial<Extract<GetStoreExport200, object>> = {}): GetStoreExport200 => ({id: faker.string.uuid(), storeId: faker.string.alpha({length: {min: 10, max: 20}}), requestedByUserId: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.helpers.arrayElement(['queued','processing','completed','failed'] as const), fileKey: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), downloadUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), createdAt: faker.string.alpha({length: {min: 10, max: 20}}), completedAt: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
 
+export const getDownloadStoreExportResponseMock = (): string => (faker.word.sample())
+
 
 export const getCreateBooksExportMockHandler = (overrideResponse?: CreateBooksExport202 | ((info: Parameters<HttpResponseResolver<{ storeSlug: string }>>[0]) => Promise<CreateBooksExport202> | CreateBooksExport202), options?: RequestHandlerOptions) => {
   return http.post<{ storeSlug: string }>('*/api/v1/stores/:storeSlug/exports/books', async (info: Parameters<HttpResponseResolver<{ storeSlug: string }>>[0]) => {await delay(0);
@@ -77,8 +79,22 @@ export const getGetStoreExportMockHandler = (overrideResponse?: GetStoreExport20
       })
   }, options)
 }
+
+export const getDownloadStoreExportMockHandler = (overrideResponse?: string | ((info: Parameters<HttpResponseResolver<{ storeSlug: string; exportId: string }>>[0]) => Promise<string> | string), options?: RequestHandlerOptions) => {
+  return http.get<{ storeSlug: string; exportId: string }>('*/api/v1/stores/:storeSlug/exports/:exportId/download', async (info: Parameters<HttpResponseResolver<{ storeSlug: string; exportId: string }>>[0]) => {await delay(0);
+
+  const resolvedBody = overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getDownloadStoreExportResponseMock();
+    const textBody = typeof resolvedBody === 'string' ? resolvedBody : JSON.stringify(resolvedBody ?? null);
+    return HttpResponse.text(textBody,
+      { status: 200, headers: { 'Content-Type': 'text/csv' }
+      })
+  }, options)
+}
 export const getExportsMock = () => [
   getCreateBooksExportMockHandler(),
   getListStoreExportsMockHandler(),
-  getGetStoreExportMockHandler()
+  getGetStoreExportMockHandler(),
+  getDownloadStoreExportMockHandler()
 ]

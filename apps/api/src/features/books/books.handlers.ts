@@ -9,6 +9,7 @@ import { defineApiRoute } from '#/openapi.ts';
 import {
   createBookRoute,
   deleteBookRoute,
+  getBookCoverRoute,
   getBookRoute,
   listBooksRoute,
   updateBookRoute,
@@ -157,38 +158,37 @@ export function createBooksRouter({ db, auth, storage }: AppContainer) {
         return c.json({ coverKey: result.coverKey, coverUrl: result.coverUrl }, 200);
       },
     }),
+    defineApiRoute({
+      route: getBookCoverRoute,
+      async handler(c) {
+        const { storeSlug, bookId } = c.req.valid('param');
+        const store = await resolvePublicStore({
+          db,
+          auth,
+          headers: c.req.raw.headers,
+          storeSlug,
+        });
+        if (!store) {
+          return c.json({ error: 'Store not found' }, 404);
+        }
+
+        const cover = await getBookCover({ db, store, bookId, storage });
+        if (!cover) {
+          return c.json({ error: 'Cover not found' }, 404);
+        }
+
+        return new Response(new Uint8Array(cover.body), {
+          status: 200,
+          headers: {
+            'content-type': cover.contentType,
+            'cache-control': 'public, max-age=3600',
+          },
+        });
+      },
+    }),
   ] as const;
 
-  return new OpenAPIHono().openapiRoutes(routes).get('/:bookId/cover', async (c) => {
-    const store = await resolvePublicStore({
-      db,
-      auth,
-      headers: c.req.raw.headers,
-      storeSlug: c.req.param('storeSlug') ?? '',
-    });
-    if (!store) {
-      return c.json({ error: 'Store not found' }, 404);
-    }
-
-    const cover = await getBookCover({
-      db,
-      store,
-      bookId: c.req.param('bookId'),
-      storage,
-    });
-    if (!cover) {
-      return c.json({ error: 'Cover not found' }, 404);
-    }
-
-    const body = new Uint8Array(cover.body);
-    return new Response(body, {
-      status: 200,
-      headers: {
-        'content-type': cover.contentType,
-        'cache-control': 'public, max-age=3600',
-      },
-    });
-  });
+  return new OpenAPIHono().openapiRoutes(routes);
 }
 
 function isUploadedFile(value: unknown): value is File {

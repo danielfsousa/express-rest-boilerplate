@@ -53,6 +53,8 @@ export const getDeleteBookResponseMock = (overrideResponse: Partial<Extract<Dele
 
 export const getUploadBookCoverResponseMock = (overrideResponse: Partial<Extract<UploadBookCover200, object>> = {}): UploadBookCover200 => ({coverKey: faker.string.alpha({length: {min: 10, max: 20}}), coverUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
+export const getGetBookCoverResponseMock = (): Blob => (new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]))
+
 
 export const getListBooksMockHandler = (overrideResponse?: ListBooks200 | ((info: Parameters<HttpResponseResolver<{ storeSlug: string }>>[0]) => Promise<ListBooks200> | ListBooks200), options?: RequestHandlerOptions) => {
   return http.get<{ storeSlug: string }>('*/api/v1/stores/:storeSlug/books', async (info: Parameters<HttpResponseResolver<{ storeSlug: string }>>[0]) => {await delay(0);
@@ -125,11 +127,25 @@ export const getUploadBookCoverMockHandler = (overrideResponse?: UploadBookCover
       })
   }, options)
 }
+
+export const getGetBookCoverMockHandler = (overrideResponse?: Blob | ((info: Parameters<HttpResponseResolver<{ storeSlug: string; bookId: string }>>[0]) => Promise<Blob> | Blob), options?: RequestHandlerOptions) => {
+  return http.get<{ storeSlug: string; bookId: string }>('*/api/v1/stores/:storeSlug/books/:bookId/cover', async (info: Parameters<HttpResponseResolver<{ storeSlug: string; bookId: string }>>[0]) => {await delay(0);
+
+  const binaryBody = overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetBookCoverResponseMock();
+    return new HttpResponse(binaryBody,
+      { status: 200,
+        headers: { 'Content-Type': 'image/*' }
+      })
+  }, options)
+}
 export const getBooksMock = () => [
   getListBooksMockHandler(),
   getCreateBookMockHandler(),
   getGetBookMockHandler(),
   getUpdateBookMockHandler(),
   getDeleteBookMockHandler(),
-  getUploadBookCoverMockHandler()
+  getUploadBookCoverMockHandler(),
+  getGetBookCoverMockHandler()
 ]

@@ -219,3 +219,28 @@ export const uploadBookCoverRoute = createRoute({
     },
   },
 });
+
+export const getBookCoverRoute = createRoute({
+  operationId: 'getBookCover',
+  method: 'get',
+  path: '/{bookId}/cover',
+  tags: ['books'],
+  summary: 'Get a book cover image',
+  request: {
+    params: bookParamSchema,
+  },
+  responses: {
+    200: {
+      description: 'Book cover image',
+      content: {
+        'image/*': {
+          schema: z.string().openapi({ format: 'binary' }),
+        },
+      },
+    },
+    404: {
+      description: 'Cover or store not found',
+      content: { 'application/json': { schema: errorResponseSchema } },
+    },
+  },
+});

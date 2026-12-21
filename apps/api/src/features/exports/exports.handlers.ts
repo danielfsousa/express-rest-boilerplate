@@ -2,7 +2,12 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppContainer } from '#/container.ts';
 import { createRequireMerchantStoreMiddleware } from '#/middleware/store-context.ts';
 import { defineApiRoute } from '#/openapi.ts';
-import { createBooksExportRoute, getExportRoute, listExportsRoute } from './exports.routes.ts';
+import {
+  createBooksExportRoute,
+  downloadExportRoute,
+  getExportRoute,
+  listExportsRoute,
+} from './exports.routes.ts';
 import {
   createBooksExportForStore,
   getExportForStore,
@@ -55,32 +60,32 @@ export function createExportsRouter({ db, auth, storage, jobQueue }: AppContaine
         return c.json(exp, 200);
       },
     }),
+    defineApiRoute({
+      route: downloadExportRoute,
+      middleware: requireReadExport,
+      async handler(c) {
+        const { exportId } = c.req.valid('param');
+        const store = c.get('store');
+        const exp = await getExportForStore({ db, store, exportId });
+        if (!exp || !exp.fileKey) {
+          return c.json({ error: 'Export file not found' }, 404);
+        }
+
+        const stored = await storage.getObject(exp.fileKey);
+        if (!stored) {
+          return c.json({ error: 'Export file not found' }, 404);
+        }
+
+        return new Response(new Uint8Array(stored.body), {
+          status: 200,
+          headers: {
+            'content-type': 'text/csv; charset=utf-8',
+            'content-disposition': `attachment; filename="books-${store.slug}-${exp.id}.csv"`,
+          },
+        });
+      },
+    }),
   ] as const;
 
-  return new OpenAPIHono()
-    .openapiRoutes(routes)
-    .get('/:exportId/download', requireReadExport, async (c) => {
-      const store = c.get('store');
-      const exp = await getExportForStore({
-        db,
-        store,
-        exportId: c.req.param('exportId'),
-      });
-      if (!exp || !exp.fileKey) {
-        return c.json({ error: 'Export file not found' }, 404);
-      }
-
-      const stored = await storage.getObject(exp.fileKey);
-      if (!stored) {
-        return c.json({ error: 'Export file not found' }, 404);
-      }
-
-      return new Response(new Uint8Array(stored.body), {
-        status: 200,
-        headers: {
-          'content-type': 'text/csv; charset=utf-8',
-          'content-disposition': `attachment; filename="books-${store.slug}-${exp.id}.csv"`,
-        },
-      });
-    });
+  return new OpenAPIHono().openapiRoutes(routes);
 }
