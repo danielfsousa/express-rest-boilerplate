@@ -194,5 +194,80 @@ describe('Orders, atomic stock, and RLS integration (apps/api)', () => {
       new Request(`http://localhost/api/v1/stores/store-two/orders/${firstOrder.id}`),
     );
     expect(crossGet.status).toBe(404);
+
+    // Concurrent duplicate settlePaidOrder on the same pending_payment order settles exactly once
+    const thirdOrder = createdOrders[2];
+    expect(thirdOrder).toBeDefined();
+    if (!thirdOrder) {
+      return;
+    }
+
+    const [settleA, settleB] = await Promise.all([
+      settlePaidOrder({
+        db: pg.drizzleHandle.db,
+        storeId: thirdOrder.storeId,
+        orderId: thirdOrder.id,
+      }),
+      settlePaidOrder({
+        db: pg.drizzleHandle.db,
+        storeId: thirdOrder.storeId,
+        orderId: thirdOrder.id,
+      }),
+    ]);
+    expect([settleA, settleB].filter(Boolean)).toHaveLength(1);
+
+    // Concurrent settlePaidOrder vs merchant cancellation obeys StockConservation
+    const raceOrderRes = await app.fetch(
+      new Request('http://localhost/api/v1/stores/store-one/orders', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          customerEmail: 'race@example.com',
+          customerName: 'Race Buyer',
+          items: [{ bookId: book.id, quantity: 1 }],
+        }),
+      }),
+    );
+    expect(raceOrderRes.status).toBe(201);
+    const raceOrder = orderSchema.parse(await raceOrderRes.json());
+
+    const [settledRace, cancelRaceRes] = await Promise.all([
+      settlePaidOrder({
+        db: pg.drizzleHandle.db,
+        storeId: raceOrder.storeId,
+        orderId: raceOrder.id,
+      }),
+      app.fetch(
+        new Request(`http://localhost/api/v1/stores/store-one/orders/${raceOrder.id}/status`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: cookieA },
+          body: JSON.stringify({ status: 'cancelled' }),
+        }),
+      ),
+    ]);
+
+    const finalRaceOrder = orderSchema.parse(
+      await (
+        await app.fetch(
+          new Request(`http://localhost/api/v1/stores/store-one/orders/${raceOrder.id}`),
+        )
+      ).json(),
+    );
+    const finalBook = bookSchema.parse(
+      await (
+        await app.fetch(new Request(`http://localhost/api/v1/stores/store-one/books/${book.id}`))
+      ).json(),
+    );
+
+    // Either cancel won (stock restored to 1, status cancelled) or settle won (or cancel ran after settle)
+    if (finalRaceOrder.status === 'paid') {
+      expect(settledRace).toBe(true);
+      expect(cancelRaceRes.status).toBe(409);
+      expect(finalBook.stock).toBe(0);
+    } else {
+      expect(finalRaceOrder.status).toBe('cancelled');
+      expect(cancelRaceRes.status).toBe(200);
+      expect(finalBook.stock).toBe(1);
+    }
   });
 });

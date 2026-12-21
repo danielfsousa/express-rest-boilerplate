@@ -1,5 +1,26 @@
+import { gen, property } from '@anomaly/tear/pbt';
+import { propTest } from '@anomaly/tear/pbt/vitest';
 import { describe, expect, test } from 'vite-plus/test';
-import { hasPlatformPermission, hasStorePermission } from './permissions.ts';
+import {
+  hasPlatformPermission,
+  hasStorePermission,
+  platformStatement,
+  storeStatement,
+} from './permissions.ts';
+import type { PlatformPermissionRequest, StorePermissionRequest } from './permissions.ts';
+
+const allStorePermissionChecks: Array<StorePermissionRequest> = [
+  ...storeStatement.store.map((action) => ({ store: [action] })),
+  ...storeStatement.book.map((action) => ({ book: [action] })),
+  ...storeStatement.order.map((action) => ({ order: [action] })),
+  ...storeStatement.export.map((action) => ({ export: [action] })),
+  ...storeStatement.billing.map((action) => ({ billing: [action] })),
+];
+
+const allPlatformPermissionChecks: Array<PlatformPermissionRequest> = [
+  ...platformStatement.platformStore.map((action) => ({ platformStore: [action] })),
+  ...platformStatement.platformUser.map((action) => ({ platformUser: [action] })),
+];
 
 describe('Better Auth RBAC permissions', () => {
   test('store owner has full store, catalog, order, export, and billing permissions', () => {
@@ -42,4 +63,31 @@ describe('Better Auth RBAC permissions', () => {
       hasPlatformPermission('admin', { platformUser: ['read', 'manage', 'impersonate'] }),
     ).toBe(true);
   });
+
+  propTest(
+    'store RBAC hierarchy is monotonic: owner >= admin >= member for every resource action',
+    property(gen.constantFrom(...allStorePermissionChecks), (permission) => {
+      const memberAllowed = hasStorePermission('member', permission);
+      const adminAllowed = hasStorePermission('admin', permission);
+      const ownerAllowed = hasStorePermission('owner', permission);
+
+      if (memberAllowed) {
+        expect(adminAllowed).toBe(true);
+      }
+      if (adminAllowed) {
+        expect(ownerAllowed).toBe(true);
+      }
+    }),
+  );
+
+  propTest(
+    'platform RBAC hierarchy is monotonic: admin >= user for every platform action',
+    property(gen.constantFrom(...allPlatformPermissionChecks), (permission) => {
+      const userAllowed = hasPlatformPermission('user', permission);
+      const adminAllowed = hasPlatformPermission('admin', permission);
+      if (userAllowed) {
+        expect(adminAllowed).toBe(true);
+      }
+    }),
+  );
 });
