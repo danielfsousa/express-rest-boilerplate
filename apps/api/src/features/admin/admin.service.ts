@@ -8,97 +8,39 @@ import type {
 import {
   and,
   books,
-  desc,
   eq,
   member,
   orders,
-  organization,
   sql,
-  subscription,
-  user,
   withStoreContext,
   withTransaction,
 } from '@starter/db';
-import type { Database } from '@starter/db';
+import type { Database, organization, user } from '@starter/db';
 import { fail } from '#/errors.ts';
 import type { DomainResult } from '#/errors.ts';
 
-async function buildAdminStoreSummary(
-  db: Database,
-  storeRow: typeof organization.$inferSelect,
-): Promise<AdminStoreSummary> {
-  const [[subRow], [memberCountRow], tenantMetrics] = await Promise.all([
-    db.select().from(subscription).where(eq(subscription.referenceId, storeRow.id)).limit(1),
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(member)
-      .where(eq(member.organizationId, storeRow.id)),
-    withStoreContext(db, storeRow.id, async (tx) => {
-      const [[bookRow], [orderRow]] = await Promise.all([
-        tx
-          .select({ count: sql<number>`count(*)::int` })
-          .from(books)
-          .where(and(eq(books.storeId, storeRow.id), eq(books.published, true))),
-        tx
-          .select({
-            count: sql<number>`count(*)::int`,
-            revenueCents: sql<number>`coalesce(sum(case when ${orders.status} in ('paid', 'fulfilled') then ${orders.totalCents} else 0 end), 0)::int`,
-          })
-          .from(orders)
-          .where(eq(orders.storeId, storeRow.id)),
-      ]);
-
-      return {
-        publishedBookCount: bookRow?.count ?? 0,
-        orderCount: orderRow?.count ?? 0,
-        revenueCents: orderRow?.revenueCents ?? 0,
-      };
-    }),
-  ]);
-
-  const isProActive =
-    subRow && subRow.plan === 'pro' && (subRow.status === 'active' || subRow.status === 'trialing');
-
-  return {
-    id: storeRow.id,
-    slug: storeRow.slug,
-    name: storeRow.name,
-    plan: isProActive ? 'pro' : 'free',
-    subscriptionStatus: subRow?.status ?? 'active',
-    memberCount: memberCountRow?.count ?? 0,
-    publishedBookCount: tenantMetrics.publishedBookCount,
-    orderCount: tenantMetrics.orderCount,
-    revenueCents: tenantMetrics.revenueCents,
-    createdAt: storeRow.createdAt.toISOString(),
-  };
+export interface UpdateAdminStorePlanParams {
+  db: Database;
+  storeSlug: string;
+  input: AdminUpdateStorePlanInput;
 }
 
-async function buildAdminUserSummary(
-  db: Database,
-  userRow: typeof user.$inferSelect,
-): Promise<AdminUserSummary> {
-  const [storeCountRow] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(member)
-    .where(eq(member.userId, userRow.id));
+export type UpdateAdminUserResult = DomainResult<
+  { user: AdminUserSummary },
+  'VALIDATION_ERROR' | 'NOT_FOUND'
+>;
 
-  return {
-    id: userRow.id,
-    name: userRow.name,
-    email: userRow.email,
-    role: userRow.role === 'admin' ? 'admin' : 'user',
-    banned: userRow.banned,
-    banReason: userRow.banReason ?? null,
-    storeCount: storeCountRow?.count ?? 0,
-    createdAt: userRow.createdAt.toISOString(),
-  };
+export interface UpdateAdminUserParams {
+  db: Database;
+  actorUserId: string;
+  userId: string;
+  input: AdminUpdateUserInput;
 }
 
 export async function getAdminOverview(db: Database): Promise<AdminOverviewResponse> {
-  const [storeRows, userRows] = await Promise.all([
-    db.select().from(organization).orderBy(desc(organization.createdAt)),
-    db.select().from(user).orderBy(desc(user.createdAt)),
-  ]);
+  const storesQuery = db.query.organization.findMany({ orderBy: { createdAt: 'desc' } });
+  const usersQuery = db.query.user.findMany({ orderBy: { createdAt: 'desc' } });
+  const [storeRows, userRows] = await Promise.all([storesQuery, usersQuery]);
 
   const [stores, users] = await Promise.all([
     Promise.all(storeRows.map((storeRow) => buildAdminStoreSummary(db, storeRow))),
@@ -118,12 +60,6 @@ export async function getAdminOverview(db: Database): Promise<AdminOverviewRespo
     stores,
     users,
   };
-}
-
-export interface UpdateAdminStorePlanParams {
-  db: Database;
-  storeSlug: string;
-  input: AdminUpdateStorePlanInput;
 }
 
 export async function updateAdminStorePlan({
@@ -151,18 +87,6 @@ export async function updateAdminStorePlan({
   }
 
   return await buildAdminStoreSummary(db, storeRow);
-}
-
-export type UpdateAdminUserResult = DomainResult<
-  { user: AdminUserSummary },
-  'VALIDATION_ERROR' | 'NOT_FOUND'
->;
-
-export interface UpdateAdminUserParams {
-  db: Database;
-  actorUserId: string;
-  userId: string;
-  input: AdminUpdateUserInput;
 }
 
 export async function updateAdminUser({
@@ -215,4 +139,86 @@ export async function updateAdminUser({
   }
 
   return { ok: true, user: await buildAdminUserSummary(db, updated) };
+}
+
+async function buildAdminStoreSummary(
+  db: Database,
+  storeRow: typeof organization.$inferSelect,
+): Promise<AdminStoreSummary> {
+  const subscriptionQuery = db.query.subscription.findFirst({
+    where: { referenceId: storeRow.id },
+  });
+  const memberCountQuery = db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(member)
+    .where(eq(member.organizationId, storeRow.id));
+  const tenantMetricsQuery = fetchStoreTenantMetrics(db, storeRow.id);
+
+  const [subRow, [memberCountRow], tenantMetrics] = await Promise.all([
+    subscriptionQuery,
+    memberCountQuery,
+    tenantMetricsQuery,
+  ]);
+
+  const isProActive =
+    subRow && subRow.plan === 'pro' && (subRow.status === 'active' || subRow.status === 'trialing');
+
+  return {
+    id: storeRow.id,
+    slug: storeRow.slug,
+    name: storeRow.name,
+    plan: isProActive ? 'pro' : 'free',
+    subscriptionStatus: subRow?.status ?? 'active',
+    memberCount: memberCountRow?.count ?? 0,
+    publishedBookCount: tenantMetrics.publishedBookCount,
+    orderCount: tenantMetrics.orderCount,
+    revenueCents: tenantMetrics.revenueCents,
+    createdAt: storeRow.createdAt.toISOString(),
+  };
+}
+
+async function fetchStoreTenantMetrics(db: Database, storeId: string) {
+  return await withStoreContext(db, storeId, async (tx) => {
+    const publishedBooksQuery = tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(books)
+      .where(and(eq(books.storeId, storeId), eq(books.published, true)));
+
+    const orderMetricsQuery = tx
+      .select({
+        count: sql<number>`count(*)::int`,
+        revenueCents: sql<number>`coalesce(sum(case when ${orders.status} in ('paid', 'fulfilled') then ${orders.totalCents} else 0 end), 0)::int`,
+      })
+      .from(orders)
+      .where(eq(orders.storeId, storeId));
+
+    const [[bookRow], [orderRow]] = await Promise.all([publishedBooksQuery, orderMetricsQuery]);
+
+    return {
+      publishedBookCount: bookRow?.count ?? 0,
+      orderCount: orderRow?.count ?? 0,
+      revenueCents: orderRow?.revenueCents ?? 0,
+    };
+  });
+}
+
+async function buildAdminUserSummary(
+  db: Database,
+  userRow: typeof user.$inferSelect,
+): Promise<AdminUserSummary> {
+  const [storeCountRow] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(member)
+    .where(eq(member.userId, userRow.id));
+
+  return {
+    id: userRow.id,
+    name: userRow.name,
+    email: userRow.email,
+    role: userRow.role === 'admin' ? 'admin' : 'user',
+    banned: userRow.banned,
+    banReason: userRow.banReason ?? null,
+    storeCount: storeCountRow?.count ?? 0,
+    createdAt: userRow.createdAt.toISOString(),
+  };
 }
